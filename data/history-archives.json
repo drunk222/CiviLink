@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "checkedAt": "2026-12-01",
+  "sources": [
+    {"id":"guobo-2013","label":"中国国家博物馆 · 鼠首兔首入藏与展出","url":"https://www.chnmuseum.cn/zx/gbxw/201307/t20130718_1590.shtml","supports":"制作参与者、1860年被掠、2013年捐赠入藏与7月18日展出"},
+    {"id":"met-3336","label":"The Met · Dish · 40.103.2","url":"https://www.metmuseum.org/art/collection/search/3336","supports":"中国制作、纽约Verplanck家族传承、1940年赠予馆方；不支持具体海运路线"},
+    {"id":"official-175","label":"官方原始记录 · Main_ID 175","url":"data/records/cv-175.json","supports":"中国烧制约1720—1730、代尔夫特加彩约1730—1740；馆方原网页待补核"},
+    {"id":"met-451841","label":"The Met · 葡萄纹青花盘 · 66.4.10","url":"https://www.metmuseum.org/art/collection/search/451841","supports":"明代葡萄与花枝、元代海浪纹在当地作品中的组合"},
+    {"id":"met-453599","label":"The Met · 花卉纹多彩盘 · 56.185.2","url":"https://www.metmuseum.org/art/collection/search/453599","supports":"中国来源器形和盘沿元素、风信子、郁金香与当地花卉风格"},
+    {"id":"met-453324","label":"The Met · 万花筒纹盘 · 1991.172","url":"https://www.metmuseum.org/art/collection/search/453324","supports":"中国灵感的莲瓣与放射几何构图；大不里士交流背景"},
+    {"id":"official-kraak","label":"官方原始记录 · Main_ID 37020","url":"data/records/cv-37020.json","supports":"原文记载1602年成立的荷兰东印度公司及外销器物贸易背景"}
+  ],
+  "places": [
+    {"id":"china","label":"中国（制作地区）","lon":104,"lat":35,"precision":"country"},
+    {"id":"delft","label":"代尔夫特（加彩）","lon":4.36,"lat":52.01,"precision":"city"},
+    {"id":"yuanmingyuan","label":"圆明园（原址）","lon":116.3,"lat":40.01,"precision":"site"},
+    {"id":"guobo","label":"中国国家博物馆（入藏）","lon":116.4,"lat":39.9,"precision":"site"},
+    {"id":"new-york","label":"纽约（收藏与入藏）","lon":-74,"lat":40.7,"precision":"city"}
+  ],
+  "objects": [
+    {"id":"research-rat-head","title":"圆明园鼠首铜像","originalTitle":"圆明园海晏堂十二生肖喷泉鼠首","mainId":null,"museum":"中国国家博物馆","dateLabel":"清乾隆年间（来源未载确切制作年）","start":null,"end":null,"region":"China(made)","material":"金属","technique":"铸锻","motifs":[],"image":null,"thumbnail":null,"rights":"图像未接入；馆方文章版权归原权利人","source":"https://www.chnmuseum.cn/zx/gbxw/201307/t20130718_1590.shtml","summary":"圆明园海晏堂生肖喷泉构件。国博资料记述郎世宁主持设计、清廷工匠制作，以及被掠和捐赠回归的主要阶段。","annotation":"独立补充研究档案，不计入4312条官方记录。没有以背景照片代替鼠首图像。"},
+    {"id":"research-rabbit-head","title":"圆明园兔首铜像","originalTitle":"圆明园海晏堂十二生肖喷泉兔首","mainId":null,"museum":"中国国家博物馆","dateLabel":"清乾隆年间（来源未载确切制作年）","start":null,"end":null,"region":"China(made)","material":"金属","technique":"铸锻","motifs":[],"image":null,"thumbnail":null,"rights":"图像未接入；馆方文章版权归原权利人","source":"https://www.chnmuseum.cn/zx/gbxw/201307/t20130718_1590.shtml","summary":"圆明园海晏堂生肖喷泉构件。来源支持制作背景、战争掠夺、2013年捐赠入藏与展出。海外收藏链不详。","annotation":"独立补充研究档案，不计入4312条官方记录。没有推定中间持有人、地点或运输路径。"}
+  ],
+  "archives": [
+    {"id":"rat","objectId":"research-rat-head","title":"鼠首：从创作、离散到回归","backgroundObjectId":"cv-2211","sourceIds":["guobo-2013"],"events":[
+      {"id":"rat-made","label":"共同参与制作","start":1736,"end":1795,"periodLabel":"清乾隆年间","type":"制作","placeId":"yuanmingyuan","note":"以年号范围作背景定位；郎世宁主持设计、清廷造办处工匠制作。不是确切制作区间。","sourceId":"guobo-2013"},
+      {"id":"rat-loot","label":"战争掠夺","start":1860,"end":1860,"periodLabel":"1860年","type":"战争掠夺","from":"yuanmingyuan","to":null,"note":"被英法联军掠走。此来源没有给出后续实物所在地，不绘制海外目的地。","sourceId":"guobo-2013"},
+      {"id":"rat-gap","label":"海外收藏链待考","start":null,"end":null,"periodLabel":"中间记录缺失","type":"缺证阶段","note":"本档案未录入完整海外持有人及地点链。","sourceId":"guobo-2013"},
+      {"id":"rat-return","label":"捐赠回归与入藏","start":2013,"end":2013,"periodLabel":"2013年","type":"归还","from":null,"to":"guobo","note":"法国皮诺家族捐赠中国政府，后划拨国博。捐赠方国别不等于此前实物存放地点。","sourceId":"guobo-2013"},
+      {"id":"rat-display","label":"进入基本陈列","start":2013,"end":2013,"periodLabel":"2013年7月18日","type":"展出","placeId":"guobo","note":"在国博“复兴之路”基本陈列中展出。","sourceId":"guobo-2013"}
+    ]},
+    {"id":"rabbit","objectId":"research-rabbit-head","title":"兔首：历史改变了去向","backgroundObjectId":"cv-2211","sourceIds":["guobo-2013"],"events":[
+      {"id":"rabbit-made","label":"生肖喷泉构件制作","start":1736,"end":1795,"periodLabel":"清乾隆年间","type":"制作","placeId":"yuanmingyuan","note":"年号范围用于背景定位，来源没有记载确切制作日期。","sourceId":"guobo-2013"},
+      {"id":"rabbit-loot","label":"战争掠夺","start":1860,"end":1860,"periodLabel":"1860年","type":"战争掠夺","from":"yuanmingyuan","to":null,"note":"第二次鸦片战争期间被英法联军掠走；下一处存放地未载。","sourceId":"guobo-2013"},
+      {"id":"rabbit-gap","label":"海外收藏链待考","start":null,"end":null,"periodLabel":"中间记录缺失","type":"缺证阶段","note":"保留来源空白，不补绘中间港口或持有人。","sourceId":"guobo-2013"},
+      {"id":"rabbit-return","label":"捐赠回归与入藏","start":2013,"end":2013,"periodLabel":"2013年","type":"归还","from":null,"to":"guobo","note":"皮诺家族捐赠中国政府，后划拨国博。","sourceId":"guobo-2013"},
+      {"id":"rabbit-display","label":"进入基本陈列","start":2013,"end":2013,"periodLabel":"2013年7月18日","type":"展出","placeId":"guobo","note":"在国博“复兴之路”基本陈列中展出。","sourceId":"guobo-2013"}
+    ]},
+    {"id":"delft-dish","objectId":"cv-175","title":"跨地加工：在中国烧成，在荷兰加彩","sourceIds":["official-175"],"events":[
+      {"id":"delft-made","label":"中国烧制","start":1720,"end":1730,"periodLabel":"约1720—1730年","type":"制作","placeId":"china","note":"原始年代与来源地字段记载制作阶段。","sourceId":"official-175"},
+      {"id":"delft-gap","label":"两地之间的转运档案未载","start":null,"end":null,"periodLabel":"时间与路线未详","type":"缺证阶段","note":"两阶段先后关系不提供确切装船日期或运输路线。","sourceId":"official-175"},
+      {"id":"delft-decoration","label":"代尔夫特加彩","start":1730,"end":1740,"periodLabel":"约1730—1740年","type":"跨地加工","placeId":"delft","note":"原始字段明确区分加彩地点和年代；馆方原网页待补核。","sourceId":"official-175"}
+    ]},
+    {"id":"verplanck","objectId":"met-3336","title":"从家族传承到博物馆收藏","sourceIds":["met-3336"],"events":[
+      {"id":"verplanck-made","label":"中国制作","start":1736,"end":1795,"periodLabel":"1736—1795年","type":"制作","placeId":"china","note":"馆方记载本件制作于中国。","sourceId":"met-3336"},
+      {"id":"verplanck-family","label":"Verplanck家族传承","start":null,"end":null,"periodLabel":"具体起始年未载","type":"收藏","placeId":"new-york","note":"馆方称这件器物属于纽约Verplanck家族传承的餐具组；不据此推断本件海运路线。","sourceId":"met-3336"},
+      {"id":"verplanck-gift","label":"赠予大都会艺术博物馆","start":1940,"end":1940,"periodLabel":"1940年","type":"赠礼","placeId":"new-york","note":"馆方Credit Line记载由Bayard Verplanck于1940年赠予。","sourceId":"met-3336"}
+    ]}
+  ],
+  "events": [
+    {"id":"blue-white","label":"明代设计资源进入奥斯曼收藏","start":1500,"end":1525,"periodLabel":"16世纪初（背景定位）","type":"艺术交流","sourceId":"met-451841","note":"馆方提及明代青花在16世纪初出现在奥斯曼收藏中。区间用于展示“世纪初”，不是精确传播日期。","objectIds":[]},
+    {"id":"voc","label":"荷兰东印度公司成立与外销贸易背景","start":1602,"end":1602,"periodLabel":"1602年","type":"贸易背景","sourceId":"official-kraak","note":"这是贸易背景；不把所有同期陶瓷归为公司运输，也不将1570—1600年的制作日期改为1602年。","objectIds":[]},
+    {"id":"yuanmingyuan-1860","label":"圆明园战争背景照片","start":1860,"end":1860,"periodLabel":"1860年","type":"战争背景","sourceId":"guobo-2013","note":"相关官方记录为历史照片。照片的馆藏经历不能代替兽首的流转档案。","objectIds":["cv-2209","cv-2210","cv-2211"]},
+    {"id":"return-2013","label":"鼠首、兔首回归与展出","start":2013,"end":2013,"periodLabel":"2013年","type":"返还与展示","sourceId":"guobo-2013","note":"国博记载捐赠入藏及7月18日展出；涉及独立补充档案。","objectIds":[]}
+  ],
+  "patternStudies": [
+    {"objectId":"met-451841","label":"不同来源，在一只盘中重组","sourceId":"met-451841","note":"盘心葡萄与盘壁花枝联系到明代青花，盘沿海浪纹联系到更早的元代资源。","features":[{"id":"grapes","label":"盘心葡萄","sourceLabel":"明代青花","targetLabel":"盘心","crop":"center"},{"id":"flowers","label":"花枝","sourceLabel":"明代青花","targetLabel":"盘壁","crop":"flowers"},{"id":"waves","label":"海浪纹","sourceLabel":"元代设计资源","targetLabel":"盘沿","crop":"rim"}]},
+    {"objectId":"met-453599","label":"借用的元素与当地花卉风格","sourceId":"met-453599","note":"器形与盘沿保留中国来源的联系，郁金香、风信子与新的配色呈现当地艺术选择。","features":[]},
+    {"objectId":"met-453324","label":"莲瓣，成为放射的几何构图","sourceId":"met-453324","note":"馆方将莲瓣联系到中国灵感，作品通过几何化与放射构图形成当地表达。三件盘子不构成已证明的逐件传承链。","features":[]}
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "iznik",
+      "title": "中国纹样，在伊兹尼克重新组合",
+      "track": "pattern",
+      "status": "基础案例",
+      "question": "工匠保留了什么，又重新组织了什么？",
+      "objectIds": ["met-451841", "met-453599", "met-453324"],
+      "places": [
+        {"id": "china", "label": "中国", "role": "设计来源地区", "lon": 104, "lat": 35, "precision": "region"},
+        {"id": "iznik", "label": "伊兹尼克", "role": "当地制作", "lon": 29.72, "lat": 40.43, "precision": "city"}
+      ],
+      "relations": [
+        {"id": "design", "from": "china", "to": "iznik", "type": "纹样借鉴", "evidenceStatus": "馆方解读", "sourceId": "met-dish", "isPhysicalRoute": false}
+      ],
+      "events": [
+        {"id": "yuan", "label": "元代设计资源", "periodLabel": "元代", "start": 1271, "end": 1368, "type": "设计来源", "note": "以朝代范围作背景定位，不代表纹样产生的准确年代。", "placeIds": ["china"], "sourceIds": ["met-dish"]},
+        {"id": "ming", "label": "明代青花设计资源", "periodLabel": "明代", "start": 1368, "end": 1644, "type": "设计来源", "note": "以朝代范围作背景定位；设计资源与制作期可重叠。", "placeIds": ["china"], "sourceIds": ["met-dish"]},
+        {"id": "dish", "label": "葡萄纹青花盘制作", "periodLabel": "1525—1550年", "start": 1525, "end": 1550, "type": "器物制作", "objectId": "met-451841", "note": "制作于伊兹尼克；盘心与盘沿连接到不同时期的中国设计资源。", "placeIds": ["iznik"], "sourceIds": ["met-dish"]}
+      ],
+      "features": [
+        {"id": "grapes", "label": "盘心葡萄", "sourceLabel": "明代青花", "targetLabel": "盘心", "description": "馆方将中心葡萄纹与明代青花联系起来。", "crop": "center", "sourceId": "met-dish"},
+        {"id": "flowers", "label": "花枝", "sourceLabel": "明代青花", "targetLabel": "盘壁", "description": "花枝与葡萄共同构成中国青花的设计关联。", "crop": "flowers", "sourceId": "met-dish"},
+        {"id": "waves", "label": "盘沿海浪", "sourceLabel": "更早的元代器物", "targetLabel": "盘沿", "description": "馆方将盘沿海浪纹联系到更早的元代器物。", "crop": "rim", "sourceId": "met-dish"}
+      ],
+      "sources": [{"id": "met-dish", "label": "The Met · Dish · 66.4.10", "url": "https://www.metmuseum.org/art/collection/search/451841", "scope": "支持设计来源与当地制作的联系，不提供单件原型及运输路径。"}],
+      "boundary": "地区之间的线表示设计关联。未指定单件中国原型，也不表示真实运输路线。"
+    },
+    {
+      "id": "yuanmingyuan",
+      "title": "战争之后，器物为何离乡",
+      "track": "object",
+      "status": "待补流转档案",
+      "question": "一次历史事件，怎样改变文物的所在地？",
+      "objectIds": [],
+      "backgroundObjectIds": ["cv-2211"],
+      "places": [],
+      "relations": [],
+      "events": [],
+      "transfers": [],
+      "sources": [],
+      "boundary": "Main_ID 2211 的照片仅用作背景材料，不能证明其他文物的流转。具体文物、转移节点与来源记录尚待补充。"
+    }
+  ]
+}

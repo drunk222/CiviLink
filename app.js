@@ -1,3 +1,4 @@
+import './site-navigation.js';
 import {defaults,escapeHTML as h,filterItems,csv,parseFilters,filterQuery,formatYears} from './lib.js';
 import {MUSEUMS,SHORT,MATERIALS,MAT_COLORS,TECHNIQUES,TAGS,DOMAIN,museumColor,countBy,dateKnown,yearLabel} from './viz-lib.js';
 import {Constellation,renderRiver,renderSunburst,renderFlow,renderMatrix} from './charts.js';

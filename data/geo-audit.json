@@ -1,0 +1,106 @@
+{
+  "records": 4312,
+  "recordsWithResolvedPlaces": 2525,
+  "unresolvedRecords": 1787,
+  "method": "Explicit place-role parsing and alias dictionary; country/region anchors are schematic; uncertain and alternative production attributions do not generate relation edges.",
+  "relationGroups": 24,
+  "relationMemberships": 183,
+  "groups": [
+    {
+      "key": "found|cn|vn",
+      "count": 86
+    },
+    {
+      "key": "design|jp|cn",
+      "count": 21
+    },
+    {
+      "key": "design|us|cn",
+      "count": 15
+    },
+    {
+      "key": "design|gb|cn",
+      "count": 12
+    },
+    {
+      "key": "found|cn|africa",
+      "count": 10
+    },
+    {
+      "key": "decoration|cn|gb",
+      "count": 6
+    },
+    {
+      "key": "decoration|cn|nl",
+      "count": 4
+    },
+    {
+      "key": "design|de|cn",
+      "count": 3
+    },
+    {
+      "key": "design|nz|cn",
+      "count": 3
+    },
+    {
+      "key": "design|se|cn",
+      "count": 3
+    },
+    {
+      "key": "found|cn|my",
+      "count": 3
+    },
+    {
+      "key": "found|cn|eg",
+      "count": 3
+    },
+    {
+      "key": "design|dk|cn",
+      "count": 2
+    },
+    {
+      "key": "design|nl|cn",
+      "count": 2
+    },
+    {
+      "key": "design|fr|cn",
+      "count": 1
+    },
+    {
+      "key": "design|europe|cn",
+      "count": 1
+    },
+    {
+      "key": "design|ie|cn",
+      "count": 1
+    },
+    {
+      "key": "design|ch|cn",
+      "count": 1
+    },
+    {
+      "key": "decoration|cn|tr",
+      "count": 1
+    },
+    {
+      "key": "decoration|gb|cn",
+      "count": 1
+    },
+    {
+      "key": "decoration|cn|ru",
+      "count": 1
+    },
+    {
+      "key": "decoration|cn|pl",
+      "count": 1
+    },
+    {
+      "key": "decoration|cn|fr",
+      "count": 1
+    },
+    {
+      "key": "found|cn|ir",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+:root{--site-paper:#fcfaf7;--site-ink:#262720;--site-muted:#73746a;--site-line:#dfddd4}
+body.intro-page,body.atlas-page,.intro26,.atlas-page .atlas-view,.atlas-page .atlas-stage{background:var(--site-paper);color:var(--site-ink)}
+.atlas-page .atlas-browse,.atlas-page .atlas-guide-story,.atlas-page .atlas-zoom{background:var(--site-paper);color:var(--site-ink);border-color:var(--site-line)}
+.atlas-page .atlas-wordmark{color:var(--site-ink);text-shadow:none}
+.atlas-page .atlas-wordmark span{color:var(--site-muted)}
+.atlas-page .atlas-browse summary>span:first-child,.atlas-page .atlas-guide-story h2,.atlas-page #atlas-guide-text,.atlas-page .guide-story-footer button{color:var(--site-ink)}
+.atlas-page .atlas-browse-count i,.atlas-page .guide-story-note,.atlas-page .guide-story-head,.atlas-page .guide-story-head button{color:var(--site-muted)}
+.atlas-page .atlas-browse-body{border-top:0;padding-top:0}
+.atlas-page .atlas-category{margin:0}
+.atlas-page .atlas-category button{box-shadow:none;border-color:var(--site-line);color:var(--site-ink);font-family:inherit}
+.atlas-page .atlas-category button[aria-pressed=true]{background:var(--site-ink);border-color:var(--site-ink);color:var(--site-paper)}
+.atlas-guide-trigger{background:var(--site-ink);border-color:var(--site-ink);color:var(--site-paper)}
+.intro-page main,.atlas-page main{view-transition-name:civilink-scene}
+html[data-scene-transition]::view-transition-old(root),html[data-scene-transition]::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html[data-scene-transition]::view-transition-group(civilink-scene){animation-duration:680ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+html[data-scene-transition]::view-transition-old(civilink-scene){animation:civilink-scene-out 420ms ease-in both;mix-blend-mode:normal}
+html[data-scene-transition]::view-transition-new(civilink-scene){animation:civilink-scene-in 680ms cubic-bezier(.22,1,.36,1) both;mix-blend-mode:normal}
+@keyframes civilink-scene-out{to{opacity:0;transform:scale(.985)}}
+@keyframes civilink-scene-in{from{opacity:0;transform:scale(1.025)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

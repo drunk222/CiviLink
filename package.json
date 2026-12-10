@@ -8,9 +8,17 @@
     "start": "node scripts/server.mjs",
     "test": "node --test",
     "data:normalize": "python -X utf8 scripts/import_official.py",
-    "data:cases": "python -X utf8 scripts/normalize.py"
+    "data:cases": "python -X utf8 scripts/normalize.py",
+    "test:e2e": "playwright test",
+    "data:geo": "node scripts/build_geo.mjs",
+    "figures": "node scripts/render_analysis_previews.mjs"
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "linkedom": "^0.18.15"
   }
 }

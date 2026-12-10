@@ -1,0 +1,85 @@
+import {escapeHTML as h,formatYears} from './lib.js';
+import {REGION_ANCHORS,PLACE_ANCHORS,aggregateRelations,aggregatePlaces,projectWorld,landPath,RELATION_LABELS} from './geo-model.js';
+import {MATERIALS,MAT_COLORS,SHORT,TAGS,dateKnown,yearLabel} from './viz-lib.js';
+import {timeBins,weavePoints,ANALYSIS_DOMAIN} from './analysis-model.js';
+const attr=value=>h(String(value));
+export const materialColor=name=>MAT_COLORS[MATERIALS.indexOf(name)]||'#879689';
+export const regionLabel=id=>PLACE_ANCHORS[id]?.label||id;
+export const labelCentury=year=>year<0?`前${Math.abs(year)}—前${Math.abs(year+99)}年`:`${year}—${year+99}年`;
+const actionAttrs=(key,value,label)=>`data-${key}="${attr(value)}" role="button" tabindex="0" aria-label="${attr(label)}" data-tip="${attr(label)}"`;
+
+export function worldMap(items,index,land,view={},filters={}){
+  const layer=view.geoLayer||'design',isRelation=['design','decoration','found'].includes(layer),links=isRelation?aggregateRelations(items,index,layer):[];
+  let nodes;
+  if(isRelation){const map=new Map();for(const link of links)for(const id of [link.from,link.to]){if(!map.has(id))map.set(id,new Set());link.ids.forEach(x=>map.get(id).add(x));}nodes=[...map].map(([id,ids])=>({...REGION_ANCHORS[id],ids:[...ids],count:ids.size}));}
+  else nodes=aggregatePlaces(items,index,layer==='collection'?'collection':view.geoRole||'all',view.geoUncertain!==false,view.geoPrecision||'country');
+  const max=Math.max(1,...nodes.map(n=>n.count)),linkMax=Math.max(1,...links.map(l=>l.count)),zoom=view.mapZoom||1,pan=view.mapPan||{x:0,y:0};
+  const landShape=land?landPath(land):'';
+  const grids=[-120,-60,0,60,120].map(lon=>{const p=projectWorld(lon,0);return `<path d="M${p.x} 0V480"/>`;}).join('')+[-40,0,40].map(lat=>{const p=projectWorld(0,lat);return `<path d="M0 ${p.y}H1000"/>`;}).join('');
+  const paths=links.map(l=>{const a=REGION_ANCHORS[l.from],b=REGION_ANCHORS[l.to],p=projectWorld(a.lon,a.lat),q=projectWorld(b.lon,b.lat),bend=Math.min(110,Math.abs(p.x-q.x)*.24+22),d=`M${p.x} ${p.y} Q${(p.x+q.x)/2} ${Math.min(p.y,q.y)-bend} ${q.x} ${q.y}`,selected=filters.relation===l.key;const text=`${a.label} → ${b.label} · ${RELATION_LABELS[l.type]} · ${l.count}条记录`;
+    return `<g class="geo-link ${selected?'selected':''}" ${actionAttrs('relation',l.key,text)}><path class="geo-link-hit" d="${d}" fill="none" stroke="transparent" stroke-width="18"/><path d="${d}" fill="none" stroke="#d9b67b" stroke-opacity=".66" stroke-width="${1.5+Math.sqrt(l.count/linkMax)*8}"/></g>`;}).join('');
+  const points=nodes.sort((a,b)=>b.count-a.count).map((n,i)=>{const p=projectWorld(n.lon,n.lat),r=Math.max(3,Math.sqrt(n.count/max)*24),selected=filters[layer==='collection'?'collection':'place']===n.id;return `<g class="geo-node ${selected?'selected':''}" ${actionAttrs(layer==='collection'?'collection':'place',n.id,`${n.label} · ${n.count}条记录 · ${n.precision==='region'?'区域示意点':n.precision==='locality'?'地方示意点':'国家示意点'}`)}><circle class="geo-node-halo" cx="${p.x}" cy="${p.y}" r="${r+5}"/><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="#e6cd9e" stroke="#fbf5e5" stroke-width="1.4"/>${i<5||selected?`<text x="${p.x}" y="${p.y+r+18}" text-anchor="middle">${h(n.label)}</text>`:''}</g>`;}).join('');
+  const covered=new Set(nodes.flatMap(n=>n.ids));
+  return `<div class="geo-stage"><svg data-worldmap viewBox="0 0 1000 480" role="img" aria-label="${attr(isRelation?RELATION_LABELS[layer]+'地区关系地图':'当前记录的地区分布地图')}"><defs><radialGradient id="geo-ocean"><stop stop-color="#284552"/><stop offset="1" stop-color="#11262e"/></radialGradient><clipPath id="geo-clip"><rect width="1000" height="480" rx="10"/></clipPath></defs><rect width="1000" height="480" fill="url(#geo-ocean)"/><g clip-path="url(#geo-clip)"><g data-map-world transform="translate(${500+pan.x} ${240+pan.y}) scale(${zoom}) translate(-500 -240)"><g class="geo-grid">${grids}</g><path class="geo-land" d="${landShape}"/>${paths}${points}</g></g></svg><div class="geo-map-tools"><button data-map-zoom="in" aria-label="放大地图">＋</button><button data-map-zoom="out" aria-label="缩小地图">−</button><button data-map-zoom="reset">复位</button></div><span class="geo-watermark">Made with Natural Earth</span>${nodes.length?'':'<div class="geo-no-data">当前条件下没有可绘制的地区联系<br><button data-reset-filters>清除筛选</button></div>'}</div><div class="chart-foot"><span>${covered.size.toLocaleString()}条参与当前地图 · ${nodes.length}个地区${isRelation?` · ${links.length}组联系`:''}</span><span>${isRelation?'线宽按记录数平方根缩放；连线表示地点角色联系':'点面积对应记录数（含最小尺寸）；地区为示意中心'}</span></div>`;
+}
+
+export function relationFlow(items,index,type='design'){
+  const selected=new Map(items.map(x=>[x.id,x])),links=aggregateRelations(items,index,type),triples=new Map();
+  for(const link of links)for(const id of link.ids){const material=selected.get(id).material,key=JSON.stringify([link.from,material,link.to]);if(!triples.has(key))triples.set(key,{from:link.from,to:link.to,material,ids:[],relation:link.key});triples.get(key).ids.push(id);}
+  const flows=[...triples.values()].sort((a,b)=>a.from.localeCompare(b.from)||a.material.localeCompare(b.material)||a.to.localeCompare(b.to)),total=flows.reduce((n,f)=>n+f.ids.length,0);
+  if(!total)return '<div class="placeholder"><strong>当前条件下没有这类关系</strong><p>尝试切换关系类型或清除筛选。</p></div>';
+  const columns=[['from',40],['material',440],['to',840]].map(([key,x])=>({key,x,nodes:[...new Set(flows.map(f=>f[key]))].map(id=>({id,count:flows.filter(f=>f[key]===id).reduce((n,f)=>n+f.ids.length,0),offset:0}))}));
+  const height=Math.max(400,Math.max(...columns.map(c=>c.nodes.length))*27+65),area=height-65;
+  let low=0,high=area/Math.max(1,total);for(let i=0;i<25;i++){const mid=(low+high)/2;if(columns.every(c=>c.nodes.reduce((n,v)=>n+Math.max(16,v.count*mid),0)+10*(c.nodes.length-1)<=area))low=mid;else high=mid;}
+  const scale=low;for(const c of columns){const extent=c.nodes.reduce((n,v)=>n+Math.max(16,v.count*scale),0)+10*(c.nodes.length-1);let y=45+(area-extent)/2;for(const n of c.nodes){n.y=y;n.height=Math.max(16,n.count*scale);y+=n.height+10;}}
+  const paths=[];for(const f of flows){const nodes=columns.map(c=>c.nodes.find(n=>n.id===f[c.key])),w=f.ids.length*scale,centers=nodes.map(n=>n.y+n.offset+w/2);nodes.forEach(n=>n.offset+=w);for(let i=0;i<2;i++){const x1=columns[i].x+20,x2=columns[i+1].x,tip=`${regionLabel(f.from)} → ${f.material} → ${regionLabel(f.to)} · ${f.ids.length}条关系`;paths.push(`<path class="relation-flow-link" d="M${x1} ${centers[i]} C${x1+150} ${centers[i]},${x2-150} ${centers[i+1]},${x2} ${centers[i+1]}" stroke="${materialColor(f.material)}" stroke-width="${Math.max(.6,w)}" data-relation="${attr(f.relation)}" data-flow-material="${attr(f.material)}" role="button" tabindex="0" aria-label="${attr(tip)}" data-tip="${attr(tip)}"/>`);}}
+  const nodes=columns.map(c=>c.nodes.map(n=>`<g ${actionAttrs(c.key==='material'?'material':'place',n.id,`${c.key==='material'?n.id:regionLabel(n.id)} · ${n.count}条关系`)}><rect x="${c.x}" y="${n.y}" width="20" height="${n.height}" rx="3" fill="${c.key==='material'?materialColor(n.id):'#326477'}"/><text x="${c.x+28}" y="${n.y+n.height/2+5}" class="flow-node-label">${h(c.key==='material'?n.id:regionLabel(n.id))}</text></g>`).join('')).join('');
+  const unique=new Set(flows.flatMap(f=>f.ids)).size;
+  return `<div class="flow-scroll"><svg viewBox="0 0 1000 ${height}" role="img" aria-label="地区角色与材料的关系图"><text x="40" y="22" class="flow-column-label">${type==='design'?'设计地区':'制作地区'}</text><text x="440" y="22" class="flow-column-label">材料</text><text x="840" y="22" class="flow-column-label">${type==='design'?'制作地区':type==='found'?'发现地区':'装饰地区'}</text>${paths.join('')}${nodes}</svg></div><p class="chart-note">${unique}条记录支撑${total}条关系。线宽对应关系条数，节点高度含标签留白。点击路径可筛选对应地区关系与材料。</p>`;
+}
+
+export function matrixSVG(matrix,axis,mode,filters={}){
+  if(!matrix.columns.length)return '<div class="placeholder"><strong>当前条件下没有可比较的分组</strong><p>可清除条件后继续探索。</p></div>';
+  const rows=[...TAGS,'未识别纹样'],colWidth=80,left=100,top=92,rowHeight=52,width=Math.max(700,left+matrix.columns.length*colWidth+10),height=top+rows.length*rowHeight+20,max=Math.max(1,...matrix.cells.map(c=>c.count));
+  const labels=matrix.columns.map((key,i)=>{const label=axis==='museum'?(SHORT[key]||key):axis==='century'?labelCentury(key):axis==='material'?key:regionLabel(key);return `<text x="${left+i*colWidth+colWidth/2}" y="${top-18}" class="matrix-column-label" text-anchor="start" transform="rotate(-32 ${left+i*colWidth+colWidth/2} ${top-18})">${h(label)}</text>`;}).join('');
+  const cells=matrix.cells.map(c=>{const col=matrix.columns.indexOf(c.column),row=rows.indexOf(c.motif),x=left+col*colWidth,y=top+row*rowHeight,value=mode==='ratio'?c.ratio:c.count,r=mode==='ratio'?Math.sqrt(value)*20:Math.sqrt(value/max)*20,active=filters.motif===c.motif&&(axis==='museum'?filters.museum===c.column:axis==='century'?filters.century===c.column:axis==='material'?filters.material===c.column:filters.place===c.column),label=`${c.motif} · ${axis==='museum'?SHORT[c.column]||c.column:axis==='century'?labelCentury(c.column):axis==='material'?c.column:regionLabel(c.column)} · ${c.count}/${c.denominator}条，${(c.ratio*100).toFixed(1)}%`;
+    return `<g class="matrix-cell ${active?'active':''}" ${actionAttrs('matrix-cell',JSON.stringify([c.motif,c.column]),label)}><rect x="${x}" y="${y}" width="${colWidth}" height="${rowHeight}" rx="4"/><circle cx="${x+colWidth/2}" cy="${y+rowHeight/2}" r="${r}"/><text x="${x+colWidth/2}" y="${y+rowHeight/2+5}" text-anchor="middle">${mode==='ratio'?(c.ratio*100).toFixed(0)+'%':c.count}</text></g>`;}).join('');
+  return `<div class="matrix-scroll"><svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="纹样候选分布矩阵，${mode==='ratio'?'组内命中率':'记录数'}">${labels}${rows.map((row,i)=>`<text x="${left-12}" y="${top+i*rowHeight+rowHeight/2+5}" text-anchor="end" class="matrix-row-label">${row}</text>`).join('')}${cells}</svg></div>`;
+}
+
+export function histogram(items,filters={}){
+  const bins=timeBins(items),max=Math.max(1,...bins.map(b=>b.count)),width=1000,height=78,left=12,step=(width-left*2)/bins.length;
+  return `<svg class="time-histogram" viewBox="0 0 ${width} ${height}" role="img" aria-label="按区间中点归箱的年代分布">${bins.map((b,i)=>`<rect x="${left+i*step}" y="${height-18-b.count/max*54}" width="${Math.max(1,step-2)}" height="${b.count/max*54}" rx="2" class="hist-bar ${filters.century===b.year?'selected':''}" ${actionAttrs('century',b.year,`${labelCentury(b.year)} · ${b.count}条记录（区间中点归箱）`)}/>`).join('')}<text x="12" y="76">公元前3500年</text><text x="985" y="76" text-anchor="end">2050年</text></svg>`;
+}
+
+export class TimeWeave{
+  constructor(canvas,items,{group='material',interval=false,focus=false,events=[],onContextEvent,onContextHover,onRange,onOpen,onSelect}){
+    this.canvas=canvas;this.items=items;this.options={group,interval,focus,events,onContextEvent,onContextHover,onRange,onOpen,onSelect};this.ctx=canvas.getContext('2d');this.abort=new AbortController();this.hover=null;
+    const on=(event,fn)=>canvas.addEventListener(event,fn,{signal:this.abort.signal});
+    this.observer=new ResizeObserver(()=>this.draw());this.observer.observe(canvas);
+    on('pointerdown',e=>{if(e.button!==0||!this.layout)return;const p=this.point(e);if(p.x<this.layout.left||p.x>this.width-this.layout.right)return;canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true});this.brush={start:p.x,end:p.x};});
+    on('pointermove',e=>{if(!this.layout)return;const p=this.point(e);if(this.brush){this.brush.end=p.x;this.paint();}else{this.hover=this.nearest(p);this.paint();const event=this.contextPoints?.find(x=>Math.hypot(x.x-p.x,14-p.y)<9);if(event)this.options.onContextHover?.(event.event,p);else this.options.onSelect?.(this.hover?.item,p);}});
+    on('pointerup',e=>{if(!this.brush)return;const b=this.brush;this.brush=null;if(Math.abs(b.end-b.start)>7){const domain=this.layout.domain,toYear=x=>domain[0]+(x-this.layout.left)/(this.width-this.layout.left-this.layout.right)*(domain[1]-domain[0]);this.options.onRange(Math.max(domain[0],Math.floor(toYear(Math.min(b.start,b.end)))),Math.min(domain[1],Math.ceil(toYear(Math.max(b.start,b.end)))));}else{const p=this.point(e),event=this.contextPoints?.find(x=>Math.hypot(x.x-p.x,14-p.y)<9);if(event)this.options.onContextEvent?.(event.event.id);else{const point=this.nearest(p);if(point)this.options.onOpen(point.id);}}this.paint();});
+    on('pointercancel',()=>{this.brush=null;this.paint();});on('pointerleave',()=>{if(!this.brush){this.hover=null;this.options.onSelect?.(null);this.paint();}});
+    on('keydown',e=>{if(!this.layout?.points.length)return;const points=this.layout.points;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();const current=Math.max(0,points.findIndex(x=>x===this.hover)),next=Math.max(0,Math.min(points.length-1,current+(e.key==='ArrowRight'?1:-1)));this.hover=points[next];this.canvas.setAttribute('aria-label',`${this.hover.item.title}，${formatYears(this.hover.item)}。回车查看详情。`);this.paint();}else if(e.key==='Enter'&&this.hover){e.preventDefault();this.options.onOpen(this.hover.id);}});
+    this.draw();
+  }
+  point(e){const box=this.canvas.getBoundingClientRect();return {x:e.clientX-box.left,y:e.clientY-box.top};}
+  draw(){
+    const box=this.canvas.getBoundingClientRect();if(!box.width)return;this.width=box.width;this.height=420;this.dpr=Math.min(devicePixelRatio||1,2);this.canvas.width=this.width*this.dpr;this.canvas.height=this.height*this.dpr;
+    let domain=ANALYSIS_DOMAIN;
+    if(this.options.focus){const known=this.items.filter(dateKnown);if(known.length){let lo=Math.min(...known.map(x=>x.start)),hi=Math.max(...known.map(x=>x.end));const pad=Math.max(25,(hi-lo)*.04);domain=[Math.max(ANALYSIS_DOMAIN[0],lo-pad),Math.min(ANALYSIS_DOMAIN[1],hi+pad)];if(domain[0]===domain[1])domain=[lo-25,hi+25];}}
+    this.layout=weavePoints(this.items,this.width,this.height,{group:this.options.group,domain});this.cells=new Map();for(const p of this.layout.points){const key=`${Math.floor(p.x/18)},${Math.floor(p.y/18)}`;if(!this.cells.has(key))this.cells.set(key,[]);this.cells.get(key).push(p);}
+    this.base=document.createElement('canvas');this.base.width=this.canvas.width;this.base.height=this.canvas.height;const ctx=this.base.getContext('2d');ctx.setTransform(this.dpr,0,0,this.dpr,0,0);ctx.fillStyle='#fbfcf8';ctx.fillRect(0,0,this.width,this.height);
+    const l=this.layout;ctx.font='13px "Microsoft YaHei",sans-serif';
+    for(let i=0;i<l.bands.length;i++){ctx.fillStyle=i%2?'#eff3ed':'#f8faf5';ctx.fillRect(l.left,l.top+i*l.bandHeight,this.width-l.left-l.right,l.bandHeight);ctx.fillStyle='#445f62';ctx.textAlign='right';ctx.fillText(SHORT[l.bands[i]]||l.bands[i],l.left-13,l.top+(i+.5)*l.bandHeight+4);}
+    for(let i=0;i<=6;i++){const year=Math.round(domain[0]+(domain[1]-domain[0])*i/6),x=l.xScale(year);ctx.strokeStyle='#dbe5dc';ctx.beginPath();ctx.moveTo(x,20);ctx.lineTo(x,this.height-30);ctx.stroke();ctx.fillStyle='#536e72';ctx.textAlign=i===0?'left':i===6?'right':'center';ctx.fillText(yearLabel(year),x,this.height-9);}
+    this.contextPoints=[];for(const event of this.options.events||[]){const x=l.xScale((event.start+event.end)/2);if(x<l.left||x>this.width-l.right)continue;this.contextPoints.push({x,event});ctx.strokeStyle='#ad7f4b75';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(x,24);ctx.lineTo(x,this.height-30);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#ad7f4b';ctx.beginPath();ctx.arc(x,14,4,0,Math.PI*2);ctx.fill();}
+    for(const p of l.points){ctx.fillStyle=materialColor(p.item.material);ctx.strokeStyle=ctx.fillStyle;ctx.globalAlpha=this.options.interval?.22:.64;if(this.options.interval){ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(Math.max(l.left,p.x1),p.y);ctx.lineTo(Math.min(this.width-l.right,p.x2),p.y);ctx.stroke();}ctx.beginPath();ctx.arc(p.x,p.y,this.options.interval?1.5:2.35,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+    if(!l.points.length){ctx.fillStyle='#607777';ctx.textAlign='center';ctx.fillText('当前没有可定位年代的记录，可在下方查看结果。',this.width/2,this.height/2);}
+    this.canvas.dataset.records=l.points.length;this.paint();
+  }
+  nearest({x,y}){let best=null,dist=11;const cx=Math.floor(x/18),cy=Math.floor(y/18);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const p of this.cells.get(`${cx+a},${cy+b}`)||[]){const d=Math.hypot(p.x-x,p.y-y);if(d<dist){dist=d;best=p;}}return best;}
+  paint(){if(!this.base)return;const ctx=this.ctx;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,this.canvas.width,this.canvas.height);ctx.drawImage(this.base,0,0);ctx.setTransform(this.dpr,0,0,this.dpr,0,0);if(this.hover){ctx.strokeStyle='#9d6934';ctx.lineWidth=2;ctx.beginPath();ctx.arc(this.hover.x,this.hover.y,6,0,Math.PI*2);ctx.stroke();}if(this.brush){const x=Math.max(this.layout.left,Math.min(this.brush.start,this.brush.end)),right=Math.min(this.width-this.layout.right,Math.max(this.brush.start,this.brush.end));ctx.fillStyle='#235d7724';ctx.fillRect(x,20,right-x,this.height-50);ctx.strokeStyle='#235d77';ctx.strokeRect(x,20,right-x,this.height-50);}}
+  destroy(){this.abort.abort();this.observer.disconnect();}
+}

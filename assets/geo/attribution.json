@@ -1,0 +1,9 @@
+{
+  "dataset": "Natural Earth 1:110m land polygons",
+  "source": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_land.geojson",
+  "provider": "Natural Earth; Tom Patterson, Nathaniel Vaughn Kelso and contributors",
+  "license": "Public domain",
+  "licenseSource": "https://www.naturalearthdata.com/about/terms-of-use/",
+  "retrievedAt": "2026-12-01",
+  "usage": "Land outlines only, without political borders; regional anchors are approximate illustrative centers and are not transportation waypoints."
+}
