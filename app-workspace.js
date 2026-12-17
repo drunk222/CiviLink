@@ -1,4 +1,5 @@
 import './site-navigation.js';
+import {CeramicForms} from './ceramics.js';
 import {SceneTransition} from './scene-transition.js';
 import {HomeIntro,introMarkup} from './home-intro.js';
 import {escapeHTML as h,csv} from './lib.js';
@@ -9,7 +10,7 @@ import {analysisDefaults,filterAnalysis,analysisQuery,parseAnalysisQuery} from '
 import {AnalysisWorkspace} from './analysis-workspace.js';
 const main=document.querySelector('#content'),filters=parseAnalysisQuery(location.search);
 const sceneTransition=new SceneTransition(main),homePrefs={};
-const pages={home:'主题入口',atlas:'万象图卷',encounters:'地理交汇',patterns:'纹样共生',journeys:'历史流动'};
+const pages={home:'主题入口',atlas:'万象图卷',ceramics:'陶瓷形谱',encounters:'地理交汇',patterns:'纹样共生',journeys:'历史流动'};
 const views={geoLayer:'design',flowType:'design',matrixAxis:'museum',matrixMode:'count',timeGroup:'material',resultPage:1};
 const atlasPrefs={mode:'color',filters,only:false,full:false};
 let suppressClicksUntil=0,homeIntro=null,requestedSceneURL='';
@@ -25,7 +26,7 @@ function resetFilters(){Object.assign(filters,analysisDefaults());setFilters({})
 function go(target){if(location.hash===`#${target}`)render();else location.hash=target;}
 function openAtlas(){atlasPrefs.only=true;atlasPrefs.camera=null;atlasPrefs.selectedId='';atlasPrefs.scope={museum:'',from:null,to:null,undated:false};go('atlas');}
 function openObject(id){
-  if(!lookup.has(id))return;const items=atlas?.ordered||selected();drawer.setSequence(items.some(x=>x.id===id)?items:[lookup.get(id),...items]);drawer.open(id);
+  if(!lookup.has(id))return;const items=atlas?.ordered||(page==='ceramics'?workspace.matches:selected());drawer.setSequence(items.some(x=>x.id===id)?items:[lookup.get(id),...items]);drawer.open(id);
 }
 function home(){return introMarkup(official.length);}
 function atlasPage(){
@@ -39,7 +40,9 @@ function render(keepScroll=false){
   const y=scrollY,focused=document.activeElement?.dataset?.sharedFilter;homeIntro?.destroy();homeIntro=null;workspace?.destroy();workspace=null;atlas?.destroy();atlas=null;drawer.close();
   page=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'home';lastURL=location.href;document.title=`${pages[page]} · 万象同纹`;document.body.classList.toggle('atlas-page',page==='atlas');document.body.classList.toggle('intro-page',page==='home');document.body.classList.toggle('patterns-page',page==='patterns');
   document.querySelectorAll('[data-page]').forEach(a=>{if(a.dataset.page===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  if(['encounters','patterns','journeys'].includes(page))workspace=new AnalysisWorkspace(main,{page,items:official,filters,geo,land,history:historyData,objects:lookup,views,onObject:openObject,onAtlas:openAtlas,onFilters:setFilters,onView:(patch)=>{Object.assign(views,patch);render(true);}});
+  document.body.classList.toggle('ceramic-page',page==='ceramics');
+  if(page==='ceramics')workspace=new CeramicForms(main,official);
+  else if(['encounters','patterns','journeys'].includes(page))workspace=new AnalysisWorkspace(main,{page,items:official,filters,geo,land,history:historyData,objects:lookup,views,onObject:openObject,onAtlas:openAtlas,onFilters:setFilters,onView:(patch)=>{Object.assign(views,patch);render(true);}});
   else main.innerHTML=page==='atlas'?atlasPage():home();
   if(page==='home')homeIntro=new HomeIntro(main.querySelector('.intro26'),official,{...homePrefs,settled:previousPage!=='home'});
   if(errors.length)main.insertAdjacentHTML('afterbegin',`<div class="load-notice" role="status">${h(errors.join('；'))}<button data-retry>重试连接</button></div>`);
@@ -67,7 +70,7 @@ document.addEventListener('click',e=>{
   if(d.discovery){Object.assign(filters,analysisDefaults(),{relation:d.discovery});views.geoLayer=d.discovery.split('|')[0];views.flowType=views.geoLayer;syncURL();go('encounters');return;}
   if(d.object){openObject(d.object);return;}
   if(d.compareObject){drawer.addComparison(d.compareObject);return;}
-  if(workspace?.action(target))return;
+  if(workspace?.action?.(target))return;
   if(target.hasAttribute('data-open-atlas')){openAtlas();return;}
   if(target.hasAttribute('data-export-records')){exportRecords();return;}
   if(d.resultPage){views.resultPage=Number(d.resultPage);render(true);}

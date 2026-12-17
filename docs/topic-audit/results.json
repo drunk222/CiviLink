@@ -1,0 +1,3047 @@
+{
+  "method": "All official rows joined to normalized model by Main_ID. Types are overlapping English name/class keyword matches, not verified object labels. Periods group start years. Blue-white and export are text matches, not final topics.",
+  "total": {
+    "records": 4312,
+    "museums": [
+      [
+        "the V&A",
+        2478
+      ],
+      [
+        "卢浮宫博物馆",
+        1495
+      ],
+      [
+        "北京故宫博物院（故宫专题）",
+        235
+      ],
+      [
+        "大都会艺术博物馆",
+        41
+      ],
+      [
+        "京都国立博物馆",
+        35
+      ],
+      [
+        "台北故宫博物馆",
+        16
+      ],
+      [
+        "澳大利亚国家博物馆",
+        9
+      ],
+      [
+        "正仓院",
+        3
+      ]
+    ],
+    "knownDates": 4300,
+    "named": 2523,
+    "described": 2948,
+    "englishDescription": 2948,
+    "descriptionOver300": 1360,
+    "sizeRecorded": 3618,
+    "regionRecorded": 2625,
+    "regionResolved": 2525,
+    "motifTagged": 792,
+    "namedOrClassObjectTypes": {
+      "plate": 159,
+      "bowl": 215,
+      "vaseBottle": 226,
+      "cup": 84,
+      "jugPot": 208,
+      "tile": 31,
+      "fragment": 491
+    },
+    "classes": [
+      [
+        "various textiles;sharing after excavation;fabric;linen;armor techniques;byzantine period;egypt",
+        155
+      ],
+      [
+        "silk (textile)",
+        133
+      ],
+      [
+        "porcelain",
+        102
+      ],
+      [
+        "teabowl;ceramics",
+        85
+      ],
+      [
+        "figure;ceramics;earthenware",
+        69
+      ],
+      [
+        "various textiles;attributed to the louvre;textile decor;linen;tapestry;flower;byzantine period;egypt",
+        62
+      ],
+      [
+        "various textiles;sharing after excavation;textile decor;linen;armor techniques;byzantine period;egypt",
+        62
+      ],
+      [
+        "sherd;ceramics",
+        61
+      ],
+      [
+        "various textiles;various textiles;various textiles",
+        61
+      ],
+      [
+        "sherd;ceramics;porcelain",
+        60
+      ],
+      [
+        "flowers and birds",
+        52
+      ],
+      [
+        "fragment;archaeology;textiles;scran",
+        51
+      ],
+      [
+        "various textiles;attributed to the louvre;textile decor;linen;tapestry;plant decor;byzantine period;egypt",
+        45
+      ],
+      [
+        "sherd;ceramics;stoneware",
+        42
+      ],
+      [
+        "various textiles;various textiles;europe;various textiles",
+        40
+      ],
+      [
+        "ceramics",
+        38
+      ],
+      [
+        "fragment;textiles",
+        37
+      ],
+      [
+        "various textiles;attributed to the louvre;textile decor;linen;armor techniques;flower;byzantine period;egypt",
+        36
+      ]
+    ],
+    "techniques": [
+      [
+        "——",
+        1361
+      ],
+      [
+        "tapestry",
+        512
+      ],
+      [
+        "glazed",
+        328
+      ],
+      [
+        "tapestry, canvas",
+        277
+      ],
+      [
+        "canvas",
+        161
+      ],
+      [
+        "printing = printed (textile techniques->specific textile treatment->finishing) (printed canvas)",
+        99
+      ],
+      [
+        "painted",
+        87
+      ],
+      [
+        "fired;painted;glazed",
+        85
+      ],
+      [
+        "painted;glazed",
+        54
+      ],
+      [
+        "blue and white",
+        43
+      ],
+      [
+        "carved",
+        39
+      ],
+      [
+        "textile techniques",
+        33
+      ],
+      [
+        "weaving",
+        31
+      ],
+      [
+        "incised;glazed",
+        30
+      ],
+      [
+        "plain weave",
+        29
+      ],
+      [
+        "glazing",
+        26
+      ],
+      [
+        "curly, canvas",
+        23
+      ],
+      [
+        "moulded;glazed",
+        22
+      ]
+    ],
+    "motifs": [
+      [
+        "花卉",
+        441
+      ],
+      [
+        "人物",
+        168
+      ],
+      [
+        "龙凤",
+        103
+      ],
+      [
+        "莲花",
+        90
+      ],
+      [
+        "鸟禽",
+        86
+      ],
+      [
+        "海浪",
+        24
+      ],
+      [
+        "几何",
+        10
+      ],
+      [
+        "葡萄",
+        6
+      ]
+    ],
+    "periods": [
+      [
+        "AD1-999",
+        1704
+      ],
+      [
+        "1600-1799",
+        706
+      ],
+      [
+        "1900+",
+        516
+      ],
+      [
+        "1000-1399",
+        493
+      ],
+      [
+        "BC",
+        372
+      ],
+      [
+        "1400-1599",
+        303
+      ],
+      [
+        "1800-1899",
+        206
+      ],
+      [
+        "unknown",
+        12
+      ]
+    ],
+    "regionTexts": [
+      [
+        "未标注",
+        1687
+      ],
+      [
+        "China(made)",
+        1653
+      ],
+      [
+        "China (made)",
+        204
+      ],
+      [
+        "Vietnam(found)China(made)",
+        85
+      ],
+      [
+        "China(manufactured)",
+        72
+      ],
+      [
+        "The Limes Watchtowers(excavated)",
+        37
+      ],
+      [
+        "Jingdezhen(made)",
+        35
+      ],
+      [
+        "Paris (France->Ile-de-France = Ile de France)",
+        31
+      ],
+      [
+        "Miran Fort(excavated)",
+        24
+      ],
+      [
+        "Made in China",
+        22
+      ],
+      [
+        "China",
+        21
+      ],
+      [
+        "China(made)Japan(designed)",
+        16
+      ],
+      [
+        "Nantes (Pays-de-la-Loire = Pays de la Loire->Loire-Atlantique = Loire Atlantique) (?)",
+        15
+      ],
+      [
+        "China(photographed)",
+        14
+      ],
+      [
+        "Astana(excavated)",
+        13
+      ],
+      [
+        "France (Europe)",
+        12
+      ],
+      [
+        "Dunhuang(discovered)",
+        11
+      ],
+      [
+        "Derby(made)",
+        11
+      ]
+    ],
+    "blueWhiteText": 48,
+    "exportText": 149,
+    "relationRecords": 179
+  },
+  "materials": [
+    [
+      "纺织",
+      1939
+    ],
+    [
+      "陶瓷",
+      1211
+    ],
+    [
+      "未标注",
+      606
+    ],
+    [
+      "金属",
+      150
+    ],
+    [
+      "纸本",
+      124
+    ],
+    [
+      "复合及其他",
+      99
+    ],
+    [
+      "玻璃",
+      68
+    ],
+    [
+      "木竹漆",
+      64
+    ],
+    [
+      "玉石骨角",
+      51
+    ]
+  ],
+  "groups": {
+    "纺织": {
+      "records": 1939,
+      "museums": [
+        [
+          "卢浮宫博物馆",
+          1391
+        ],
+        [
+          "the V&A",
+          535
+        ],
+        [
+          "大都会艺术博物馆",
+          8
+        ],
+        [
+          "北京故宫博物院（故宫专题）",
+          2
+        ],
+        [
+          "台北故宫博物馆",
+          2
+        ],
+        [
+          "京都国立博物馆",
+          1
+        ]
+      ],
+      "knownDates": 1938,
+      "named": 1657,
+      "described": 1666,
+      "englishDescription": 1666,
+      "descriptionOver300": 353,
+      "sizeRecorded": 1734,
+      "regionRecorded": 611,
+      "regionResolved": 532,
+      "motifTagged": 278,
+      "namedOrClassObjectTypes": {
+        "plate": 0,
+        "bowl": 1,
+        "vaseBottle": 8,
+        "cup": 0,
+        "jugPot": 2,
+        "tile": 0,
+        "fragment": 300
+      },
+      "classes": [
+        [
+          "various textiles;sharing after excavation;fabric;linen;armor techniques;byzantine period;egypt",
+          155
+        ],
+        [
+          "silk (textile)",
+          133
+        ],
+        [
+          "various textiles;attributed to the louvre;textile decor;linen;tapestry;flower;byzantine period;egypt",
+          62
+        ],
+        [
+          "various textiles;sharing after excavation;textile decor;linen;armor techniques;byzantine period;egypt",
+          62
+        ],
+        [
+          "various textiles;various textiles;various textiles",
+          61
+        ],
+        [
+          "fragment;archaeology;textiles;scran",
+          45
+        ],
+        [
+          "various textiles;attributed to the louvre;textile decor;linen;tapestry;plant decor;byzantine period;egypt",
+          45
+        ],
+        [
+          "various textiles;various textiles;europe;various textiles",
+          40
+        ],
+        [
+          "fragment;textiles",
+          37
+        ],
+        [
+          "various textiles;attributed to the louvre;textile decor;linen;armor techniques;flower;byzantine period;egypt",
+          36
+        ],
+        [
+          "various textiles;attributed to the louvre;textile decor;linen;tapestry;undetermined;byzantine period;egypt",
+          35
+        ],
+        [
+          "textile;archaeology;textiles;scran",
+          31
+        ],
+        [
+          "various textiles;sharing after excavation;textile decor;linen;tapestry;byzantine period;egypt",
+          25
+        ],
+        [
+          "various textiles;attributed to the louvre;textile decor;linen;tapestry;leaf;byzantine period;egypt",
+          24
+        ],
+        [
+          "various textiles;attributed to the louvre;fabric;linen;armor techniques;décor;byzantine period;egypt",
+          23
+        ],
+        [
+          "various textiles;attributed to the louvre;part of object;linen;armor techniques;décor;byzantine period;egypt",
+          21
+        ],
+        [
+          "panel;textiles",
+          20
+        ],
+        [
+          "various textiles;attributed to the louvre;textile decor;linen;tapestry;fruit basket;byzantine period;egypt",
+          19
+        ]
+      ],
+      "techniques": [
+        [
+          "tapestry",
+          512
+        ],
+        [
+          "tapestry, canvas",
+          277
+        ],
+        [
+          "——",
+          232
+        ],
+        [
+          "canvas",
+          161
+        ],
+        [
+          "printing = printed (textile techniques->specific textile treatment->finishing) (printed canvas)",
+          99
+        ],
+        [
+          "weaving",
+          29
+        ],
+        [
+          "plain weave",
+          28
+        ],
+        [
+          "textile techniques",
+          28
+        ],
+        [
+          "curly, canvas",
+          23
+        ],
+        [
+          "embroidering",
+          18
+        ],
+        [
+          "plain weave;stitching",
+          16
+        ],
+        [
+          "satin weave;embroidering",
+          16
+        ],
+        [
+          "barré, canvas",
+          15
+        ],
+        [
+          "patterned weave",
+          14
+        ],
+        [
+          "satin weave;embroidered",
+          13
+        ],
+        [
+          "flying shuttle = flying thread, tapestry",
+          12
+        ],
+        [
+          "cloisonne",
+          11
+        ],
+        [
+          "painted",
+          9
+        ]
+      ],
+      "motifs": [
+        [
+          "花卉",
+          221
+        ],
+        [
+          "龙凤",
+          28
+        ],
+        [
+          "鸟禽",
+          27
+        ],
+        [
+          "人物",
+          9
+        ],
+        [
+          "几何",
+          8
+        ],
+        [
+          "莲花",
+          5
+        ],
+        [
+          "海浪",
+          5
+        ],
+        [
+          "葡萄",
+          3
+        ]
+      ],
+      "periods": [
+        [
+          "AD1-999",
+          1139
+        ],
+        [
+          "1600-1799",
+          239
+        ],
+        [
+          "BC",
+          151
+        ],
+        [
+          "1900+",
+          148
+        ],
+        [
+          "1800-1899",
+          133
+        ],
+        [
+          "1000-1399",
+          79
+        ],
+        [
+          "1400-1599",
+          49
+        ],
+        [
+          "unknown",
+          1
+        ]
+      ],
+      "regionTexts": [
+        [
+          "未标注",
+          1328
+        ],
+        [
+          "China(made)",
+          257
+        ],
+        [
+          "China (made)",
+          113
+        ],
+        [
+          "The Limes Watchtowers(excavated)",
+          29
+        ],
+        [
+          "Miran Fort(excavated)",
+          21
+        ],
+        [
+          "Nantes (Pays-de-la-Loire = Pays de la Loire->Loire-Atlantique = Loire Atlantique) (?)",
+          15
+        ],
+        [
+          "Astana(excavated)",
+          13
+        ],
+        [
+          "Dunhuang(discovered)",
+          11
+        ],
+        [
+          "China(manufactured)",
+          10
+        ],
+        [
+          "Paris (France->Ile-de-France = Ile de France)",
+          10
+        ],
+        [
+          "France (Europe)",
+          9
+        ],
+        [
+          "Angers (Pays-de-la-Loire = Pays de la Loire->Maine-et-Loire = Maine et Loire) (?)",
+          8
+        ],
+        [
+          "China (Made)",
+          7
+        ],
+        [
+          "Miran(excavated)",
+          6
+        ],
+        [
+          "China(made)Japan(designed)",
+          6
+        ],
+        [
+          "China (woven)",
+          5
+        ],
+        [
+          "Rouen (Haute-Normandie = Haute Normandie->Seine-Maritime = Seine Maritime) (?)",
+          5
+        ],
+        [
+          "Xinjiang(excavated)Gansu(excavated)",
+          4
+        ]
+      ],
+      "blueWhiteText": 6,
+      "exportText": 16,
+      "relationRecords": 20
+    },
+    "陶瓷": {
+      "records": 1211,
+      "museums": [
+        [
+          "the V&A",
+          1153
+        ],
+        [
+          "大都会艺术博物馆",
+          25
+        ],
+        [
+          "京都国立博物馆",
+          13
+        ],
+        [
+          "卢浮宫博物馆",
+          11
+        ],
+        [
+          "澳大利亚国家博物馆",
+          8
+        ],
+        [
+          "北京故宫博物院（故宫专题）",
+          1
+        ]
+      ],
+      "knownDates": 1208,
+      "named": 281,
+      "described": 471,
+      "englishDescription": 471,
+      "descriptionOver300": 327,
+      "sizeRecorded": 1036,
+      "regionRecorded": 1188,
+      "regionResolved": 1188,
+      "motifTagged": 361,
+      "namedOrClassObjectTypes": {
+        "plate": 122,
+        "bowl": 183,
+        "vaseBottle": 172,
+        "cup": 45,
+        "jugPot": 177,
+        "tile": 28,
+        "fragment": 170
+      },
+      "classes": [
+        [
+          "porcelain",
+          102
+        ],
+        [
+          "teabowl;ceramics",
+          85
+        ],
+        [
+          "figure;ceramics;earthenware",
+          69
+        ],
+        [
+          "sherd;ceramics",
+          61
+        ],
+        [
+          "sherd;ceramics;porcelain",
+          60
+        ],
+        [
+          "sherd;ceramics;stoneware",
+          42
+        ],
+        [
+          "ceramics",
+          38
+        ],
+        [
+          "jar;ceramics;stoneware",
+          32
+        ],
+        [
+          "jar;ceramics;porcelain",
+          32
+        ],
+        [
+          "vase;ceramics;stoneware",
+          30
+        ],
+        [
+          "bowl;ceramics;stoneware",
+          28
+        ],
+        [
+          "vase;ceramics;porcelain",
+          21
+        ],
+        [
+          "jar;ceramics;earthenware",
+          18
+        ],
+        [
+          "vase;ceramics",
+          17
+        ],
+        [
+          "dish;ceramics;porcelain",
+          15
+        ],
+        [
+          "bowl;ceramics;porcelain",
+          14
+        ],
+        [
+          "vase;ceramics;earthenware",
+          13
+        ],
+        [
+          "dish;ceramics;stoneware",
+          12
+        ]
+      ],
+      "techniques": [
+        [
+          "glazed",
+          328
+        ],
+        [
+          "——",
+          285
+        ],
+        [
+          "fired;painted;glazed",
+          85
+        ],
+        [
+          "painted",
+          61
+        ],
+        [
+          "painted;glazed",
+          54
+        ],
+        [
+          "blue and white",
+          43
+        ],
+        [
+          "incised;glazed",
+          30
+        ],
+        [
+          "glazing",
+          26
+        ],
+        [
+          "moulded;glazed",
+          22
+        ],
+        [
+          "glazed;painted",
+          16
+        ],
+        [
+          "painted;gilded",
+          14
+        ],
+        [
+          "glazed;incised",
+          11
+        ],
+        [
+          "glazed;carved",
+          10
+        ],
+        [
+          "glazed;moulded",
+          8
+        ],
+        [
+          "carved;glazed",
+          6
+        ],
+        [
+          "printed",
+          6
+        ],
+        [
+          "relief;glazed",
+          6
+        ],
+        [
+          "impressed;glazed",
+          6
+        ]
+      ],
+      "motifs": [
+        [
+          "花卉",
+          175
+        ],
+        [
+          "人物",
+          126
+        ],
+        [
+          "莲花",
+          59
+        ],
+        [
+          "鸟禽",
+          32
+        ],
+        [
+          "龙凤",
+          32
+        ],
+        [
+          "海浪",
+          13
+        ],
+        [
+          "几何",
+          2
+        ],
+        [
+          "葡萄",
+          1
+        ]
+      ],
+      "periods": [
+        [
+          "AD1-999",
+          430
+        ],
+        [
+          "1000-1399",
+          267
+        ],
+        [
+          "1600-1799",
+          238
+        ],
+        [
+          "1400-1599",
+          118
+        ],
+        [
+          "1900+",
+          69
+        ],
+        [
+          "1800-1899",
+          44
+        ],
+        [
+          "BC",
+          42
+        ],
+        [
+          "unknown",
+          3
+        ]
+      ],
+      "regionTexts": [
+        [
+          "China(made)",
+          823
+        ],
+        [
+          "China (made)",
+          91
+        ],
+        [
+          "Vietnam(found)China(made)",
+          85
+        ],
+        [
+          "Jingdezhen(made)",
+          35
+        ],
+        [
+          "未标注",
+          23
+        ],
+        [
+          "Made in China",
+          22
+        ],
+        [
+          "Derby(made)",
+          11
+        ],
+        [
+          "China(made)Africa(found)",
+          10
+        ],
+        [
+          "Staffordshire(manufactured)",
+          6
+        ],
+        [
+          "Stoke-on-Trent(made)",
+          6
+        ],
+        [
+          "Zhejiang(made)",
+          5
+        ],
+        [
+          "China",
+          5
+        ],
+        [
+          "China(Made)",
+          4
+        ],
+        [
+          "Staffordshire(made)",
+          4
+        ],
+        [
+          "Australia",
+          4
+        ],
+        [
+          "Dehua(made)",
+          3
+        ],
+        [
+          "Chine (Asie->Asie orientale = Extrême Orient)",
+          3
+        ],
+        [
+          "China (south, made)",
+          3
+        ]
+      ],
+      "blueWhiteText": 24,
+      "exportText": 120,
+      "relationRecords": 115
+    },
+    "未标注": {
+      "records": 606,
+      "museums": [
+        [
+          "the V&A",
+          378
+        ],
+        [
+          "北京故宫博物院（故宫专题）",
+          218
+        ],
+        [
+          "京都国立博物馆",
+          10
+        ]
+      ],
+      "knownDates": 606,
+      "named": 305,
+      "described": 455,
+      "englishDescription": 455,
+      "descriptionOver300": 387,
+      "sizeRecorded": 351,
+      "regionRecorded": 376,
+      "regionResolved": 375,
+      "motifTagged": 83,
+      "namedOrClassObjectTypes": {
+        "plate": 20,
+        "bowl": 19,
+        "vaseBottle": 23,
+        "cup": 19,
+        "jugPot": 21,
+        "tile": 3,
+        "fragment": 1
+      },
+      "classes": [
+        [
+          "flowers and birds",
+          47
+        ],
+        [
+          "figures",
+          34
+        ],
+        [
+          "landscape",
+          30
+        ],
+        [
+          "topography",
+          25
+        ],
+        [
+          "running script",
+          17
+        ],
+        [
+          "lidded box",
+          12
+        ],
+        [
+          "photograph;photographs",
+          10
+        ],
+        [
+          "cursive script",
+          10
+        ],
+        [
+          "regular script",
+          10
+        ],
+        [
+          "color glaze",
+          9
+        ],
+        [
+          "dish",
+          9
+        ],
+        [
+          "jar;containers",
+          8
+        ],
+        [
+          "cylinder (cong);ceremonial objects",
+          8
+        ],
+        [
+          "wine vessel;ceremonial objects;scran",
+          8
+        ],
+        [
+          "vase;vases",
+          6
+        ],
+        [
+          "——",
+          6
+        ],
+        [
+          "archaeology",
+          6
+        ],
+        [
+          "figure;sculpture",
+          6
+        ]
+      ],
+      "techniques": [
+        [
+          "——",
+          603
+        ],
+        [
+          "lithography",
+          1
+        ],
+        [
+          "carving",
+          1
+        ],
+        [
+          "carving;painting",
+          1
+        ]
+      ],
+      "motifs": [
+        [
+          "龙凤",
+          27
+        ],
+        [
+          "花卉",
+          26
+        ],
+        [
+          "鸟禽",
+          18
+        ],
+        [
+          "莲花",
+          13
+        ],
+        [
+          "人物",
+          8
+        ],
+        [
+          "海浪",
+          2
+        ],
+        [
+          "葡萄",
+          1
+        ]
+      ],
+      "periods": [
+        [
+          "1900+",
+          121
+        ],
+        [
+          "1600-1799",
+          115
+        ],
+        [
+          "1000-1399",
+          106
+        ],
+        [
+          "BC",
+          100
+        ],
+        [
+          "AD1-999",
+          85
+        ],
+        [
+          "1400-1599",
+          64
+        ],
+        [
+          "1800-1899",
+          15
+        ]
+      ],
+      "regionTexts": [
+        [
+          "China(made)",
+          302
+        ],
+        [
+          "未标注",
+          230
+        ],
+        [
+          "China(manufactured)",
+          31
+        ],
+        [
+          "China(photographed)",
+          12
+        ],
+        [
+          "China",
+          11
+        ],
+        [
+          "China(made)Japan(designed)",
+          2
+        ],
+        [
+          "England(designed)China(made)",
+          2
+        ],
+        [
+          "London(made)",
+          1
+        ],
+        [
+          "New Delhi(made)",
+          1
+        ],
+        [
+          "Liege(printed)",
+          1
+        ],
+        [
+          "Fenton(made)",
+          1
+        ],
+        [
+          "United States(designed)China(manufactured)",
+          1
+        ],
+        [
+          "Rugby(made)China(made)",
+          1
+        ],
+        [
+          "United States(made)China(made)United Kingdom(sold)",
+          1
+        ],
+        [
+          "China(printed)",
+          1
+        ],
+        [
+          "China(made)Paris(designed)London(purchased)",
+          1
+        ],
+        [
+          "Switzerland(designed)China(Made)",
+          1
+        ],
+        [
+          "China(designed and made)",
+          1
+        ]
+      ],
+      "blueWhiteText": 13,
+      "exportText": 10,
+      "relationRecords": 10
+    },
+    "金属": {
+      "records": 150,
+      "museums": [
+        [
+          "the V&A",
+          107
+        ],
+        [
+          "卢浮宫博物馆",
+          32
+        ],
+        [
+          "北京故宫博物院（故宫专题）",
+          6
+        ],
+        [
+          "京都国立博物馆",
+          3
+        ],
+        [
+          "大都会艺术博物馆",
+          2
+        ]
+      ],
+      "knownDates": 150,
+      "named": 58,
+      "described": 92,
+      "englishDescription": 92,
+      "descriptionOver300": 67,
+      "sizeRecorded": 140,
+      "regionRecorded": 136,
+      "regionResolved": 135,
+      "motifTagged": 22,
+      "namedOrClassObjectTypes": {
+        "plate": 8,
+        "bowl": 1,
+        "vaseBottle": 4,
+        "cup": 10,
+        "jugPot": 4,
+        "tile": 0,
+        "fragment": 3
+      },
+      "classes": [
+        [
+          "hairpin;ph_survey;accessories;jewellery",
+          14
+        ],
+        [
+          "earring;accessories;jewellery",
+          5
+        ],
+        [
+          "hairpin;accessories;jewellery",
+          5
+        ],
+        [
+          "necessities (drinks);silverware;saucer;tableware;gift of the société des amis du louvre;western;europe;tableware",
+          4
+        ],
+        [
+          "various textiles;slope;instrument of power;old backgrounds;western;europe;instrument of power",
+          4
+        ],
+        [
+          "archaeology",
+          3
+        ],
+        [
+          "hairpin;ph_survey;jewellery;accessories",
+          3
+        ],
+        [
+          "various textiles;ceremonial coat;instrument of power;western;europe;instrument of power",
+          3
+        ],
+        [
+          "fork;arms & armour;metalwork;tools & equipment;accessories",
+          2
+        ],
+        [
+          "household utensils",
+          2
+        ],
+        [
+          "toy car;dolls & toys;sport;children & childhood",
+          2
+        ],
+        [
+          "plaque;accessories;jewellery",
+          2
+        ],
+        [
+          "guanyin;sculpture",
+          2
+        ],
+        [
+          "cup;drinking;metalwork;scran",
+          2
+        ],
+        [
+          "lidded vessel;elise;metalwork;scran",
+          2
+        ],
+        [
+          "various textiles;coat;instrument of power;western;instrument of power",
+          2
+        ],
+        [
+          "various textiles;canopy sky = canopy ceiling;instrument of power;old backgrounds;western;europe;instrument of power",
+          2
+        ],
+        [
+          "various textiles;chasuble;fragment of chasuble;cult and liturgical objects;donation;western;europe;cult and liturgical objects",
+          2
+        ]
+      ],
+      "techniques": [
+        [
+          "——",
+          40
+        ],
+        [
+          "embroidery (textile techniques)",
+          11
+        ],
+        [
+          "cast",
+          8
+        ],
+        [
+          "casting",
+          8
+        ],
+        [
+          "appliqué embroidery (textile->embroidery techniques)",
+          7
+        ],
+        [
+          "metal techniques (silversmithing)",
+          4
+        ],
+        [
+          "chasing",
+          4
+        ],
+        [
+          "cloisonné",
+          4
+        ],
+        [
+          "metal-cutting;chasing",
+          4
+        ],
+        [
+          "gilding",
+          3
+        ],
+        [
+          "guipure embroidery (textile techniques->embroidery)",
+          3
+        ],
+        [
+          "carving;gilding",
+          2
+        ],
+        [
+          "gilding;enamelling",
+          2
+        ],
+        [
+          "chasing;gilding",
+          2
+        ],
+        [
+          "chasing;punching",
+          2
+        ],
+        [
+          "casting;inlay",
+          2
+        ],
+        [
+          "die-cast;moulded;printed",
+          2
+        ],
+        [
+          "granulation",
+          2
+        ]
+      ],
+      "motifs": [
+        [
+          "莲花",
+          8
+        ],
+        [
+          "花卉",
+          7
+        ],
+        [
+          "龙凤",
+          6
+        ],
+        [
+          "鸟禽",
+          4
+        ],
+        [
+          "葡萄",
+          1
+        ],
+        [
+          "海浪",
+          1
+        ]
+      ],
+      "periods": [
+        [
+          "1600-1799",
+          36
+        ],
+        [
+          "1400-1599",
+          34
+        ],
+        [
+          "AD1-999",
+          31
+        ],
+        [
+          "BC",
+          18
+        ],
+        [
+          "1000-1399",
+          11
+        ],
+        [
+          "1900+",
+          10
+        ],
+        [
+          "1800-1899",
+          10
+        ]
+      ],
+      "regionTexts": [
+        [
+          "China(made)",
+          88
+        ],
+        [
+          "Paris (France->Ile-de-France = Ile de France)",
+          18
+        ],
+        [
+          "未标注",
+          14
+        ],
+        [
+          "Ile-de-France = Ile de France (Europe->France)",
+          5
+        ],
+        [
+          "Germany(made)",
+          4
+        ],
+        [
+          "England(made)",
+          2
+        ],
+        [
+          "Netherlands(made)Netherlands(made)",
+          2
+        ],
+        [
+          "China",
+          2
+        ],
+        [
+          "France (Europe)",
+          2
+        ],
+        [
+          "Florence = Firenze (Italie->Toscane) (?)",
+          2
+        ],
+        [
+          "Nuremberg(made)",
+          1
+        ],
+        [
+          "Netherlands(made)",
+          1
+        ],
+        [
+          "Chipping Campden(designed and made)",
+          1
+        ],
+        [
+          "Great Britain(made)China(made)",
+          1
+        ],
+        [
+          "China(carved)Europe(made)United States of America(made)",
+          1
+        ],
+        [
+          "China(manufactured)United Kingdom(manufactured)",
+          1
+        ],
+        [
+          "California(designed)Dublin (city)(designed)China(manufactured)",
+          1
+        ],
+        [
+          "GuangdongChina",
+          1
+        ]
+      ],
+      "blueWhiteText": 4,
+      "exportText": 1,
+      "relationRecords": 1
+    },
+    "纸本": {
+      "records": 124,
+      "museums": [
+        [
+          "the V&A",
+          62
+        ],
+        [
+          "卢浮宫博物馆",
+          43
+        ],
+        [
+          "台北故宫博物馆",
+          13
+        ],
+        [
+          "京都国立博物馆",
+          6
+        ]
+      ],
+      "knownDates": 121,
+      "named": 109,
+      "described": 101,
+      "englishDescription": 101,
+      "descriptionOver300": 97,
+      "sizeRecorded": 104,
+      "regionRecorded": 62,
+      "regionResolved": 59,
+      "motifTagged": 16,
+      "namedOrClassObjectTypes": {
+        "plate": 0,
+        "bowl": 0,
+        "vaseBottle": 0,
+        "cup": 0,
+        "jugPot": 1,
+        "tile": 0,
+        "fragment": 1
+      },
+      "classes": [
+        [
+          "calligraphy",
+          13
+        ],
+        [
+          "wallpaper;wall coverings",
+          10
+        ],
+        [
+          "photograph;photographs",
+          6
+        ],
+        [
+          "drawings;denis, maurice, workshop;animal, leopard;black ink",
+          4
+        ],
+        [
+          "calligraphy;dharma posters;ink top",
+          4
+        ],
+        [
+          "poster;prints;propaganda;posters",
+          3
+        ],
+        [
+          "drawings;denis, maurice, workshop;landscape;black ink",
+          3
+        ],
+        [
+          "drawings;denis, maurice, workshop;landscape;pencil",
+          3
+        ],
+        [
+          "puppet;entertainment & leisure;puppetry",
+          3
+        ],
+        [
+          "action figure;dolls & toys;children & childhood",
+          3
+        ],
+        [
+          "painting;paintings;scran",
+          2
+        ],
+        [
+          "painting",
+          2
+        ],
+        [
+          "drawings;denis, maurice, workshop;animal, leopard;pencil",
+          2
+        ],
+        [
+          "drawings;denis, maurice, workshop;animal, feline;pencil",
+          2
+        ],
+        [
+          "drawings;denis, maurice, workshop;pencil",
+          2
+        ],
+        [
+          "drawings;denis, maurice, workshop;woman's bust;black ink",
+          2
+        ],
+        [
+          "drawings;denis, maurice, workshop;black ink",
+          2
+        ],
+        [
+          "drawings;denis, maurice, workshop;animal, feline;black ink",
+          2
+        ]
+      ],
+      "techniques": [
+        [
+          "——",
+          71
+        ],
+        [
+          "painted",
+          14
+        ],
+        [
+          "injection moulding;printing",
+          6
+        ],
+        [
+          "silver;photography",
+          3
+        ],
+        [
+          "printing",
+          3
+        ],
+        [
+          "brush drawing",
+          2
+        ],
+        [
+          "formed;coloured",
+          2
+        ],
+        [
+          "drawing",
+          2
+        ],
+        [
+          "scoring",
+          2
+        ],
+        [
+          "colour offset lithography;printing",
+          1
+        ],
+        [
+          "woodblock print",
+          1
+        ],
+        [
+          "paper-making",
+          1
+        ],
+        [
+          "plain weave;paper-making",
+          1
+        ],
+        [
+          "colour offset lithography",
+          1
+        ],
+        [
+          "formed",
+          1
+        ],
+        [
+          "printing;painting;injection moulding",
+          1
+        ],
+        [
+          "colour offset lithograph",
+          1
+        ],
+        [
+          "c-type process;photography",
+          1
+        ]
+      ],
+      "motifs": [
+        [
+          "人物",
+          15
+        ],
+        [
+          "花卉",
+          3
+        ]
+      ],
+      "periods": [
+        [
+          "1900+",
+          91
+        ],
+        [
+          "1600-1799",
+          12
+        ],
+        [
+          "1000-1399",
+          8
+        ],
+        [
+          "AD1-999",
+          5
+        ],
+        [
+          "unknown",
+          3
+        ],
+        [
+          "1400-1599",
+          3
+        ],
+        [
+          "BC",
+          2
+        ]
+      ],
+      "regionTexts": [
+        [
+          "未标注",
+          62
+        ],
+        [
+          "China(made)",
+          27
+        ],
+        [
+          "China(manufactured)",
+          14
+        ],
+        [
+          "London(made)",
+          3
+        ],
+        [
+          "The Limes Watchtowers(excavated)",
+          2
+        ],
+        [
+          "Channel Islands(made)",
+          1
+        ],
+        [
+          "Great Britain(made)",
+          1
+        ],
+        [
+          "Brazil(made)",
+          1
+        ],
+        [
+          "Berkshire(made)",
+          1
+        ],
+        [
+          "China(printed and published)",
+          1
+        ],
+        [
+          "China(photographed)",
+          1
+        ],
+        [
+          "China(made)Britain(made)",
+          1
+        ],
+        [
+          "China(manufactured)United States(designed)",
+          1
+        ],
+        [
+          "Japan(designed)China(manufactured)",
+          1
+        ],
+        [
+          "China(manufactured)Netherlands(designed)",
+          1
+        ],
+        [
+          "China(made)UK(designed)",
+          1
+        ],
+        [
+          "China(manufactured)Sweden(designed)",
+          1
+        ],
+        [
+          "Boston (Massachusetts)(designed)China(manufactured)",
+          1
+        ]
+      ],
+      "blueWhiteText": 0,
+      "exportText": 0,
+      "relationRecords": 7
+    },
+    "复合及其他": {
+      "records": 99,
+      "museums": [
+        [
+          "the V&A",
+          81
+        ],
+        [
+          "卢浮宫博物馆",
+          13
+        ],
+        [
+          "大都会艺术博物馆",
+          2
+        ],
+        [
+          "台北故宫博物馆",
+          1
+        ],
+        [
+          "正仓院",
+          1
+        ],
+        [
+          "澳大利亚国家博物馆",
+          1
+        ]
+      ],
+      "knownDates": 96,
+      "named": 67,
+      "described": 77,
+      "englishDescription": 77,
+      "descriptionOver300": 67,
+      "sizeRecorded": 92,
+      "regionRecorded": 87,
+      "regionResolved": 74,
+      "motifTagged": 6,
+      "namedOrClassObjectTypes": {
+        "plate": 3,
+        "bowl": 0,
+        "vaseBottle": 2,
+        "cup": 0,
+        "jugPot": 0,
+        "tile": 0,
+        "fragment": 15
+      },
+      "classes": [
+        [
+          "fragment;archaeology;textiles;scran",
+          5
+        ],
+        [
+          "wig;hats & headwear;accessories;fashion",
+          4
+        ],
+        [
+          "shoe fragment;archaeology;footwear;scran",
+          3
+        ],
+        [
+          "stickers;rapid response collecting",
+          3
+        ],
+        [
+          "shoe fragment;archaeology;textiles;footwear;scran",
+          2
+        ],
+        [
+          "wig;hats & headwear;fashion",
+          2
+        ],
+        [
+          "olympic mascot;dolls & toys;sport;olympics",
+          2
+        ],
+        [
+          "mascot;soft toys;character merchandise;olympics",
+          2
+        ],
+        [
+          "coat;sustainability;ready-to-wear",
+          2
+        ],
+        [
+          "vest;underwear",
+          2
+        ],
+        [
+          "soft toy;dolls & toys;olympics;sport",
+          2
+        ],
+        [
+          "clay brick;elise;archaeology;death",
+          2
+        ],
+        [
+          "various textiles;cameo(s);glyptique;purchase;western;glyptique",
+          2
+        ],
+        [
+          "various textiles;purchase;iranian world - caucasus",
+          2
+        ],
+        [
+          "various textiles;belt;belt buckle;garment and piece of clothing;donation;europe;various textiles",
+          2
+        ],
+        [
+          "drypoint;africa;myths & legends",
+          1
+        ],
+        [
+          "chair;interiors;household objects;shekou;values of design;design society",
+          1
+        ],
+        [
+          "trainers;interiors;household objects;shekou;values of design;design society",
+          1
+        ]
+      ],
+      "techniques": [
+        [
+          "——",
+          38
+        ],
+        [
+          "printed;moulded",
+          3
+        ],
+        [
+          "stamped",
+          3
+        ],
+        [
+          "textile techniques",
+          3
+        ],
+        [
+          "weaving",
+          2
+        ],
+        [
+          "stitching;stuffing",
+          2
+        ],
+        [
+          "moulding;printing",
+          2
+        ],
+        [
+          "injection moulding",
+          2
+        ],
+        [
+          "stuffing;embroidering;moulding",
+          2
+        ],
+        [
+          "stuffing;sewing;embroidery",
+          2
+        ],
+        [
+          "machine embroidery;machine sewing;stuffing;printing",
+          2
+        ],
+        [
+          "cameo carving (stone/cement/plaster/wax->cutting techniques = carving)",
+          2
+        ],
+        [
+          "drypoint",
+          1
+        ],
+        [
+          "weaving;stitching",
+          1
+        ],
+        [
+          "weaving;knotting",
+          1
+        ],
+        [
+          "plain weave",
+          1
+        ],
+        [
+          "twisting;painting",
+          1
+        ],
+        [
+          "tanning",
+          1
+        ]
+      ],
+      "motifs": [
+        [
+          "人物",
+          3
+        ],
+        [
+          "龙凤",
+          2
+        ],
+        [
+          "花卉",
+          1
+        ],
+        [
+          "鸟禽",
+          1
+        ]
+      ],
+      "periods": [
+        [
+          "1900+",
+          61
+        ],
+        [
+          "BC",
+          12
+        ],
+        [
+          "1600-1799",
+          8
+        ],
+        [
+          "AD1-999",
+          6
+        ],
+        [
+          "1000-1399",
+          5
+        ],
+        [
+          "unknown",
+          3
+        ],
+        [
+          "1800-1899",
+          2
+        ],
+        [
+          "1400-1599",
+          2
+        ]
+      ],
+      "regionTexts": [
+        [
+          "China(made)",
+          18
+        ],
+        [
+          "China(manufactured)",
+          16
+        ],
+        [
+          "未标注",
+          12
+        ],
+        [
+          "China(made)Japan(designed)",
+          8
+        ],
+        [
+          "The Limes Watchtowers(excavated)",
+          6
+        ],
+        [
+          "Miran Fort(excavated)",
+          2
+        ],
+        [
+          "Khadalik(excavation)",
+          2
+        ],
+        [
+          "Japan(designed)China(made)",
+          2
+        ],
+        [
+          "china(made)",
+          2
+        ],
+        [
+          "Sweden(designed)China(made)Shenzhen(made)",
+          2
+        ],
+        [
+          "Allemagne (Europe)",
+          2
+        ],
+        [
+          "South Africa(made)",
+          1
+        ],
+        [
+          "Shanghai(manufactured)",
+          1
+        ],
+        [
+          "China(manufactured)California(designed)",
+          1
+        ],
+        [
+          "Xinjiang(excavated)Gansu(excavated)",
+          1
+        ],
+        [
+          "Khadalik(excavated)Endere(excavated)",
+          1
+        ],
+        [
+          "Britain(made)",
+          1
+        ],
+        [
+          "Mazartoghrak(excavated)",
+          1
+        ]
+      ],
+      "blueWhiteText": 0,
+      "exportText": 0,
+      "relationRecords": 22
+    },
+    "玻璃": {
+      "records": 68,
+      "museums": [
+        [
+          "the V&A",
+          67
+        ],
+        [
+          "卢浮宫博物馆",
+          1
+        ]
+      ],
+      "knownDates": 68,
+      "named": 4,
+      "described": 15,
+      "englishDescription": 15,
+      "descriptionOver300": 5,
+      "sizeRecorded": 58,
+      "regionRecorded": 67,
+      "regionResolved": 67,
+      "motifTagged": 2,
+      "namedOrClassObjectTypes": {
+        "plate": 1,
+        "bowl": 7,
+        "vaseBottle": 16,
+        "cup": 0,
+        "jugPot": 2,
+        "tile": 0,
+        "fragment": 0
+      },
+      "classes": [
+        [
+          "bead;personal accessories",
+          27
+        ],
+        [
+          "bead;glass;jewellery",
+          5
+        ],
+        [
+          "vase;vases",
+          4
+        ],
+        [
+          "bottle;glass",
+          3
+        ],
+        [
+          "bowl",
+          2
+        ],
+        [
+          "vase;glass;vases",
+          2
+        ],
+        [
+          "bowl;food vessels & tableware",
+          2
+        ],
+        [
+          "bowl;islam;ceramics",
+          1
+        ],
+        [
+          "mobile telephone;telecommunication;accessories;interiors;household objects;shekou;values of design;design society",
+          1
+        ],
+        [
+          "architectural element, interior and exterior decor, frame;sharing after excavation;architecture;mineral matter;iran",
+          1
+        ],
+        [
+          "snuff bottle;glass;containers",
+          1
+        ],
+        [
+          "snuff bottle and stopper;glass;containers",
+          1
+        ],
+        [
+          "mobile telephones;telecommunication;electrical appliances;interiors;household objects;shekou;values of design;design society",
+          1
+        ],
+        [
+          "umbrella;fashion;accessories;product design;science",
+          1
+        ],
+        [
+          "medallion;personal accessories",
+          1
+        ],
+        [
+          "mirror;ph_survey",
+          1
+        ],
+        [
+          "hat charm;glass",
+          1
+        ],
+        [
+          "amulet;amulets;glass;children & childhood",
+          1
+        ]
+      ],
+      "techniques": [
+        [
+          "——",
+          60
+        ],
+        [
+          "underglazing",
+          1
+        ],
+        [
+          "painted",
+          1
+        ],
+        [
+          "weaving;injection moulding",
+          1
+        ],
+        [
+          "cast;inlaid",
+          1
+        ],
+        [
+          "filigree",
+          1
+        ],
+        [
+          "engraving (incising);mould-blown",
+          1
+        ],
+        [
+          "mould-blown",
+          1
+        ],
+        [
+          "engraving (incising)",
+          1
+        ]
+      ],
+      "motifs": [
+        [
+          "花卉",
+          1
+        ],
+        [
+          "鸟禽",
+          1
+        ],
+        [
+          "海浪",
+          1
+        ]
+      ],
+      "periods": [
+        [
+          "BC",
+          35
+        ],
+        [
+          "1600-1799",
+          24
+        ],
+        [
+          "1900+",
+          6
+        ],
+        [
+          "1000-1399",
+          3
+        ]
+      ],
+      "regionTexts": [
+        [
+          "China(made)",
+          63
+        ],
+        [
+          "Iran(made)",
+          1
+        ],
+        [
+          "China(manufactured)",
+          1
+        ],
+        [
+          "未标注",
+          1
+        ],
+        [
+          "China(made)Europe(designed)USA(designed)",
+          1
+        ],
+        [
+          "Delft(designed)China(manufactured)",
+          1
+        ]
+      ],
+      "blueWhiteText": 0,
+      "exportText": 1,
+      "relationRecords": 2
+    },
+    "木竹漆": {
+      "records": 64,
+      "museums": [
+        [
+          "the V&A",
+          48
+        ],
+        [
+          "北京故宫博物院（故宫专题）",
+          7
+        ],
+        [
+          "大都会艺术博物馆",
+          3
+        ],
+        [
+          "京都国立博物馆",
+          2
+        ],
+        [
+          "正仓院",
+          2
+        ],
+        [
+          "卢浮宫博物馆",
+          2
+        ]
+      ],
+      "knownDates": 62,
+      "named": 26,
+      "described": 37,
+      "englishDescription": 37,
+      "descriptionOver300": 33,
+      "sizeRecorded": 53,
+      "regionRecorded": 50,
+      "regionResolved": 48,
+      "motifTagged": 12,
+      "namedOrClassObjectTypes": {
+        "plate": 5,
+        "bowl": 2,
+        "vaseBottle": 0,
+        "cup": 2,
+        "jugPot": 1,
+        "tile": 0,
+        "fragment": 1
+      },
+      "classes": [
+        [
+          "flowers and birds",
+          4
+        ],
+        [
+          "lacquer work",
+          2
+        ],
+        [
+          "musical instruments and instruments",
+          2
+        ],
+        [
+          "model and sketch;attested in the louvre;model and sketch;mineral material",
+          2
+        ],
+        [
+          "dish;lacquerware",
+          2
+        ],
+        [
+          "lacquer box;containers",
+          2
+        ],
+        [
+          "dish",
+          2
+        ],
+        [
+          "box",
+          2
+        ],
+        [
+          "lidded box;lacquerware",
+          2
+        ],
+        [
+          "table;furniture;scran",
+          2
+        ],
+        [
+          "chair;furniture;woodwork;interiors;household objects;shekou;values of design;design society",
+          1
+        ],
+        [
+          "knife and fork;eating;metalwork;tableware & cutlery",
+          1
+        ],
+        [
+          "cutlery set;eating;metalwork;tableware & cutlery;household objects",
+          1
+        ],
+        [
+          "fragment;archaeology;textiles;scran",
+          1
+        ],
+        [
+          "inlaid",
+          1
+        ],
+        [
+          "landscape",
+          1
+        ],
+        [
+          "underglaze",
+          1
+        ],
+        [
+          "lacquer",
+          1
+        ]
+      ],
+      "techniques": [
+        [
+          "——",
+          26
+        ],
+        [
+          "carved",
+          10
+        ],
+        [
+          "carving",
+          9
+        ],
+        [
+          "wood and bamboo works",
+          2
+        ],
+        [
+          "lacquering",
+          2
+        ],
+        [
+          "cast",
+          2
+        ],
+        [
+          "engraving",
+          1
+        ],
+        [
+          "gilding;carving",
+          1
+        ],
+        [
+          "printing",
+          1
+        ],
+        [
+          "bending;injection moulding",
+          1
+        ],
+        [
+          "carving;painted",
+          1
+        ],
+        [
+          "painted",
+          1
+        ],
+        [
+          "inlaid;incised",
+          1
+        ],
+        [
+          "cast;carved",
+          1
+        ],
+        [
+          "inlaid",
+          1
+        ],
+        [
+          "inlaid;carved",
+          1
+        ],
+        [
+          "carving;gilding;painting",
+          1
+        ],
+        [
+          "inlay",
+          1
+        ]
+      ],
+      "motifs": [
+        [
+          "花卉",
+          6
+        ],
+        [
+          "人物",
+          3
+        ],
+        [
+          "龙凤",
+          3
+        ],
+        [
+          "莲花",
+          2
+        ],
+        [
+          "鸟禽",
+          2
+        ]
+      ],
+      "periods": [
+        [
+          "1400-1599",
+          21
+        ],
+        [
+          "1600-1799",
+          19
+        ],
+        [
+          "1900+",
+          9
+        ],
+        [
+          "1000-1399",
+          6
+        ],
+        [
+          "AD1-999",
+          3
+        ],
+        [
+          "unknown",
+          2
+        ],
+        [
+          "1800-1899",
+          2
+        ],
+        [
+          "BC",
+          2
+        ]
+      ],
+      "regionTexts": [
+        [
+          "China(made)",
+          38
+        ],
+        [
+          "未标注",
+          14
+        ],
+        [
+          "China",
+          2
+        ],
+        [
+          "Shanghai(manufactured)",
+          1
+        ],
+        [
+          "Germany(made)Hungary(made)",
+          1
+        ],
+        [
+          "Italy(made)",
+          1
+        ],
+        [
+          "Miran Fort(excavated)",
+          1
+        ],
+        [
+          "China(photographed)",
+          1
+        ],
+        [
+          "China(manufactured)United States(designed)",
+          1
+        ],
+        [
+          "Wellington(designed)China(manufactured)",
+          1
+        ],
+        [
+          "China(Made)",
+          1
+        ],
+        [
+          "ChinaAnhui",
+          1
+        ],
+        [
+          "Yunnan Province (south), China",
+          1
+        ]
+      ],
+      "blueWhiteText": 1,
+      "exportText": 0,
+      "relationRecords": 2
+    },
+    "玉石骨角": {
+      "records": 51,
+      "museums": [
+        [
+          "the V&A",
+          47
+        ],
+        [
+          "卢浮宫博物馆",
+          2
+        ],
+        [
+          "北京故宫博物院（故宫专题）",
+          1
+        ],
+        [
+          "大都会艺术博物馆",
+          1
+        ]
+      ],
+      "knownDates": 51,
+      "named": 16,
+      "described": 34,
+      "englishDescription": 34,
+      "descriptionOver300": 24,
+      "sizeRecorded": 50,
+      "regionRecorded": 48,
+      "regionResolved": 47,
+      "motifTagged": 12,
+      "namedOrClassObjectTypes": {
+        "plate": 0,
+        "bowl": 2,
+        "vaseBottle": 1,
+        "cup": 8,
+        "jugPot": 0,
+        "tile": 0,
+        "fragment": 0
+      },
+      "classes": [
+        [
+          "cup;drinking",
+          6
+        ],
+        [
+          "handle;eating;household objects;sculpture",
+          2
+        ],
+        [
+          "figure;sculpture;scran",
+          2
+        ],
+        [
+          "figure;sculpture",
+          2
+        ],
+        [
+          "cylinder;ceremonial objects",
+          2
+        ],
+        [
+          "figure;religion",
+          2
+        ],
+        [
+          "pendant;personal accessories",
+          1
+        ],
+        [
+          "handle;sculpture;tableware & cutlery;eating",
+          1
+        ],
+        [
+          "handle;eating;household objects;sculpture;tableware & cutlery",
+          1
+        ],
+        [
+          "fork handle;eating;household objects;sculpture;tableware & cutlery",
+          1
+        ],
+        [
+          "stone carving",
+          1
+        ],
+        [
+          "seals",
+          1
+        ],
+        [
+          "furniture;secretary;furniture;extinction of usufruct;western;europe;furniture",
+          1
+        ],
+        [
+          "instrument for weaving, spinning, sewing;sharing after excavation;daily life;animal matter;engraved;inanimate;syria and lebanon",
+          1
+        ],
+        [
+          "paperweight;sculpture",
+          1
+        ],
+        [
+          "sculpture, head of a bodhisattva;sculpture",
+          1
+        ],
+        [
+          "cup;ornament",
+          1
+        ],
+        [
+          "relief;religion",
+          1
+        ]
+      ],
+      "techniques": [
+        [
+          "carved",
+          27
+        ],
+        [
+          "carving",
+          7
+        ],
+        [
+          "——",
+          6
+        ],
+        [
+          "carved;painted",
+          2
+        ],
+        [
+          "lacquered;gilded",
+          2
+        ],
+        [
+          "gilding = gilding (metal techniques)",
+          1
+        ],
+        [
+          "engraved (decoration)",
+          1
+        ],
+        [
+          "painting",
+          1
+        ],
+        [
+          "stained;carved",
+          1
+        ],
+        [
+          "carved;stained",
+          1
+        ],
+        [
+          "painted;lacquered",
+          1
+        ],
+        [
+          "carved;gilded;painted",
+          1
+        ]
+      ],
+      "motifs": [
+        [
+          "龙凤",
+          5
+        ],
+        [
+          "人物",
+          4
+        ],
+        [
+          "莲花",
+          3
+        ],
+        [
+          "海浪",
+          2
+        ],
+        [
+          "花卉",
+          1
+        ],
+        [
+          "鸟禽",
+          1
+        ]
+      ],
+      "periods": [
+        [
+          "1600-1799",
+          15
+        ],
+        [
+          "1400-1599",
+          12
+        ],
+        [
+          "BC",
+          10
+        ],
+        [
+          "1000-1399",
+          8
+        ],
+        [
+          "AD1-999",
+          5
+        ],
+        [
+          "1900+",
+          1
+        ]
+      ],
+      "regionTexts": [
+        [
+          "China(made)",
+          37
+        ],
+        [
+          "Netherlands(made)",
+          4
+        ],
+        [
+          "Zhangzhou(made)China(made)",
+          4
+        ],
+        [
+          "未标注",
+          3
+        ],
+        [
+          "Germany(made)",
+          1
+        ],
+        [
+          "Paris (France->Ile-de-France = Ile de France)",
+          1
+        ],
+        [
+          "ChinaLuoyang",
+          1
+        ]
+      ],
+      "blueWhiteText": 0,
+      "exportText": 1,
+      "relationRecords": 0
+    }
+  }
+}
