@@ -1,0 +1,76 @@
+.ceramic-voyage{
+  --cv-bg:#0a2028;--cv-bg2:#12323b;--cv-ink:#eef1ea;--cv-muted:#9fb4b4;--cv-line:#ffffff1f;
+  --cv-serif:"Noto Serif SC","Songti SC","SimSun",serif;
+  margin:0 calc(50% - 50vw) 34px;padding:0;
+  background:radial-gradient(120% 140% at 50% -10%,#163640 0%,#0e2b34 46%,#081e26 100%);
+  color:var(--cv-ink);position:relative;overflow:hidden;
+}
+.ceramic-voyage::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 78% 8%,#2b5a66 0%,transparent 60%);opacity:.5;pointer-events:none}
+.voyage-inner{max-width:1560px;margin:auto;padding:76px 4vw 84px;position:relative}
+.voyage-header{display:flex;align-items:end;justify-content:space-between;gap:40px;margin-bottom:44px}
+.voyage-kicker{display:inline-block;font:600 11px/1 "Microsoft YaHei",sans-serif;letter-spacing:.34em;color:#d9b678;margin-bottom:22px}
+.voyage-header-copy h2{font:400 clamp(36px,4.4vw,64px)/1.28 var(--cv-serif);letter-spacing:.03em;margin:0;color:#f4f0e6}
+.voyage-header-copy p{font:400 16px/2 var(--cv-serif);color:var(--cv-muted);margin-top:22px;max-width:620px}
+.voyage-stat{text-align:right;border-left:1px solid var(--cv-line);padding-left:34px;min-width:230px}
+.voyage-stat b{display:block;font:600 clamp(44px,5vw,72px)/1 "Georgia",serif;color:#e9d7b0;letter-spacing:.01em}
+.voyage-stat span{display:block;font-size:13px;line-height:1.9;color:var(--cv-muted);margin-top:12px}
+.voyage-stage{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 40px 90px -30px #000a;border:1px solid #ffffff14}
+.voyage-map{display:block;width:100%;height:auto;min-height:380px}
+.voyage-grid{stroke:#3d5c64;stroke-width:.7;opacity:.24;fill:none}
+.voyage-land{fill:#31575d;stroke:#6c8a8a;stroke-width:.7;filter:drop-shadow(0 0 6px #00000033)}
+.voyage-route-under{fill:none;stroke:#fff;stroke-opacity:.05;stroke-width:11;stroke-linecap:round}
+.voyage-route-hit{fill:none;stroke:transparent;stroke-width:18;pointer-events:stroke;cursor:pointer}
+.voyage-route{fill:none;stroke-width:2;stroke-opacity:.9;filter:drop-shadow(0 0 5px currentColor)}
+.voyage-route-g{cursor:pointer;outline:none}
+.voyage-route-g .voyage-route{transition:stroke-width .25s,stroke-opacity .25s}
+.voyage-route-g:hover .voyage-route,.voyage-route-g:focus-visible .voyage-route,.voyage-route-g.is-selected .voyage-route{stroke-width:4;stroke-opacity:1}
+.voyage-particle{filter:drop-shadow(0 0 6px currentColor);opacity:.95}
+.voyage-node text{fill:#eef2e6;font:400 15px/1 "Microsoft YaHei",sans-serif;paint-order:stroke;stroke:#0c242c;stroke-width:3}
+.voyage-node .voyage-node-count{fill:#e9d7b0;font:600 13px/1 "Georgia",serif;stroke-width:3}
+.voyage-node-halo{opacity:.18}
+.voyage-origin text{fill:#f6efdd;font:400 15px/1 var(--cv-serif);letter-spacing:.05em;paint-order:stroke;stroke:#0c242c;stroke-width:4}
+.voyage-origin-halo{opacity:.16;filter:drop-shadow(0 0 12px currentColor)}
+.voyage-layer{opacity:.14;transition:opacity .55s ease;pointer-events:none}
+.ceramic-voyage[data-active="found"] .voyage-layer[data-voyage-layer="found"],
+.ceramic-voyage[data-active="decoration"] .voyage-layer[data-voyage-layer="decoration"],
+.ceramic-voyage[data-active="design"] .voyage-layer[data-voyage-layer="design"]{opacity:1;pointer-events:auto}
+.voyage-tabs{position:absolute;top:18px;right:18px;display:flex;gap:8px;flex-wrap:wrap;z-index:5}
+.voyage-tabs button{display:flex;align-items:center;gap:9px;padding:9px 14px;border-radius:999px;border:1px solid #ffffff2a;background:#0a2028cc;color:var(--cv-muted);font-size:13px;backdrop-filter:blur(8px);transition:background .25s,color .25s,border-color .25s,transform .2s}
+.voyage-tabs button i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 8px currentColor}
+.voyage-tabs button em{font-style:normal;font:600 12px/1 "Georgia",serif;opacity:.75}
+.voyage-tabs button:hover{transform:translateY(-1px);color:var(--cv-ink)}
+.voyage-tabs button[aria-selected="true"]{background:#eef1ea;color:#0c242c;border-color:#eef1ea}
+.voyage-tabs button[aria-selected="true"] em{opacity:.9}
+.voyage-legend{position:absolute;bottom:16px;right:18px;display:flex;gap:16px;flex-wrap:wrap;z-index:5}
+.voyage-legend span{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--cv-muted)}
+.voyage-legend i{width:16px;height:3px;border-radius:2px}
+.voyage-readout{position:absolute;top:18px;left:18px;width:min(360px,40%);max-height:calc(100% - 36px);overflow:auto;padding:26px 28px;border-radius:14px;background:#0b222acc;border:1px solid #ffffff1c;backdrop-filter:blur(14px);box-shadow:0 20px 50px -20px #000c;z-index:6}
+.voyage-readout .voyage-eyebrow{display:block;font:600 10px/1.6 "Microsoft YaHei",sans-serif;letter-spacing:.28em;color:#d9b678;margin-bottom:14px}
+.voyage-readout h3{font:400 clamp(20px,2vw,28px)/1.5 var(--cv-serif);color:#f4f0e6;margin:0}
+.voyage-readout-count{margin:14px 0 8px}.voyage-readout-count b{font:600 34px/1 "Georgia",serif;color:#e9d7b0}
+.voyage-readout-body{font-size:13.5px;line-height:2;color:#c3d0cf;margin:10px 0 0}
+.voyage-chips{display:grid;gap:7px;margin:18px 0 6px}
+.voyage-chip{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:10px 12px;border-radius:9px;border:1px solid #ffffff1c;background:#ffffff0a;color:#d5ddda;font-size:13px;transition:background .2s,border-color .2s}
+.voyage-chip b{font:600 15px/1 "Georgia",serif;color:#e9d7b0}
+.voyage-chip:hover{background:#ffffff16;border-color:#ffffff33}
+.voyage-readout-actions{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.voyage-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:#e9d7b0;color:#0c242c;font-size:13px;font-weight:600;border:0;transition:transform .2s,box-shadow .2s}
+.voyage-cta:hover{transform:translateY(-1px);box-shadow:0 8px 20px -8px #e9d7b080;color:#0c242c}
+.voyage-back{background:none;border:0;color:var(--cv-muted);font-size:13px;text-decoration:underline;text-underline-offset:4px;padding:8px 4px}
+.voyage-note{font-size:11.5px;line-height:1.8;color:#7f9697;margin-top:16px;padding-top:14px;border-top:1px solid #ffffff14}
+.voyage-change{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;margin-top:64px;padding-top:48px;border-top:1px solid var(--cv-line)}
+.voyage-change-head h3{font:400 clamp(26px,2.8vw,40px)/1.45 var(--cv-serif);letter-spacing:.04em;color:#f4f0e6}
+.voyage-change-head p{font:400 15px/2 var(--cv-serif);color:var(--cv-muted);margin-top:18px}
+.voyage-change-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.voyage-change-card{display:grid;grid-template-columns:88px minmax(0,1fr);gap:18px;padding:20px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff14;align-items:center;transition:background .25s,border-color .25s,transform .25s}
+.voyage-change-card:hover{background:#ffffff10;border-color:#ffffff26;transform:translateY(-2px)}
+.voyage-change-img{width:88px;height:88px;border-radius:10px;overflow:hidden;background:#0a1d24;display:grid;place-items:center}
+.voyage-change-img img{width:100%;height:100%;object-fit:cover}
+.voyage-change-copy .voyage-eyebrow{display:block;font:600 10px/1.6 "Microsoft YaHei",sans-serif;letter-spacing:.2em;color:#d9b678;margin-bottom:10px}
+.voyage-change-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13.5px;line-height:1.6;color:#c3d0cf;margin:0 0 14px}
+.voyage-change-line span{color:#7f9697}
+.voyage-change-copy .voyage-cta{padding:7px 13px;font-size:12px}
+@media(max-width:1100px){.voyage-header{flex-direction:column;align-items:start;gap:24px}.voyage-stat{text-align:left;border-left:0;padding-left:0}.voyage-readout{width:min(330px,44%)}.voyage-change{grid-template-columns:1fr}.voyage-change-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:820px){.voyage-inner{padding:56px 5vw 60px}.voyage-readout{position:relative;top:auto;left:auto;width:auto;max-height:none;margin:0;border-radius:0;border:0;border-top:1px solid #ffffff14}.voyage-tabs{position:relative;top:auto;right:auto;margin:16px 0 0;padding:0 16px}.voyage-legend{display:none}.voyage-stage{padding:0}.voyage-change-grid{grid-template-columns:1fr}.voyage-map{min-height:300px}}
+@media(max-width:520px){.voyage-inner{padding:48px 22px 52px}.voyage-header-copy h2{font-size:32px}.voyage-tabs{flex-wrap:wrap}.voyage-tabs button{padding:8px 12px;font-size:12px}.voyage-readout{padding:22px 18px}.voyage-change-card{grid-template-columns:72px 1fr}.voyage-change-img{width:72px;height:72px}}
+@media(prefers-reduced-motion:reduce){.voyage-particle{display:none}.voyage-route-g .voyage-route{transition:none}}
