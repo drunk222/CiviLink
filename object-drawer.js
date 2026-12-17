@@ -41,7 +41,7 @@ export class ObjectDrawer{
     const images=x.images?.length?x.images:[{image:x.image,original:x.image,thumbnail:x.thumbnail}];
     const photo=images[this.photoIndex]||images[0];
     const fields=[['原始名称',x.originalTitle||'未提供'],['馆藏编号',x.accession||'未提供'],['收藏机构',x.museum],['年代原文',x.dateLabel],['整理年代',formatYears(x)],['来源地原文',x.region],['材料',x.material],['材料原文',x.originalMedium],['工艺',x.technique],['工艺原文',x.originalTechnique||'未提供'],['纹样文字候选',x.motifs?.join('、')||'未识别']];
-    body.innerHTML=`${photo.image?`<a class="object-full-image" href="${h(photo.original||photo.image)}" target="_blank" rel="noopener"><img src="${h(photo.image)}" alt="${h(x.title)}完整图片"><span>查看原图 ↗</span></a>`:'<div class="placeholder">此记录尚无可用图像。</div>'}
+    body.innerHTML=`${photo.image?`<a class="object-full-image" href="${h(photo.original||photo.image)}" target="_blank" rel="noopener"><img src="${h(photo.image)}" alt="${h(x.title)}完整图片"><span>查看原图 ↗</span></a>`:'<div class="object-no-image"><span class="object-no-image-seal">图像未接入</span><p>此记录为补充研究档案，器物图像未接入本项目；可在「全部原始字段」查看馆方资料，或通过下方来源链接查阅原出处。</p></div>'}
       ${images.length>1?`<div class="object-photo-strip" aria-label="关联图像">${images.map((im,i)=>`<button data-drawer-photo="${i}" aria-pressed="${i===this.photoIndex}"><img src="${h(im.thumbnail||im.image)}" alt="图像${i+1}"></button>`).join('')}</div>`:''}
       ${fieldsHTML(fields)}<section class="object-description"><h3>文物描述</h3><p>${h(x.summary||'原始资料未提供描述。')}</p></section>
       <details class="object-notes"><summary>整理说明与全部整理字段</summary><p>${h(x.annotation)}</p><p>${h(x.dateNote)}</p>${fieldsHTML(Object.entries(x))}</details>

@@ -1,4 +1,5 @@
 import {patternsPageMarkup,PatternExperience} from './patterns-page.js';
+import {voyageMarkup,voyageLinks,CeramicVoyage} from './ceramic-voyage.js';
 import {escapeHTML as h,formatYears,csv} from './lib.js';
 import {MATERIALS,MUSEUMS,SHORT,TAGS,dateKnown} from './viz-lib.js';
 import {analysisDefaults,filterAnalysis,ANALYSIS_DOMAIN} from './analysis-model.js';
@@ -51,12 +52,17 @@ export class AnalysisWorkspace{
     if(canvas)this.weave=new TimeWeave(canvas,this.filtered,{group:this.views.timeGroup,interval:!!this.views.timeInterval,focus:!!this.views.timeFocus,events:this.page==='journeys'&&this.views.contextEvents!==false?this.history.events:[],onContextEvent:id=>this.onView({contextEvent:id}),onContextHover:(event,p)=>{const r=canvas.getBoundingClientRect();this.showTip(`${event.periodLabel} · ${event.label}（独立背景事件）`,r.left+p.x,r.top+p.y);},onRange:(from,to)=>this.onFilters({from,to,century:null,dates:'all'},{fromBrush:true}),onOpen:this.onObject,onSelect:(item,p)=>{if(!item){this.tooltip.hidden=true;return;}const r=canvas.getBoundingClientRect();this.showTip(`${item.title} · ${formatYears(item)} · ${item.museum}`,r.left+p.x,r.top+p.y);}});
     this.bindMap(on);this.bindHistogram(on);
     if(this.page==='patterns')this.patternExperience=new PatternExperience(root,{views:this.views});
+    if(this.page==='journeys'){
+      const {found,decoration,design}=voyageLinks(this.items,this.geo);
+      const voyageRoot=root.querySelector('.ceramic-voyage');
+      if(voyageRoot)this.voyage=new CeramicVoyage(voyageRoot,{views:this.views,links:{found,decoration,design},onOpenArchive:id=>{this.onView({archiveId:id,archiveEvent:null});requestAnimationFrame(()=>this.root.querySelector('.archive-panel')?.scrollIntoView({behavior:'smooth',block:'start'}));}});
+    }
   }
   get heading(){return {encounters:['地理交汇','哪些地方共同参与了器物的形成？从设计、制作与装饰的地点出发，观察地区之间的联系与各自承担的角色。'],patterns:['纹样共生','相似的纹样，如何在不同地方被重新表达？比较器物的纹样、形制与工艺，结合图像与文字证据，观察保留、改造与组合。'],journeys:['历史流动','一件文物如何从制作之初走到今天？沿着有依据的事件记录，追溯它的经历，理解历史如何改变器物的去向。']}[this.page];}
   markup(){
     if(this.page==='patterns')return patternsPageMarkup(this);
     const [title,desc]=this.heading;
-    return `<div class="page-heading"><div><p class="workbench-eyebrow">CIVILIZATION IN DIALOGUE</p><h1>${title}</h1><p>${desc}</p></div><span class="workbench-count"><strong>${this.filtered.length.toLocaleString()}</strong> / ${this.items.length.toLocaleString()} 条记录</span></div>${sharedFiltersMarkup(this.items,this.filters,this.geo)}${this.page==='encounters'?this.geography():this.historyPage()}${resultStrip(this.filtered,this.views.resultPage)}`;
+    return `<div class="page-heading"><div><p class="workbench-eyebrow">CIVILIZATION IN DIALOGUE</p><h1>${title}</h1><p>${desc}</p></div><span class="workbench-count"><strong>${this.filtered.length.toLocaleString()}</strong> / ${this.items.length.toLocaleString()} 条记录</span></div>${this.page==='journeys'?voyageMarkup(this):''}${sharedFiltersMarkup(this.items,this.filters,this.geo)}${this.page==='encounters'?this.geography():this.historyPage()}${resultStrip(this.filtered,this.views.resultPage)}`;
   }
   geography(){
     const layer=this.views.geoLayer,type=['design','decoration','found'].includes(layer)?layer:this.views.flowType,links=aggregateRelations(this.filtered,this.geo,type),coverage=this.filtered.filter(x=>this.geo.byId.get(x.id)?.refs.length).length;
@@ -75,15 +81,32 @@ export class AnalysisWorkspace{
   historyPage(){
     const events=this.history.events,archives=this.history.archives.filter(a=>archiveFits(a,this.objects,this.filters,this.geo));
     const current=archives.find(a=>a.id===this.views.archiveId)||archives[0];
-    return `${this.weavePanel()}<section class="panel history-context"><div class="section-label"><div><h2>历史事件与交流背景</h2><p>事件与馆藏样本分别记录，有明确关联才筛选相关文物。</p></div></div><div class="history-events">${events.map(e=>`<button data-history-event="${e.id}" aria-pressed="${this.views.contextEvent===e.id}"><span>${e.periodLabel}</span><strong>${e.label}</strong><small>${e.type}${e.objectIds.length?' · '+e.objectIds.length+'条相关官方记录':''}</small></button>`).join('')}</div>${this.views.contextEvent?this.eventReadout(events.find(e=>e.id===this.views.contextEvent)):''}</section><section class="panel archive-panel"><div class="section-label"><div><h2>器物生命轨迹</h2><p>${archives.length}件匹配档案 / 已录入${this.history.archives.length}件 · 独立研究档案，不代表全库流转规模</p></div><label class="view-select">事件方式<select data-view="transferType">${['全部','制作','跨地加工','贸易','购买','赠礼','战争掠夺','归还','收藏','展出','缺证阶段'].map(v=>option(v,v,this.views.transferType||'全部')).join('')}</select></label></div>${archives.length?`<div class="archive-tabs">${archives.map(a=>`<button data-archive="${a.id}" aria-pressed="${current.id===a.id}">${h(this.objects.get(a.objectId)?.title||a.title)}</button>`).join('')}</div>${this.archiveDetail(current)}`:'<div class="placeholder"><strong>当前筛选下没有档案</strong><p>可清除条件，查看全部已录入档案。</p><button class="button secondary" data-reset-filters>清除条件</button></div>'}</section>`;
+    return `${this.weavePanel()}<section class="panel history-context"><div class="section-label"><div><h2>历史事件与交流背景</h2><p>事件与馆藏样本分别记录，有明确关联才筛选相关文物。</p></div></div>${this.historyTimeline(events)}${this.views.contextEvent?this.eventReadout(events.find(e=>e.id===this.views.contextEvent)):''}</section><section class="panel archive-panel"><div class="section-label"><div><h2>器物生命轨迹</h2><p>${archives.length}件匹配档案 / 已录入${this.history.archives.length}件 · 独立研究档案，不代表全库流转规模</p></div><label class="view-select">事件方式<select data-view="transferType">${['全部','制作','跨地加工','贸易','购买','赠礼','战争掠夺','归还','收藏','展出','缺证阶段'].map(v=>option(v,v,this.views.transferType||'全部')).join('')}</select></label></div>${archives.length?`<div class="archive-tabs">${archives.map(a=>`<button data-archive="${a.id}" aria-pressed="${current.id===a.id}">${h(this.objects.get(a.objectId)?.title||a.title)}</button>`).join('')}</div>${this.archiveDetail(current)}`:'<div class="placeholder"><strong>当前筛选下没有档案</strong><p>可清除条件，查看全部已录入档案。</p><button class="button secondary" data-reset-filters>清除条件</button></div>'}</section>`;
+  }
+  sourceLink(source){
+    if(!source)return '';
+    const m=/^data\/records\/(cv-\d+)\.json$/.exec(source.url||'');
+    const localId=m?m[1]:(this.objects.has(source.id)?source.id:null);
+    return localId?`<button class="text-link" data-object="${localId}">${h(source.label)} ↗</button>`:`<a class="text-link" href="${h(source.url)}" target="_blank" rel="noopener">${h(source.label)} ↗</a>`;
+  }
+  historyTimeline(events){
+    const dated=events.filter(e=>Number.isFinite(e.start)&&Number.isFinite(e.end));
+    if(!dated.length)return '<div class="placeholder">暂无已录入的历史事件。</div>';
+    const lo=Math.min(...dated.map(e=>e.start)),hi=Math.max(...dated.map(e=>e.end)),span=Math.max(1,hi-lo);
+    const cls={艺术交流:'art',贸易背景:'trade',战争背景:'war',返还与展示:'return',战争掠夺:'war'};
+    const ordered=[...events].sort((a,b)=>(a.start??0)-(b.start??0));
+    const pct=e=>e.start===null?8:8+(e.start-lo)/span*84;
+    const spine=ordered.map(e=>`<i class="history-spine-dot ${cls[e.type]||'art'}" style="left:${pct(e).toFixed(2)}%" title="${h(e.periodLabel)}"></i>`).join('');
+    const cards=ordered.map(e=>`<button class="history-event-card ${cls[e.type]||'art'}" data-history-event="${e.id}" aria-pressed="${this.views.contextEvent===e.id}"><span class="history-card-top"><i></i>${h(e.type)}</span><span class="history-card-year">${h(e.periodLabel)}</span><strong>${h(e.label)}</strong><small>${e.objectIds.length?`${e.objectIds.length}条相关官方记录`:'独立背景事件'}</small></button>`).join('');
+    return `<div class="history-timeline"><div class="history-spine" aria-hidden="true"><span class="history-spine-year start">${lo}</span><span class="history-spine-year end">${hi}</span><span class="history-spine-axis"></span>${spine}</div><div class="history-event-cards">${cards}</div></div>`;
   }
   eventReadout(event){
     if(!event)return '';const source=this.history.sources.find(s=>s.id===event.sourceId);
-    return `<div class="event-evidence"><strong>${event.periodLabel} · ${event.type}</strong><p>${h(event.note)}</p><div class="button-row">${event.objectIds.length?`<button class="button secondary" data-event-records="${event.id}">查看${event.objectIds.length}条相关记录</button>`:''}<a class="text-link" href="${h(source.url)}" target="_blank" rel="noopener">${h(source.label)} ↗</a></div></div>`;
+    return `<div class="event-evidence"><strong>${event.periodLabel} · ${event.type}</strong><p>${h(event.note)}</p><div class="button-row">${event.objectIds.length?`<button class="button secondary" data-event-records="${event.id}">查看${event.objectIds.length}条相关记录</button>`:''}${this.sourceLink(source)}</div></div>`;
   }
   archiveDetail(archive){
     const type=this.views.transferType||'全部',highlight=archive.events.filter(e=>type==='全部'||e.type===type),event=archive.events.find(e=>e.id===this.views.archiveEvent)||highlight[0],item=this.objects.get(archive.objectId),source=event&&this.history.sources.find(s=>s.id===event.sourceId),background=archive.backgroundObjectId&&this.objects.get(archive.backgroundObjectId);
-    return `<h3 class="archive-title">${h(archive.title)}</h3><p class="chart-note">按档案顺序排布，节点间距不表示时间。${highlight.length}个阶段符合“${h(type)}”。</p><div class="life-scroll"><div class="life-chain">${archive.events.map((e,i)=>`${i?`<span class="life-connector ${e.start===null||archive.events[i-1].start===null?'gap':''}" aria-hidden="true"></span>`:''}<button data-archive-event="${e.id}" class="life-event ${e.type==='战争掠夺'?'war':''} ${e.start===null?'unknown':''} ${highlight.includes(e)?'matches':'dim'} ${event?.id===e.id?'active':''}"><span>${h(e.periodLabel)}</span><strong>${h(e.label)}</strong><small>${e.type}</small></button>`).join('')}</div></div><div class="archive-workspace"><div>${archiveMap(archive,this.history,this.land,event?.id)}${background?`<figure class="archive-background"><img src="${h(background.thumbnail)}" alt="圆明园历史背景照片"><figcaption>背景照片 · Main_ID ${h(background.mainId)}，用于观看历史现场</figcaption></figure>`:''}</div><aside class="event-evidence">${event?`<span class="badge ${event.type==='战争掠夺'?'war':''}">${event.type}</span><h3>${h(event.label)}</h3><p>${h(event.note)}</p><a class="text-link" href="${h(source.url)}" target="_blank" rel="noopener">${h(source.label)} ↗</a>`:'<h3>暂无该方式的已录入事件</h3><p>保留全部轨迹背景，切换方式可继续查看。</p>'}<div class="button-row"><button class="button secondary" data-object="${item.id}">打开文物完整档案</button></div></aside></div>`;
+    return `<h3 class="archive-title">${h(archive.title)}</h3><p class="chart-note">按档案顺序排布，节点间距不表示时间。${highlight.length}个阶段符合“${h(type)}”。</p><div class="life-scroll"><div class="life-chain">${archive.events.map((e,i)=>`${i?`<span class="life-connector ${e.start===null||archive.events[i-1].start===null?'gap':''}" aria-hidden="true"></span>`:''}<button data-archive-event="${e.id}" class="life-event ${e.type==='战争掠夺'?'war':''} ${e.start===null?'unknown':''} ${highlight.includes(e)?'matches':'dim'} ${event?.id===e.id?'active':''}"><span>${h(e.periodLabel)}</span><strong>${h(e.label)}</strong><small>${e.type}</small></button>`).join('')}</div></div><div class="archive-workspace"><div>${archiveMap(archive,this.history,this.land,event?.id)}${background?`<figure class="archive-background"><img src="${h(background.image||background.thumbnail)}" alt="${h(background.title)}（历史现场背景照片）"><figcaption>历史现场背景照片 · Main_ID ${h(background.mainId)} · ${h(background.title)}，用于观看器物原址，并非器物本身图像</figcaption></figure>`:''}</div><aside class="event-evidence">${event?`<span class="badge ${event.type==='战争掠夺'?'war':''}">${event.type}</span><h3>${h(event.label)}</h3><p>${h(event.note)}</p>${this.sourceLink(source)}`:'<h3>暂无该方式的已录入事件</h3><p>保留全部轨迹背景，切换方式可继续查看。</p>'}<div class="button-row"><button class="button secondary" data-object="${item.id}">打开文物完整档案</button></div></aside></div>`;
   }
   action(target){
     if(performance.now()<(this.ignoreClickUntil||0))return true;
@@ -129,5 +152,5 @@ export class AnalysisWorkspace{
       on(svg,'pointercancel',clear);
     }
   }
-  destroy(){this.patternExperience?.destroy();this.abort.abort();this.weave?.destroy();this.tooltip?.remove();}
+  destroy(){this.patternExperience?.destroy();this.voyage?.destroy();this.abort.abort();this.weave?.destroy();this.tooltip?.remove();}
 }
