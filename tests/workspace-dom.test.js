@@ -179,7 +179,7 @@ test('workbench DOM flow preserves real record subsets, sources, atlas identity 
     assert.equal(document.body.classList.contains('intro-page'),true);
     click('[data-intro-motion]');assert.equal(document.querySelector('[data-intro-motion]').getAttribute('aria-pressed'),'true');
     click('[data-site-menu]');assert.equal(document.querySelector('[data-site-menu]').getAttribute('aria-expanded'),'true');
-    assert.equal(document.querySelectorAll('#site-menu nav a').length,5);
+    assert.equal(document.querySelectorAll('#site-menu nav a').length,6);
     await navigate('patterns');assert.equal(document.body.classList.contains('intro-page'),false);
     await wait(()=>document.querySelector('.pattern-river'));
   });
@@ -207,7 +207,7 @@ test('workbench DOM flow preserves real record subsets, sources, atlas identity 
   });
   await t.test('the same non-modal navigation survives every workbench, closes with Escape or outside click and marks the current page',async()=>{
     const menu=document.querySelector('.site-navigation');
-    for(const route of ['home','atlas','encounters','patterns','journeys']){
+    for(const route of ['home','atlas','encounters','ceramics','patterns','journeys']){
       await navigate(route);assert.equal(document.querySelector('.site-navigation'),menu);
       assert.equal(document.querySelectorAll('.site-navigation').length,1);
       assert.equal(menu.querySelector(`[data-page="${route}"]`).getAttribute('aria-current'),'page');

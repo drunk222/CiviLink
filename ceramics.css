@@ -5,13 +5,13 @@ body.has-floating-navigation.ceramic-page:not(.intro-page):not(.atlas-page) main
 .cf button:hover:not(:disabled),.cf a:hover{color:var(--cobalt)}
 .cf header,.cf-band,.cf-legend,.cf-nav,.cf-mode{display:flex;align-items:center;justify-content:space-between}
 .cf header{height:76px;border-bottom:1px solid var(--rule);font-size:15px;letter-spacing:.14em}
-.cf header span{position:absolute;left:50%;transform:translateX(-50%);font-size:24px;letter-spacing:.32em;white-space:nowrap}
+.cf header h1{position:absolute;left:50%;transform:translateX(-50%);font-size:24px;letter-spacing:.32em;white-space:nowrap}
 .cf header button,.cf-swap,.cf-no,.cf-key,.cf details,.cf small,.cf-nav{font:13px/1.6 "Microsoft YaHei",sans-serif;color:#69695f}
 .cf-stage{display:grid;grid-template-columns:27% 46% 27%;align-items:center;min-height:clamp(465px,62svh,720px);padding:26px 0}
 .cf-info{max-width:315px}
 .cf-no{letter-spacing:.16em;color:var(--cobalt)}
 .cf h1,.cf h2{font-weight:400;letter-spacing:.045em}
-.cf h1{font-size:clamp(32px,4.05vw,69px);margin:20px 0 10px;white-space:nowrap}
+.cf-info h2{font-size:clamp(32px,4.05vw,69px);margin:20px 0 10px;white-space:nowrap}
 .cf-date{font-size:clamp(14px,1.2vw,19px);color:#76553b}
 .cf-info p,.cf-survey p{line-height:2;color:#55574f;margin:23px 0;font-size:clamp(15px,1.14vw,19px)}
 .cf .cf-open{border-bottom:1px solid currentColor;color:var(--cobalt);padding:6px 0}
@@ -67,11 +67,11 @@ body.has-floating-navigation.ceramic-page:not(.intro-page):not(.atlas-page) main
 @media(max-width:760px){
 .ceramic-page .floating-menu-toggle{right:3px;width:24px}
 .cf header{letter-spacing:0;font-size:13px;height:60px}
-.cf header span{font-size:18px;letter-spacing:.08em}
+.cf header h1{font-size:18px;letter-spacing:.08em}
 .cf header button{font-size:11px}
 .cf-stage{grid-template-columns:52% 48%;gap:0;padding:24px 0}
 .cf-info{grid-column:1/-1;max-width:none;position:relative}
-.cf h1{margin:10px 0 5px}
+.cf-info h2{margin:10px 0 5px}
 .cf-info p{font-size:14px;margin:12px 0}
 .cf .cf-open{position:absolute;right:0;top:30px;font-size:13px}
 .cf .cf-focus{height:290px}

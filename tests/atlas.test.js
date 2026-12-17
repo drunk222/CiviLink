@@ -83,7 +83,7 @@ test('both atlas orders preserve every record exactly once and groups conserve c
   }
   assert.deepEqual(items.map(x=>x.id),original);
   const motifGroups=atlasGroups(orderAtlas(items,manifest.tiles,'motif'),manifest.tiles,'motif');
-  assert.equal(motifGroups.find(x=>x.label==='未识别纹样').count,3518);
+  assert.equal(motifGroups.find(x=>x.label==='未识别纹样').count,items.filter(item=>item.motifs.length===0).length);
 });
 
 test('screen hits remain tied to the correct record after pan and cursor-anchored zoom',()=>{

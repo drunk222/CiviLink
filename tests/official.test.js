@@ -72,8 +72,8 @@ test('BC dates follow explicit text and single centuries expand to full ranges',
  assert.ok(data.every(x=>x.start===null||x.end===null||x.start<=x.end));
 });
 test('motif rules avoid dragonfly and thunderbird substrings',()=>{
- const dragonfly=data.find(x=>x.mainId==='115022');assert.ok(!dragonfly.motifs.includes('龙凤'));
- const plane=data.find(x=>x.mainId==='110920');assert.ok(!plane.motifs.includes('鸟禽'));
+ const dragonfly=data.find(x=>x.mainId==='115022');assert.deepEqual(dragonfly.motifs,[]);
+ const plane=data.find(x=>x.mainId==='110920');assert.deepEqual(plane.motifs,[]);
  assert.equal(data.filter(x=>x.motifs.length).length,792);
  assert.equal(data.filter(x=>x.motifs.includes('龙凤')).length,103);
  assert.equal(data.filter(x=>x.motifs.includes('鸟禽')).length,86);

@@ -64,7 +64,7 @@ test('matrix cells use exact denominators, handle overlapping tags and retain un
   for(const axis of ['museum','century','place']){
     const matrix=motifMatrix(items,axis,geo);assert.ok(matrix.columns.length);
     for(const c of matrix.cells){assert.ok(c.count<=c.denominator);assert.equal(c.ratio,c.denominator?c.count/c.denominator:0);}
-    if(axis==='museum'){assert.equal(matrix.cells.filter(c=>c.motif==='未识别纹样').reduce((n,c)=>n+c.count,0),3518);assert.equal(matrix.cells.filter(c=>c.motif==='莲花').reduce((n,c)=>n+c.count,0),90);}
+    if(axis==='museum'){assert.equal(matrix.cells.filter(c=>c.motif==='未识别纹样').reduce((n,c)=>n+c.count,0),items.filter(item=>item.motifs.length===0).length);assert.equal(matrix.cells.filter(c=>c.motif==='莲花').reduce((n,c)=>n+c.count,0),90);}
   }
 });
 

@@ -23,7 +23,13 @@ test('pattern page focuses on motif connections and removes the former filters a
 
 test('time brush selects dates without opening a record and unknown dates remain reachable',async({page})=>{
   await page.goto('/dialogues.html#journeys');await expect(page.locator('.time-weave')).toHaveAttribute('data-records','4300');
-  const box=await page.locator('.time-weave').boundingBox();await page.mouse.move(box.x+box.width*.68,box.y+100);await page.mouse.down();await page.mouse.move(box.x+box.width*.93,box.y+180,{steps:12});await page.mouse.up();
+  const timeline=page.locator('.time-weave');
+  await timeline.scrollIntoViewIfNeeded();
+  const box=await timeline.boundingBox();
+  await page.mouse.move(box.x+box.width*.68,box.y+100);
+  await page.mouse.down();
+  await page.mouse.move(box.x+box.width*.93,box.y+180,{steps:12});
+  await page.mouse.up();
   await expect(page.locator('[data-clear-filter="from"]')).toBeVisible();await expect(page.locator('[data-clear-filter="to"]')).toBeVisible();await expect(page.locator('.object-drawer')).toBeHidden();
   await page.locator('[data-reset-filters]').first().click();await page.locator('[data-unknown-dates]').click();await expect(count(page)).toHaveText('12');await expect(page.locator('.time-weave')).toHaveAttribute('data-records','0');
 });
@@ -97,7 +103,7 @@ test('motif comparison follows the documented sea-wave relationship',async({page
 
 test('all workbenches fit a mobile viewport and retain full record access',async({page})=>{
   await page.setViewportSize({width:390,height:844});
-  for(const route of ['home','encounters','patterns','journeys','atlas']){
+  for(const route of ['home','encounters','ceramics','patterns','journeys','atlas']){
     await page.goto(`/dialogues.html#${route}`);await expect(page.locator('main h1')).toBeVisible();
     if(route==='atlas')await expect(page.locator('.atlas-canvas')).toHaveAttribute('data-total-tiles','4312');
     const sizes=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth}));expect(sizes.width).toBeLessThanOrEqual(sizes.viewport+2);
@@ -105,10 +111,10 @@ test('all workbenches fit a mobile viewport and retain full record access',async
 });
 
 test('desktop workbench visual checkpoints',async({page})=>{
-  for(const route of ['home','encounters','patterns','journeys','atlas']){
+  for(const route of ['home','encounters','ceramics','patterns','journeys','atlas']){
     await page.goto(`/dialogues.html#${route}`);await expect(page.locator('main h1')).toBeVisible();
     if(route==='atlas')await expect(page.locator('.atlas-canvas')).toHaveAttribute('data-total-tiles','4312');
     if(route==='journeys')await expect(page.locator('.time-weave')).toHaveAttribute('data-records','4300');
-    await page.screenshot({path:`docs/preview-${route}.png`,fullPage:true});
+    await page.screenshot({path:test.info().outputPath(`preview-${route}.png`),fullPage:true});
   }
 });

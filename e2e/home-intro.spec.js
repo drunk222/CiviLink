@@ -33,7 +33,8 @@ test('homepage renders the infinity image ribbon, pauses and opens every workben
   await expect(page.locator('#site-menu')).toBeVisible();
   const panel=await page.locator('#site-menu').boundingBox();
   const viewport=page.viewportSize();expect(panel.width).toBeLessThan(viewport.width);expect(panel.height).toBeLessThan(viewport.height);
-  await expect(page.locator('#site-menu nav a')).toHaveCount(5);
+  await expect(page.locator('#site-menu nav a')).toHaveCount(6);
+  await expect(page.locator('#site-menu a[href="#ceramics"]')).toHaveText('陶瓷形谱');
   await page.locator('#site-menu a[href="#patterns"]').click();
   await expect(page.locator('.pattern-river')).toBeVisible();
   await expect(page.getByRole('button',{name:'Open menu',exact:true})).toBeVisible();

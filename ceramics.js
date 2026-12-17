@@ -26,7 +26,7 @@ export class CeramicForms{
   this.i=Math.min(8,this.samples.length-1);this.j=this.samples.length>8?6:0;
   this.motif='';this.cell='';this.offset=0;
   root.innerHTML=`<article class="cf">
-   <header><a href="#home">万象同纹</a><span>陶瓷形谱</span><button data-cf="down">器形与纹样　↓</button></header>
+   <header><a href="#home">万象同纹</a><h1>陶瓷形谱</h1><button data-cf="down">器形与纹样　↓</button></header>
    <div class="fs"></div><details class="fs-old"><summary>十器精读 · 馆藏尺寸与轮廓</summary><section class="cf-stage" aria-label="瓶器比较"></section>
    <div class="cf-band"><span>十器对读</span><i></i><small>按年代排列　·　点选换器</small></div>
    <div class="cf-strip">${this.samples.map((p,k)=>`<button data-cf="pick" data-k="${k}" aria-label="${p.name} ${p.date}">${photo(p,k,true)}<span>${['前3世纪','7世纪','960','1025','1100','1200','1300','1368','1700','2012'][k]}</span></button>`).join('')}</div>
@@ -77,7 +77,7 @@ export class CeramicForms{
   const a=this.samples[this.i],b=this.samples[this.j],max=Math.max(a.height,b.height);
   this.q('.cf-stage').innerHTML=`
   <div class="cf-info" aria-live="polite"><div class="cf-no">瓶器卷　/　${num(this.i)} — ${num(this.samples.length-1)}</div>
-  <h1>${a.name}</h1><div class="cf-date">${a.place}　·　${a.date}</div>
+  <h2>${a.name}</h2><div class="cf-date">${a.place}　·　${a.date}</div>
   <p>${a.note}</p><button class="cf-open" data-object="${a.x.id}">查看藏品　↗</button></div>
   <button class="cf-focus" data-object="${a.x.id}" aria-label="查看${a.name}原图与详情"><i></i>${photo(a,'hero')}<span>高 ${a.height} cm</span></button>
   <div class="cf-compare"><div class="cf-mode"><button data-cf="scale" data-k="same" aria-pressed="${!this.real}">等高看形</button><button data-cf="scale" data-k="real" aria-pressed="${!!this.real}">按实高比</button></div>
