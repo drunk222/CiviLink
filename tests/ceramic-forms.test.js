@@ -67,3 +67,12 @@ test('色环的二十四个扇区与整幅读数一致',()=>{
   assert.ok(rgb.every(x=>x>=0&&x<=255));
  }
 });
+
+import {align,compareAll} from '../ceramic-distance.js';
+test('按 15 度步长对齐青花方向，覆盖全部无序对',()=>{
+ assert.deepEqual(align([4,1,2,3],[3,4,1,2]),{score:0,offset:1});
+ assert.equal(align([1,1],[4,4]).score,3);
+ const pairs=compareAll(measures);
+ assert.equal(new Set(pairs.map(p=>p.a+'-'+p.b)).size,3570);
+ assert.ok(pairs.every((p,i)=>p.a!==p.b&&Number.isFinite(p.score)&&(!i||pairs[i-1].score<=p.score)));
+});

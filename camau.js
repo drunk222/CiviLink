@@ -1,3 +1,4 @@
+import {align,compareAll} from './ceramic-distance.js';
 import samples from './camau-data.js';
 import data from './ceramic-data.js';
 
@@ -38,10 +39,16 @@ export class SeaStudy{
   root.onclick=e=>{
    const el=e.target.closest('[data-sea]');if(!el)return;
    const [what,key]=el.dataset.sea.split(':');
+   if(what==='match'){
+    const pair=key==='near'?this.pairs[0]:this.pairs.at(-1);
+    this.a=pair.a;this.b=pair.b;this.draw();this.strip();return
+   }
+   if(what==='neighbor'){this.b=key;this.draw();this.strip();return}
    if(what==='sector'){this.highlight(+key);return}
    if(what==='step'){this.highlight((this.sector+Number(key)+24)%24);return}
-   if(what==='list'){onList(this.omit);return}
-   if(what==='omit'){this.omit=!this.omit;this.stats();return}
+   if(what==='list'){onList(this.omit);root.querySelector('.sea-list').scrollIntoView({block:'nearest'});return}
+   if(what==='omit'){this.omit=!this.omit;this.stats();root.querySelector('.sea-list').replaceChildren();return}
+   if(what==='layout'){this.round=!this.round;this.layout();return}
    if(what==='side'){this.side=key;this.strip();return}
    if(what==='sort'){this.order=key;this.strip();return}
    if(what==='diff'){
@@ -51,16 +58,20 @@ export class SeaStudy{
    if(what==='pick'){
     const other=this.side==='a'?'b':'a';
     if(this[other]===key)this[other]=this[this.side];
-    this[this.side]=key;this.draw();
+    this[this.side]=key;root.querySelector(".sea-options").value=key;this.draw();
     this.root.querySelectorAll('[data-sea^="pick:"]').forEach(b=>this.mark(b));
     this.cursors();
    }
   };
   const point=e=>{
    const rect=e.target.getBoundingClientRect();
-   const col=Math.min(84,Math.max(0,Math.floor(85*(e.clientX-rect.left)/rect.width)));
-   const row=Math.min(23,Math.max(0,Math.floor(24*(e.clientY-rect.top)/rect.height)));
+   const x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height;
+   const radius=Math.hypot(x-.5,y-.5)*800;
+   if(this.round&&(radius<52||radius>=392)){root.querySelector('.sea-pop').hidden=true;return}
+   const col=this.round?Math.floor((radius-52)/4):Math.min(84,Math.max(0,Math.floor(85*x)));
+   const row=this.round?Math.floor((Math.atan2(x-.5,.5-y)/Math.PI*12+24)%24):Math.min(23,Math.max(0,Math.floor(24*y)));
    const id=this.ids[col];
+   root.querySelector('.sea-stack').style.setProperty('--cursor',(col+.5)*100/85+'%');
    const tip=root.querySelector('.sea-pop'),[u,v,r]=samples[id];
    const plate=tip.querySelector('svg');
    plate.setAttribute('viewBox',[u-r,v-r,2*r,2*r].join(' '));
@@ -72,10 +83,11 @@ export class SeaStudy{
    this.highlight(row);root.querySelector('.sea-hover').textContent='编号 '+id+'　'+row*15+'°–'+(row+1)*15+'°　蓝色 '+samples[id][4][row]+'%　整组中位数 '+this.medians[row]+'%';
    return id
   };
-  root.onpointerout=e=>{if(e.target.matches('canvas'))root.querySelector('.sea-pop').hidden=true};
+  root.onchange=e=>{if(e.target.matches('.sea-options'))root.querySelector('[data-sea="pick:'+e.target.value+'"]').click()};
+  root.onpointerout=e=>{if(e.target.matches('canvas')){root.querySelector('.sea-pop').hidden=true;root.querySelector('.sea-stack').style.removeProperty('--cursor')}};
   root.onpointermove=e=>{if(e.target.matches('canvas'))point(e)};
   root.onpointerdown=e=>{if(e.target.matches('canvas')){
-   const id=point(e);root.querySelector('[data-sea="pick:'+id+'"]').click();
+   const id=point(e);if(id)root.querySelector('[data-sea="pick:'+id+'"]').click();
   }};
   root.onpointerover=root.onfocusin=e=>{
    const hit=e.target.closest('[data-sea^="sector:"]');
@@ -87,28 +99,73 @@ export class SeaStudy{
     e.preventDefault();e.target.closest('svg').querySelectorAll('g')[(this.sector+(e.key==='ArrowRight'?1:23))%24].focus();
    }
   };
+  this.pairs??=compareAll(samples);
   root.innerHTML=`<div class="sea-lead"><div><small>金瓯沉船　 /　约 1725 年　·　中国制作，越南海域发现</small><h2>一船茶碗，八十五幅水景</h2></div>
   <p>这批茶碗的馆藏直径都是 6.5 厘米，主题词也都写着“人物、舟、桥”。把同框的托碟放大，看看青花在哪些地方最密。</p></div>
-  <div class="sea-stage"><div class="sea-pair"></div><aside class="sea-stats"></aside></div>
+  <div class="sea-stage"><div class="sea-pair"></div><div class="sea-distance"></div></div>
   <div class="sea-choose"></div><div class="sea-track"></div>
-  <div class="sea-fold"><h3>把一圈青花展开</h3><p>竖着读一幅碟面，横着比较 85 幅。自正上方顺时针读数，颜色越深，蓝色占比越高。点选色块换器，按上方左右按钮指定位置。</p>
+  <div class="sea-fold"><h3>一圈青花，二十四个方向</h3><button data-sea="layout"></button><p class="sea-guide"></p>
+  <canvas class="sea-round" width="800" height="800" hidden aria-label="由内向外排列的 85 件托碟"></canvas>
   <div class="sea-chart"><div class="sea-axis"><span>上 0°</span><span>右 90°</span><span>下 180°</span><span>左 270°</span><span>上 360°</span></div>
-  <div class="sea-scroll"><div class="sea-field"><canvas width="1020" height="240" role="img" aria-label="85 件托碟与 24 个方向的蓝色分布。也可用缩略图和方向按钮选择。"></canvas><i></i><b></b><b></b></div></div></div>
+  <div class="sea-scroll"><div class="sea-stack"><svg class="ink-wave" viewBox="0 0 1020 70" preserveAspectRatio="none"></svg><div class="sea-field"><canvas width="1020" height="240" role="img" aria-label="85 件托碟与 24 个方向的蓝色分布。也可用编号和方向按钮选择。"></canvas><i></i><b></b><b></b></div><div class="ink-band"></div></div></div></div>
   <div class="sea-scale"><span class="sea-hover"></span><span>0%　<em></em>　100%</span></div>
   <p>按照片摆放方向统计，整组里，右下方 135°–150° 的蓝色占比中位数为 ${this.medians[9]}%，右上方 60°–75° 为 ${this.medians[4]}%。沿这两个方向回看碟面，比较近岸的人物、树干与水面留白。 ${btn('sector:9','看右下方')} ${btn('sector:4','看右上方')}</p></div>
   <div class="sea-pop" hidden><svg><image width="400" height="300"/><path d="M0 0 L0 -85 A85 85 0 0 1 22 -82.1Z" fill="#ffc45866" stroke="#b05528" stroke-width="1.8"/></svg><span></span></div>
-  <div class="sea-source"></div>
-  <details class="fs-method"><summary>这 85 条记录与图上的色环是怎么来的？</summary>在 1,211 条陶瓷记录的英文描述里检索 Ca Mau，找到 85 个不同的 V&amp;A 馆藏号。记录提到馆方从沉船收购了 182 件瓷器，此处只统计赛题表中匹配的茶碗。主题词取自 Metadata_EN。移出整组时，分子和分母同时扣除，原记录保留。<br>在每张 400 × 300 像素的照片中定位右侧碟沿，取半径内侧 85% 的圆面，从正上方顺时针分成 24 区。蓝通道高出红通道 32、绿通道 14 以上的像素计为蓝色。色环越厚，该方向蓝色占比越高。碗身色块来自左侧碗壁中心小块的 RGB 中位数。光照、残损和摆放角度都会影响读数。可点编号查看原图。</details>`;
-  this.draw();this.stats();this.strip();
+  <aside class="sea-stats"></aside><div class="sea-list"></div>
+  `;
+  root.insertAdjacentHTML('beforeend','<a class="voyage-link" href="#journeys">从金瓯沉船出发，继续看陶瓷远行 ↗</a>');
+  this.draw();this.stats();this.strip();this.layout();
+ }
+ layout(){
+  this.root.querySelector('.sea-chart').hidden=!!this.round;
+  this.root.querySelector('.sea-round').hidden=!this.round;
+  this.root.querySelector('[data-sea="layout"]').textContent=this.round?'展开为矩形 ↗':'收拢为圆环 ↗';
+  this.root.querySelector('.sea-guide').textContent=(this.round?'每圈一件，由内向外对应上方排序。蓝圈为左器，赭圈为右器。':'上方山形为整碟蓝色占比，每列一件，底边为碗身取色。')+'从正上方顺时针每 15° 一格，颜色越深，蓝色占比越高。点选色块换器。';
+  this.paintRound();
+ }
+ paintRound(){
+  if(!this.round||!this.ids)return;
+  const canvas=this.root.querySelector('.sea-round'),ctx=canvas.getContext('2d');
+  if(this.cachedIds!==this.ids){
+   this.cachedIds=this.ids;
+   this.base=document.createElement('canvas');this.base.width=this.base.height=800;
+   const g=this.base.getContext('2d');
+   g.fillStyle='#fcfaf7';g.fillRect(0,0,800,800);
+   this.ids.forEach((id,j)=>samples[id][4].forEach((v,i)=>{
+    g.beginPath();g.arc(400,400,54+j*4,(i-6)*Math.PI/12,(i-5)*Math.PI/12);
+    g.lineWidth=4;g.strokeStyle='rgba(10,61,105,'+v/100+')';g.stroke();
+   }));
+  }
+  ctx.drawImage(this.base,0,0);
+  [this.a,this.b].forEach((id,i)=>{
+   ctx.beginPath();ctx.arc(400,400,54+4*this.ids.indexOf(id),0,2*Math.PI);
+   ctx.lineWidth=2;ctx.strokeStyle=i?'#a44c30':'#193750';ctx.stroke();
+  });
+  for(const i of [this.sector,this.sector+1]){
+   ctx.beginPath();ctx.moveTo(400,400);ctx.lineTo(400+392*Math.sin(i*Math.PI/12),400-392*Math.cos(i*Math.PI/12));ctx.stroke();
+  }
  }
  draw(){
   const a=this.get(this.a),b=this.get(this.b);
   this.root.querySelector('.sea-pair').innerHTML=ring(a,0,this.sector)+ring(b,1,this.sector)+`<div class="sea-read">${btn('step:-1','‹')}<output></output>${btn('step:1','›')}</div><small>本方向整组中位数 <span class="sea-med"></span>　·　${btn("diff","找差异最大的方向 ↗")}</small>`;
-  this.root.querySelector('.sea-source').innerHTML=[a,b].map(x=>`<button data-object="${x.id}"><img src="${x.thumbnail}" alt="茶碗与托碟原图"><span>V&amp;A　${x.accession} ↗<small>茶碗 · ${x.mainId}　直径 6.5 cm</small></span></button>`).join('');
+  const {score,offset}=align(samples[this.a][4],samples[this.b][4]);
+  const nearest=this.pairs.filter(p=>p.a===this.a||p.b===this.a).slice(0,5);
+  this.root.querySelector('.sea-distance').innerHTML=`<small>3,570 对托碟　 /　 蓝色分布</small>
+   <div>${btn('match:near','最相似')}${btn('match:far','差异最大')}</div>
+   <strong>${score.toFixed(2)}</strong> 个百分点
+   <p>${offset?'右碟逆时针转 '+offset*15+'° 时差异最小':'原方向差异最小'}</p>
+   <svg viewBox="0 0 288 86" aria-label="旋转对齐后的左右碟蓝色占比"><path d="M0 84H288M0 44H288" stroke="#d5c9b0"/>
+   ${[this.a,this.b].map((id,j)=>'<polyline fill="none" stroke="'+(j?'#b85832':'#295874')+'" stroke-width="2" points="'+samples[id][4].map((_,i)=>(6+i*12)+','+(84-samples[id][4][(i+j*offset)%24]*.8)).join(' ')+'"/>').join('')}</svg>
+   <small>蓝线为左碟，赭线为旋转后的右碟</small>
+   <p>与左碟最相近的五件</p>${nearest.map(p=>{
+    const id=p.a===this.a?p.b:p.a;
+    return btn('neighbor:'+id,'<img src="'+this.get(id).thumbnail+'" alt="'+id+'">'+p.score.toFixed(1),id===this.b)
+   }).join('')}`;
   this.highlight(this.sector)
  }
  highlight(i){
   this.sector=i;
+  this.paintRound();
   this.root.querySelector('.sea-med').textContent=this.medians[i]+'%';
   this.root.querySelector('.sea-field i').style.top=(100*i/24)+'%';
   this.root.querySelector('.sea-hover').textContent=i*15+'°–'+(i+1)*15+'°　整组中位数 '+this.medians[i]+'%　·　左右两列标记为当前对读样本';
@@ -146,8 +203,13 @@ export class SeaStudy{
   this.root.querySelector('.sea-choose').innerHTML=`<span>换一件对读　${btn('side:a','左侧',this.side==='a')}${btn('side:b','右侧',this.side==='b')}</span><span>排序　${btn('sort:ink','碟面蓝色少 → 多',order==='ink')}${btn('sort:cup','碗身暗 → 明',order==='cup')}</span>`;
   const ids=this.group.map(x=>x.mainId).sort((a,b)=>order==='ink'?samples[a][3]-samples[b][3]:light(a)-light(b));
   this.ids=ids;
+  this.root.querySelector('.sea-choose span').insertAdjacentHTML('beforeend','<select class="sea-options" aria-label="按编号选择托碟">'+ids.map(id=>'<option '+(id===this[this.side]?'selected':'')+'>'+id+'</option>').join('')+'</select>');
+  const wave=ids.map((id,i)=>(6+i*12)+','+(70-samples[id][3]*1.65)).join(' ');
+  this.root.querySelector('.ink-wave').innerHTML='<path d="M0 70L'+wave+'L1020 70Z" fill="#97b4b3" fill-opacity=".48" stroke="#447781" stroke-width="2"/>';
+  this.root.querySelector('.ink-band').innerHTML=ids.map(id=>'<i style="background:rgb('+samples[id][5]+')"></i>').join('');
+  this.paintRound();
   this.cursors();
-  const ctx=this.root.querySelector('canvas').getContext('2d');
+  const ctx=this.root.querySelector('.sea-field canvas').getContext('2d');
   ctx.fillStyle='#fcfaf7';ctx.fillRect(0,0,1020,240);
   ids.forEach((id,x)=>samples[id][4].forEach((v,y)=>{
     ctx.fillStyle='rgba(10,61,105,'+v/100+')';ctx.fillRect(x*12,y*10,11,9)
