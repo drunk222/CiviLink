@@ -10,7 +10,7 @@ function lotus(n,r,half=false){
 }
 export function fanSector(g,title,count,paths,photo,selected,metric){
  const angle=(g-2.5)*28;
- return `<g transform="rotate(${angle})" data-f="group:${g}" role="button" tabindex="0" aria-pressed="${selected}" aria-label="${title}，${count} 件">
+ return `<g class="fan-period" transform="rotate(${angle})" data-f="group:${g}" role="button" tabindex="0" aria-pressed="${selected}" aria-label="${title}，${count} 件">
  <path class="petal" d="M-30 -130 L-103 -430 Q-96 -505 0 -552 Q96 -505 103 -430 L30 -130Z" fill="${selected?'#e5cead':g%2?'#dee7df':'#ede6d6'}" stroke="#baab84"/>
  <path d="M-90 -423Q-87 -492 0 -540Q87 -492 90 -423M-75 -379Q0 -406 75 -379" stroke="#a48d60" fill="none"/>
  ${repeat(13,i=>'<circle transform="rotate('+((i-6)*1.94)+')" cy="-266" r="'+(i%3?1.6:3)+'" fill="#aa8c55"/>')}
@@ -22,16 +22,39 @@ export function fanSector(g,title,count,paths,photo,selected,metric){
  <title>${title} · ${metric}</title></g>`
 }
 export function fan(parts,count,series){
- const max=Math.max(...series.filter(Number.isFinite),1);
- const coords=series.map((v,i)=>v===null?null:polar(548+v/max*55,(i-2.5)*28));
- const trend=coords.map((p,i)=>{
-  if(!p)return '';
-  const prev=coords[i-1],[x,y]=polar(Math.hypot(...p)+30,(i-2.5)*28);
-  return `${prev?'<path d="M'+prev+'L'+p+'" stroke="#a94d2f" stroke-width="2"/>':''}
-   <circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#a94d2f"/><text x="${x}" y="${y}" fill="#a94d2f" font-size="22">${Math.round(series[i])}%</text>`
+ const max=Math.max(...series.flatMap(s=>s?.values||[]),1);
+ const radius=v=>566+v/max*133,angle=i=>(i-2.5)*28;
+ const runs=[];
+ for(let i=0;i<series.length;i++){
+  if((series[i]?.count||0)<5)continue;
+  if(!i||(series[i-1]?.count||0)<5)runs.push([]);
+  runs.at(-1).push(i);
+ }
+ // Interpolate the three quantiles together in polar coordinates. Their order is preserved.
+ // A broad pale area anchors the curve to the lotus; only the darker band encodes the IQR.
+ const curves=runs.map(indices=>{
+  const first=indices[0],last=indices.at(-1),start=angle(first)-14,end=angle(last)+14;
+  const values=key=>Array.from({length:Math.round(end-start)+1},(_,n)=>{
+   const a=start+n,f=Math.max(first,Math.min(last,a/28+2.5)),lo=Math.floor(f),hi=Math.min(last,lo+1),t=f-lo,ease=t*t*(3-2*t);
+   return polar(radius(series[lo][key]+(series[hi][key]-series[lo][key])*ease),a);
+  });
+  const low=values('low'),mid=values('mid'),high=values('high');
+  const line=p=>'M'+p.map(v=>v.join(',')).join('L');
+  const area=line(mid)+'L'+polar(264,end)+'A264 264 0 0 0 '+polar(264,start)+'Z';
+  const band=line(high)+'L'+low.slice().reverse().map(v=>v.join(',')).join('L')+'Z';
+  return `<path class="fan-area" d="${area}" fill="url(#fan-area-wash)"/><path class="fan-envelope" d="${band}" fill="#ad6441" opacity=".19"/><path class="fan-median" d="${line(mid)}" stroke="#aa5637" stroke-width="1.7" fill="none"/>`;
+ }).join('');
+ const trend=series.map((s,i)=>{
+  if(!s?.count)return '';
+  const a=angle(i),p=polar(radius(s.mid),a);
+  if(s.count<5){
+   const points=s.values.map(v=>polar(radius(v),a));
+   return `<g class="fan-range fan-sparse"><title>${s.label}：${s.values.map(v=>Math.round(v)+'%').join('、')}；少于五件，逐件显示</title><path d="M${points[0]}L${points.at(-1)}" stroke="#ad6441" stroke-width="1"/>${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#aa5637"/>`).join('')}</g>`;
+  }
+  return `<g class="fan-range" data-f="group:${i}"><title>${s.label}：中间50% ${Math.round(s.low)}%—${Math.round(s.high)}%；中位数 ${Math.round(s.mid)}%</title><circle cx="${p[0]}" cy="${p[1]}" r="${s.selected?5:3.5}" fill="#aa5637"/></g>`;
  }).join('');
 
- return `<svg class="era-fan" viewBox="-658 -652 1316 666" aria-label="六期瓶器扇谱，从左向右年代递进"><path d="${arc(536,538,-84,84)}" fill="#b7a277"/>${parts}${trend}
+ return `<svg class="era-fan" viewBox="-730 -740 1460 754" aria-label="历代瓶影，六片莲瓣从左向右按时期排列，深色范围带表示中间一半样本，淡色面连接莲花与中位线"><defs><linearGradient id="fan-area-wash" gradientUnits="userSpaceOnUse" x1="0" y1="-710" x2="0" y2="-264"><stop offset="0" stop-color="#b8774a" stop-opacity=".2"/><stop offset=".55" stop-color="#c99560" stop-opacity=".11"/><stop offset="1" stop-color="#d7b78a" stop-opacity=".025"/></linearGradient></defs><path d="${arc(536,538,-84,84)}" fill="#b7a277"/>${parts}<g class="fan-distribution" aria-hidden="true" pointer-events="none">${curves}</g>${trend}
  ${repeat(85,i=>'<path transform="rotate('+(-84+i*2)+')" d="M0 -118v-'+(i%7?5:13)+'" stroke="#96743d"/>')}
  <path d="M-110 0 A110 110 0 0 1 110 0Z" fill="#244959"/>${lotus(20,104,true)}
  <text y="-29" fill="#fff8de" font-size="23">${count} 件</text></svg>`

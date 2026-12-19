@@ -55,8 +55,30 @@ const landmarks=[
 [118932,'彩绘瓶',18,14,21,10,26,9,39,20,55,21,96,9,112,14]
 ];
 export const parts=['全形','口','颈','肩','腹','足'];
-export const eras=['960 年前','960–1279','1280–1367','1368–1643','1644–1911','1912 年起'];
+export const eras=['宋以前','宋','元','明','清','民国及以后'];
+// These are chronological windows, not dynasty attributions of individual objects.
+// Song's window includes contemporary Liao/Jin objects; 1271–1279 overlaps Yuan.
+export const eraYears=['960 年以前','960—1279（含辽金同期）','1280—1367（宋元重叠期依馆藏断代）','1368—1643','1644—1911','1912 年以后'];
 export const era=y=>[960,1280,1368,1644,1912,Infinity].findIndex(v=>y<v);
+export function formEra(x){
+ // The mounted date must not move a Ming bottle into the Qing window.
+ const made=(x.originalDate||'').split(/_x000D_|[\r\n]/)[0];
+ const century=made.match(/(\d+)(?:st|nd|rd|th) century/i);
+ if(/mounted/i.test(x.originalDate||'')&&century){
+  const offset=/early/i.test(made)?16:/late/i.test(made)?83:50;
+  return era((+century[1]-1)*100+offset);
+ }
+ return era((x.start+x.end)/2);
+}
+export function percentile(values,q){
+ if(!values.length)return null;
+ const v=values.slice().sort((a,b)=>a-b),j=(v.length-1)*q;
+ return v[Math.floor(j)]+(v[Math.ceil(j)]-v[Math.floor(j)])*(j%1);
+}
+export function metricSummary(rows,k){
+ const values=rows.map(p=>p.metrics[k]);
+ return {count:rows.length,low:percentile(values,.25),mid:percentile(values,.5),high:percentile(values,.75),values};
+}
 export function profile([id,name,...xy]){
  const top=xy[0],height=xy[12]-top;
  const y=xy.filter((_,i)=>!(i%2)).map(n=>(n-top)*100/height);
