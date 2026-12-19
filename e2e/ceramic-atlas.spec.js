@@ -11,7 +11,6 @@ for(const width of [1440,390]){
   async function check(name){
    await page.waitForLoadState('networkidle');
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+2);
-   await page.screenshot({path:test.info().outputPath(name+'.png')});
    expect(errors).toEqual([]);
   }
   await expect(page.locator('.era-fan g[role]')).toHaveCount(6);
@@ -19,40 +18,53 @@ for(const width of [1440,390]){
   await expect(page.locator('.era-fan')).toContainText('民国及以后');
   await expect(page.locator('.fan-area')).toHaveCount(1);
   await expect(page.locator('.fan-envelope')).toHaveCount(1);
-  await expect(page.locator('.fs-pair')).toBeVisible();
+  await expect(page.locator('.single-observation')).toBeVisible();
+  await expect(page.locator('.fs-pair')).toHaveCount(0);
   await expect(page.locator('.fan-caption,.forms-side')).toHaveCount(0);
   await expect(page.locator('.fs-ranks')).toHaveCount(0);
-  await expect(page.locator('.fs-pot .vessel-dimensions')).toHaveCount(2);
+  await expect(page.locator('.observed-vessel .vessel-dimensions')).toHaveCount(1);
   const fanBox=await page.locator('.era-fan').boundingBox();
   expect(fanBox.y+fanBox.height).toBeLessThanOrEqual(900);
   await check('fan');
+  await click('statistics');
+  await expect(page.locator('.form-extra')).toBeVisible();
   await expect(page.locator('.sizes circle')).toHaveCount(217);
+  await click('size:瓶');
+  await expect(page.locator('.form-extra')).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.locator('.guide-open').click();
   await expect(page.locator('.cf-guide')).toBeVisible();
   await page.keyboard.press('Escape');
-  await click('explore');await click('explore');
+  await click('explore');
+  await expect(page.locator('.form-extra .fs-map circle')).toHaveCount(52);
+  await click('clear');
+  await page.keyboard.press('Escape');
   await click('group:1');
   expect(await page.locator('.fan-period[data-f="group:1"]').evaluate(el=>getComputedStyle(el).outlineStyle)).toBe('none');
-  await expect(page.locator('.reading-heading h3')).toHaveText('宋');
-  await expect(page.locator('.reading-art figcaption')).toContainText('白釉梅瓶');
+  await expect(page.locator('.inspector-heading h3')).toHaveText('宋');
+  await expect(page.locator('.observed-vessel figcaption')).toContainText('宋');
   await click('part:2');
   await expect(page.locator('.reading-summary')).toContainText('颈长');
   await expect(page.locator('.era-fan [aria-pressed=true]')).toHaveCount(1);
   await click('group:3');
   await expect(page.locator('.era-fan [aria-pressed=true]')).toHaveCount(2);
-  await expect(page.locator('.reading-art')).toHaveCount(2);
-  await expect(page.locator('.reading-heading h3')).toHaveText('宋 · 明');
-  await click('readpair');
-  await expect(page.locator('.fs-pair section:not(.fs-center)>small').first()).toContainText('宋');
-  await expect(page.locator('.fs-pair section:not(.fs-center)>small').last()).toContainText('明');
-  await click('pair-part:4');
+  await expect(page.locator('.fs-pair')).toBeVisible();
+  await expect(page.locator('.inspector-heading h3')).toHaveText('宋 · 明');
+  await expect(page.locator('.pair-object>small').first()).toContainText('宋');
+  await expect(page.locator('.pair-object>small').last()).toContainText('明');
+  await click('part:4');
   await expect(page.locator('.pair-measurement')).toContainText('自口沿向下');
-  await click('pair-part:1');
+  await click('part:1');
   await expect(page.locator('.pair-measurement strong').first()).toContainText('倍');
   await expect(page.locator('.fs-pot .dimension-line')).toHaveCount(4);
-  await click('pair-part:2');
+  await click('part:2');
   await expect(page.locator('.pair-measurement')).toContainText('颈长占器高');
-  await expect(page.locator('.reading-heading h3')).toHaveText('宋 · 明');
+  await expect(page.locator('.inspector-heading h3')).toHaveText('宋 · 明');
+  await click('sample-side:b');
+  await page.locator('.sample-ribbon button').last().click();
+  const rightId=await page.locator('select[name=b]').inputValue();
+  await click('part:5');
+  await expect(page.locator('select[name=b]')).toHaveValue(rightId);
   await check('reading-comparison');
   await click('max');
   await expect(page.locator('.fs-pair')).toBeVisible();
@@ -72,16 +84,34 @@ for(const width of [1440,390]){
   await click('view:0');await click('view:2');await click('story:1');await click('casepair');
   await expect(page.locator('.fs-pair')).toBeVisible();
   await click('tab:3');
-  await page.locator('[data-sea="match:near"]').click();
-  await expect(page.locator('[data-sea^="neighbor:"]')).toHaveCount(5);
-  await check('scroll');
-  await page.locator('[data-sea="layout"]').click();
-  await page.locator('.sea-round').click({position:{x:130,y:80}});
-  await check('sea');
-  await page.locator('[data-sea="layout"]').click();
-  await page.locator('[data-sea="omit"]').click();
-  await page.locator('[data-sea="list"]').click();
-  await expect(page.locator('.sea-list button')).toHaveCount(1);
+  await expect(page.locator('.craft-tool')).toHaveCount(4);
+  await page.locator('[data-craft-act="craft:inlay"]').first().click();
+  await expect(page.locator('.craft-object')).toHaveCount(4);
+  await check('craft');
+  await page.locator('[data-craft-act="pair:paint,incise"]').click();
+  await expect(page.locator('.craft-object')).toHaveCount(6);
+  await expect(page.locator('.craft-reading')).toContainText('彩绘 ＋ 刻划');
   expect(errors).toEqual([]);
  });
 }
+
+test('器形千年在笔记本屏幕内完成观察与对读',async({page})=>{
+ for(const viewport of [{width:1366,height:768},{width:1440,height:900},{width:1920,height:1080}]){
+  await page.setViewportSize(viewport);
+  await page.goto('/dialogues.html#ceramics');
+  await expect(page.locator('.single-observation')).toBeVisible();
+  const bounds=async()=>page.evaluate(()=>({width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,bottom:document.querySelector('.form-samples').getBoundingClientRect().bottom,fan:document.querySelector('.era-fan').getBoundingClientRect().bottom}));
+  for(const mode of ['single','pair']){
+   if(mode==='pair'){
+    await page.locator('.fan-period[data-f="group:1"]').click();
+    await page.locator('.fan-period[data-f="group:3"]').click();
+    await expect(page.locator('.fs-pair')).toBeVisible();
+   }
+   const box=await bounds();
+   expect(box.width).toBeLessThanOrEqual(viewport.width+1);
+   expect(box.height).toBeLessThanOrEqual(viewport.height+1);
+   expect(box.bottom).toBeLessThanOrEqual(viewport.height);
+   expect(box.fan).toBeLessThan(box.bottom);
+  }
+ }
+});

@@ -7,7 +7,7 @@ export class CeramicForms {
   this.study=new FormStudy(root.querySelector('.fs'),this.rows);
  }
  get matches(){return this.study.matches||this.rows}
- destroy(){this.study.observer.disconnect();window.removeEventListener('resize',this.study.onViewportResize)}
+ destroy(){this.study.craft.unmount();this.study.observer.disconnect();window.removeEventListener('resize',this.study.onViewportResize)}
 }
 export function period(x){
  if(!Number.isFinite(x.start)||!Number.isFinite(x.end))return 8;

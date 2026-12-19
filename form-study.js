@@ -1,7 +1,7 @@
 import {fan,fanSector,MotifWheel,workshops} from './ceramic-graphics.js';
-import {SeaStudy} from './camau.js';
+import {CraftStudy} from './craft-study.js';
 import {forms,parts,range,formEra,eras,eraYears,distance,quantile,metricSummary} from './form-model.js';
-import {catalogueExamples,metricNames,formDescription,readingText,exampleFigure} from './form-reading.js';
+import {metricNames,formDescription,readingText} from './form-reading.js';
 import {measureTitles,measureUnits,measureValue,compareMeasurement,dimensionMarkup} from './form-measurements.js';
 import data from './ceramic-data.js';
 import {escapeHTML as esc} from './lib.js';
@@ -37,8 +37,9 @@ export class FormStudy{
   this.all=forms.filter(p=>this.by.has(p.id)).map(p=>{const x=this.by.get(p.id);return {...p,x,group:formEra(x),cm:data[p.id][1]}});
   this.find=id=>this.all.find(p=>p.id===+id);
   this.wheel=new MotifWheel(rows);this.workshop=0;this.view=0;
-  this.sea=new SeaStudy(rows);
-  Object.assign(this,{tab:1,k:0,pairK:0,a:this.find(5434),b:this.find(7915),pos:50,groups:[],examples:{},story:0,real:false,scale:2.5});
+  this.craft=new CraftStudy(rows);
+  Object.assign(this,{tab:1,k:0,pairK:0,a:this.find(5434),b:this.find(7915),pos:50,groups:[],story:0,real:false,scale:2.5,comparing:false,sampleSide:'a'});
+  this.selectRepresentatives();
   el.addEventListener('error',e=>{
    const img=e.target;if(!img.matches?.('[data-catalogue]'))return;
    if(!img.dataset.retried){img.dataset.retried='true';img.src=img.dataset.remote;return}
@@ -110,65 +111,103 @@ export class FormStudy{
   }
   if(cmd==='view')this.view=n;
   if(cmd==='workshop')this.workshop=n;
-  let scrollTarget='';
-  if(cmd==='tab'){this.tab=n||1;this.explore=false;if(!n)scrollTarget='.pair-section';else window.scrollTo?.(0,0)}
-  if(cmd==='explore')this.explore=!this.explore;
-  if(cmd==='size')this.size=this.size===v?'':v;
-  if(cmd==='guide'){this.el.querySelector('dialog').showModal();return}
-  if(cmd==='part'){this.k=n;this.filter=''}
-  if(cmd==='pair-part'){this.pairK=n;this.pos=Math.round(range(this.a,n).reduce((a,b)=>a+b)/2)}
+  if(cmd==='tab'){this.tab=n||1;this.explore=false;window.scrollTo?.(0,0)}
+  if(cmd==='explore'||cmd==='statistics'){
+   const dialog=this.el.querySelector('.form-extra');
+   this.explore=cmd==='explore';
+   dialog.querySelector('.form-extra-content').innerHTML=this.explore?this.evolution():this.statistics();
+   dialog.showModal();return;
+  }
+  if(cmd==='close-extra'){this.el.querySelector('.form-extra').close();return}
+  if(cmd==='sample-side'){this.sampleSide=v;this.render();return}
+  if(cmd==='sample'){cmd=this.sampleSide;v=String(v)}
+  if(cmd==='overview'){this.comparing=false;this.groups=[this.a.group];this.sampleSide='a'}
+  if(cmd==='size'){this.size=this.size===v?'':v;this.el.querySelector('.form-extra-content').innerHTML=this.statistics();return}
+  if(cmd==='clear'){this.drag=null;this.el.querySelector('.form-extra-content').innerHTML=this.evolution();return}
+  if(cmd==='guide'){this.el.querySelector('.cf-guide').showModal();return}
+  if(cmd==='part'||cmd==='pair-part'){this.k=n;this.pairK=n;this.filter='';this.pos=Math.round(range(this.a,n).reduce((a,b)=>a+b)/2)}
   if(cmd==='filter'){this.filter=this.filter===v?'':v;this.tab=1}
   if(cmd==='group'){this.groups=(this.groups.includes(n)?this.groups.filter(g=>g!==n):[...this.groups,n].slice(-2)).sort((a,b)=>a-b)}
-  if(cmd==='example'){const [g,choice]=v.split(',').map(Number);this.examples[g]=choice}
-  if(cmd==='all'){this.groups=[];this.filter=''}
+  if(cmd==='all'){this.groups=[];this.filter='';this.comparing=false;this.sampleSide='a'}
+  if(['group','filter','all'].includes(cmd))this.selectRepresentatives();
   if(cmd==='readpair'){
-   const selected=this.groups.length?this.groups:[1];
-   const picks=selected.map(g=>this.all.filter(p=>p.group===g&&(!this.filter||describe(p,this.k)===this.filter))).filter(r=>r.length).map(r=>{const mid=metricSummary(r,this.k).mid;return r.slice().sort((a,b)=>Math.abs(a.metrics[this.k]-mid)-Math.abs(b.metrics[this.k]-mid))[0]});
-   if(picks.length){this.a=picks[0];this.b=picks[1]||this.all.filter(p=>p!==this.a).sort((a,b)=>distance(this.a,a,this.k)-distance(this.a,b,this.k))[0];this.pairK=this.k;scrollTarget='.pair-section'}
+   const candidates=this.all.filter(p=>p!==this.a&&(!this.filter||describe(p,this.k)===this.filter)&&(!this.groups.length||this.groups.includes(p.group)));
+   this.b=(candidates.length?candidates:this.all.filter(p=>p!==this.a)).sort((a,b)=>distance(this.a,a,this.k)-distance(this.a,b,this.k))[0];
+   this.pairK=this.k;this.comparing=true;this.sampleSide='b';
   }
 
   if(cmd==='real')this.real=!this.real;
   if(cmd==='story')this.story=n;
   if(cmd==='casepair'){
-   this.a=this.find(9305);this.b=this.find(11735);this.pairK=2;this.filter='';this.tab=1;scrollTarget='.pair-section'
+   this.a=this.find(9305);this.b=this.find(11735);this.k=this.pairK=2;this.filter='';this.groups=[...new Set([this.a.group,this.b.group])];this.tab=1;this.comparing=true;
   }
   if(cmd==='pattern'){this.tab=2;this.view=2;this.story=1;this.el.scrollIntoView()}
-  if(cmd==='swap')[this.a,this.b]=[this.b,this.a];
+  if(cmd==='swap'){[this.a,this.b]=[this.b,this.a];this.sampleSide=this.sampleSide==='a'?'b':'a'}
   if(cmd==='pin'){this.locked=!this.locked;this.measure(this.pos);return}
   if(cmd==='max'){this.locked=true;this.measure(this.delta);return}
   if(['a','b','compare'].includes(cmd)){
    const side=cmd==='a'?'a':'b',other=side==='a'?'b':'a';
    if(this[other].id===n)this[other]=this[side];
    this[side]=this.find(n);
-   if(cmd==='compare'){this.tab=1;this.pairK=this.k;scrollTarget='.pair-section'}
+   if(cmd==='b')this.comparing=true;
+   if(cmd==='compare'){this.tab=1;this.pairK=this.k;this.comparing=true;this.explore=false}
   }
   if(!this.a.cm||!this.b.cm)this.real=false;
   if(cmd!=='group')this.locked=false;
   this.drag=null;
   this.render();
-  if(scrollTarget)this.el.querySelector(scrollTarget)?.scrollIntoView({behavior:'smooth',block:'start'});
  } 
  render(){
+  this.craft.unmount();
   const {tab,k}=this;
+  const ribbonOffset=this.el.querySelector('.sample-ribbon')?.scrollLeft||0;
   this.matches=this.rows;
-  this.el.innerHTML=`<nav aria-label="陶瓷形谱专题">${['器形千年','异域同纹','一船同纹'].map((s,i)=>button('tab:'+(i+1),'0'+(i+1)+' '+s,(tab||1)===i+1)).join('')}</nav>
-  ${tab===3?'<div class="sea"></div>':tab===2?this.motifs():`${this.evolution()}<section class="pair-section" aria-labelledby="pair-heading"><div class="pair-screen"><div class="form-section-heading"><h2 id="pair-heading">双器对读</h2><div class="pair-parts" aria-label="对读部位">${parts.map((s,i)=>button('pair-part:'+i,s,i===this.pairK)).join('')}</div></div>${this.pair()}</section>${this.statistics()}`}
+  this.el.innerHTML=`<nav aria-label="陶瓷形谱专题">${['器形千年','异域同纹','工艺解码'].map((s,i)=>button('tab:'+(i+1),'0'+(i+1)+' '+s,(tab||1)===i+1)).join('')}</nav>
+  ${tab===3?'<div class="craft-root"></div>':tab===2?this.motifs():this.workbench()}
   <dialog class="cf-guide" aria-label="图例与方法"><form method="dialog"><button>关闭 ×</button></form>
-  <h2>图例与方法</h2><h3>器形千年 · 瓶影</h3><p>从左向右依次为宋以前、宋、元、明、清、民国及以后。点击一片莲瓣查看解读，选两片对照。赭色细线连接中位数，深色范围带表示中间 50% 样本；带越宽，组内差异越大。下方淡色面是连接莲花与中位线的衬底，不代表统计范围。少于五件只显示逐件读数，不绘统计带。各时期共用同一比例尺。</p><p>瓣内实物接近该组中位轮廓。深蓝线为中位轮廓，青色带为中间 50%，少于五件只绘单件。馆藏选例取自大都会艺术博物馆公开图录，图片标注 Public Domain；用于辨认器形，不计入 ${this.all.length} 件样本。切换“样本代表”可查看参与统计的器物。</p><p>从 172 条瓶类记录中选取 ${this.all.length} 件侧面轮廓清楚的样本。照片标记口沿、口下、颈肩交界、肩下、腹部最宽处、近足和底部，以中轴对称拟合，沿高度取 101 个截面。部位边界是观察估计。口部指标为口沿宽 / 口下宽，超过 100% 表示口沿相对外展，并非占比超出总量。形态简称的分档依次为腹宽比 42/60%、口部宽比 120/160%、颈长比 10/24%、肩高比 12/20%、腹部最宽位置 45/65%、足高比 8/13%。相似器按所选区段的半宽差绝对值均值排序。</p><p>时期是便于对照的时间窗口：宋窗口含辽金同期记录，宋元交叠区不强行改写馆藏断代。一般按起止年中点归组；同时记录制作与后期装配的，优先采用制作时间。原始日期保留在藏品详情中。</p>
+  <h2>图例与方法</h2><h3>器形千年 · 瓶影</h3><p>从左向右依次为宋以前、宋、元、明、清、民国及以后。点击一片莲瓣，在右侧观察本期样本；选两片，原位对读两期代表器物。底部样本可替换观察器或左右参照器。部位选择同步作用于莲花、尺寸标注和两器对读。赭色细线连接中位数，深色范围带表示中间 50% 样本；带越宽，组内差异越大。下方淡色面是连接莲花与中位线的衬底，不代表统计范围。少于五件只显示逐件读数，不绘统计带。各时期共用同一比例尺。</p><p>瓣内实物接近该组中位轮廓。深蓝线为中位轮廓，青色带为中间 50%，少于五件只绘单件。右侧默认取当前部位指标接近本期中位数的一件，底部可替换为其他样本；单件读数与整组统计分别标注。</p><p>从 172 条瓶类记录中选取 ${this.all.length} 件侧面轮廓清楚的样本。照片标记口沿、口下、颈肩交界、肩下、腹部最宽处、近足和底部，以中轴对称拟合，沿高度取 101 个截面。部位边界是观察估计。口部指标为口沿宽 / 口下宽，超过 100% 表示口沿相对外展，并非占比超出总量。形态简称的分档依次为腹宽比 42/60%、口部宽比 120/160%、颈长比 10/24%、肩高比 12/20%、腹部最宽位置 45/65%、足高比 8/13%。</p><p>时期是便于对照的时间窗口：宋窗口含辽金同期记录，宋元交叠区不强行改写馆藏断代。一般按起止年中点归组；同时记录制作与后期装配的，优先采用制作时间。原始日期保留在藏品详情中。</p>
   <h3>馆藏尺寸</h3><p>从瓶、碗、盘碟、壶罐中选取同时记载 Height 与 Diameter 的厘米数据。圆点为单条记录，虚线表示高与直径相等。时期筛选同步作用于尺寸图，瓶身部位与比例筛选仅影响瓶器样本。</p>
   <h3>异域同纹 · 八纹图鉴</h3><p>1,211 条陶瓷中，361 条的馆藏文字提到八种主题之一，63 条含多个主题。圆瓣按主题等分，短柱顺时针对应瓶、碗、盘碟、壶罐和其余器类在本主题的占比。金色线描为主题示意，局部照片保留原始纹饰。连线越粗，共同提及的记录越多。外沿朱红色标出同一件器物的主题。</p>
-  <h3>一船同纹 · 青花分布</h3><p>在 1,211 条陶瓷记录的英文描述里检索 Ca Mau，找到 85 个不同的 V&amp;A 馆藏号。记录提到馆方从沉船收购了 182 件瓷器，此处只统计赛题表中匹配的茶碗。主题词取自 Metadata_EN。移出整组时，分子和分母同时扣除，原记录保留。<br>在每张 400 × 300 像素的照片中定位右侧碟沿，取半径内侧 85% 的圆面，从正上方顺时针分成 24 区。蓝通道高出红通道 32、绿通道 14 以上的像素计为蓝色。色环越厚，该方向蓝色占比越高。碗身色块来自左侧碗壁中心小块的 RGB 中位数。光照、残损和摆放角度都会影响读数。可点编号查看原图。</p>
-  <p>将每张照片的 24 个蓝色占比按角度排列。每对托碟尝试全部 24 种旋转，以最小均方根差排序，单位为百分点。主图中保留照片原方向，旋转量用于比较分布。颜色分布相近的图案仍可能画着不同的景物。</p></dialog>`;
-  if(tab===3)this.sea.mount(this.el.querySelector('.sea'),omit=>{
-   const rows=this.rows.filter(x=>data[x.mainId][0]==='碗'&&x.motifs.includes('人物')&&(!omit||!this.sea.get(x.mainId)));
-   this.matches=rows;
-   this.el.querySelector('.sea-list').innerHTML=rows.map(x=>'<button data-object="'+x.id+'"><img loading="lazy" src="'+x.thumbnail+'" alt="'+esc(x.title)+'">'+x.mainId+'</button>').join('');
-  });
-  if(tab===1){this.measure(this.pos);this.fitLotus()}
+  <h3>工艺解码 · 因器施艺</h3><p>按馆藏 originalTechnique 的英文字段检索彩绘（painted / painting）、刻划（incised / incising）、模制（moulded / molded / moulding / molding）和镶嵌（inlaid / inlay）。只对这四组明确词项归类，同一记录可属于多类；其余记录不等于没有工艺。以记录 ID 去重。</p>
+  <p>工具插画是生成的工艺原理示意，实物为原馆藏图片。主图等宽连线表达有资料依据的适配关系，不表示数量、操作顺序或传播路线。点击特性或适用方向，以相关工艺的并集筛选记录；适用方向是原理概括，不是对每件藏品图案的自动识别。</p>
+  <p>共现矩阵的对角为该工艺记录数，非对角为同时明确记载两种工艺的记录数，矩阵对称；颜色使用对数刻度以保留小样本，数字为精确数量。矩阵统计当前时间范围内的全部四类记录，选中工艺不改变矩阵的比较基准。年代图每点为一条工艺记载，多艺器物会出现在多条轨道；用馆藏起止年中点定位，缺失年代单列。框选或起止年控件同步筛选实物，不能据此推断工艺起源时间。</p>
+  <p>原理参考：<a href="https://www.vam.ac.uk/articles/a-z-of-ceramics" target="_blank" rel="noopener noreferrer">V&amp;A 陶瓷工艺词典</a>；<a href="https://islamicceramics.ashmolean.org/Technology/decoration.htm" target="_blank" rel="noopener noreferrer">阿什莫林博物馆陶瓷装饰技术</a>。点击器物查看原始技法字段与馆藏来源。</p></dialog>`;
+  if(tab===3)this.craft.mount(this.el.querySelector('.craft-root'),rows=>{this.matches=rows;});
+  if(tab===1){this.el.querySelector('.sample-ribbon').scrollLeft=ribbonOffset;this.measure(this.pos);this.fitLotus()}
   if(tab===2&&this.view===2)this.zoom();
+ }
+ selectRepresentatives(){
+  const pool=this.all.filter(p=>!this.filter||describe(p,this.k)===this.filter);
+  const picks=(this.groups.length?this.groups:[pool.some(p=>p.group===1)?1:pool[0]?.group]).map(g=>{
+   const rows=pool.filter(p=>p.group===g),mid=metricSummary(rows,this.k).mid;
+   return rows.slice().sort((a,b)=>Math.abs(a.metrics[this.k]-mid)-Math.abs(b.metrics[this.k]-mid))[0];
+  }).filter(Boolean);
+  if(picks.length){
+   this.a=picks[0];
+   this.b=picks[1]||pool.filter(p=>p!==this.a).sort((a,b)=>distance(this.a,a,this.k)-distance(this.a,b,this.k))[0]||this.all.find(p=>p!==this.a);
+  }
+  this.comparing=this.groups.length===2&&picks.length===2;
+  this.pairK=this.k;
+  this.sampleSide='a';
+ }
+ workbench(){
+  this.explore=false;
+  const pool=this.all.filter(p=>!this.filter||describe(p,this.k)===this.filter);
+  const list=pool.filter(p=>!this.groups.length||this.groups.includes(p.group));
+  const options=[...new Set(this.all.slice().sort((a,b)=>a.metrics[this.k]-b.metrics[this.k]).map(p=>describe(p,this.k)))];
+  const heading=this.comparing?[this.a.group,this.b.group].map(g=>eras[g]).join(' · '):eras[this.a.group];
+  return `<section class="form-workbench" aria-label="器形千年单屏工作台">
+   <div class="workbench-toolbar"><div class="workbench-title"><h2>历代瓶影</h2><span>从左到右看年代 · 选一瓣观察，选两瓣对读</span><div class="workbench-extras">${button('explore','样本分布 ↗')}${button('statistics','整体统计 ↗')}</div></div>
+   <div class="fan-controls"><div class="fan-parts" aria-label="观察部位">${parts.map((s,i)=>button('part:'+i,s,i===this.k)).join('')}</div><div class="fan-filters" aria-label="瓶形筛选">${options.map(t=>button('filter:'+t,t,this.filter===t)).join('')}${button('all','全部',!this.groups.length&&!this.filter)}</div></div></div>
+   <div class="form-workbench-body">${this.evolution()}<aside class="form-inspector ${this.comparing?'is-comparing':''}" aria-label="所选器物观察"><div class="inspector-heading"><div><span>${this.comparing?'双器对读':'器形观察'}</span><h3>${esc(heading)}</h3></div>${this.comparing?button('overview','单器观察'):button('readpair','双器对读')}</div>${list.length?this.comparing?this.pair():this.reading(pool,list):'<div class="inspector-empty"><p>这一时期没有符合筛选的样本</p>'+button('all','查看全部样本')+'</div>'}</aside></div>
+   <section class="form-samples" aria-label="替换观察样本"><div class="sample-bar-heading"><span>样本 <b>${list.length}</b></span><div>${button('sample-side:a',this.comparing?'替换左器':'替换观察器',this.sampleSide==='a')}${this.comparing?button('sample-side:b','替换右器',this.sampleSide==='b'):''}</div><small>${this.groups.length?this.groups.map(g=>eras[g]).join(' · '):'全部时期'}${this.filter?' · '+this.filter:''}</small></div><div class="sample-ribbon">${list.map(p=>`<button data-f="sample:${p.id}" aria-pressed="${p===this[this.sampleSide]}" aria-label="${esc(p.name)}，${eras[p.group]}，样本 ${p.id}"><span class="sample-picture">${vessel(p,p===this.b&&this.comparing?rust:blue,this.k,'实物','ribbon')}</span><span>${esc(p.name)}</span><small>${eras[p.group]} · ${p.id}</small>${p===this.a?'<i>正在观察'+(this.comparing?' · 左':'')+'</i>':p===this.b&&this.comparing?'<i>正在观察 · 右</i>':''}</button>`).join('')||'<p>没有符合条件的样本</p>'}</div></section>
+   <dialog class="form-extra" aria-label="补充图表"><form method="dialog"><button autofocus>关闭 ×</button></form><div class="form-extra-content"></div></dialog><output class="fs-tip" hidden></output>
+  </section>`;
  }
  fitLotus(){
   const fan=this.el.querySelector('.era-fan');if(!fan)return;
+  const stage=fan.closest('.fan-stage');
+  if(stage&&window.innerWidth>1000){fan.style.setProperty('--lotus-height',Math.max(120,stage.clientHeight-36)+'px');return}
   const top=fan.getBoundingClientRect().top+(window.scrollY||0),height=window.innerHeight||900;
   // Size against the original top-of-page position, so selections never change size mid-scroll.
   fan.style.setProperty('--lotus-height',Math.max(170,height-top-18)+'px');
@@ -181,7 +220,7 @@ export class FormStudy{
  pair(){
   const {a,b,pairK:k}=this;
   const scale=p=>this.real?p.cm/Math.max(a.cm,b.cm):1;
-  const card=(p,side,color)=>`<section style="--accent:${color}"><select aria-label="选择${side==='a'?'主器':'参照器'}" name="${side}">${this.all.map(x=>`<option value="${x.id}" ${p===x?'selected':''}>${x.name} · ${x.id}</option>`).join('')}</select>
+  const card=(p,side,color)=>`<section class="pair-object" style="--accent:${color}"><select aria-label="选择${side==='a'?'主器':'参照器'}" name="${side}">${this.all.map(x=>`<option value="${x.id}" ${p===x?'selected':''}>${x.name} · ${x.id}</option>`).join('')}</select>
   <small>${eras[p.group]}${p.cm?' · 高 '+p.cm+' cm':''}</small>
   <button class="fs-pot" data-scan data-f="pin" aria-label="${side==='a'?'左器':'右器'}${measureTitles[k]}，点击锁定测量线">${vessel(p,color,k,'实物','hero',true)}<i></i></button>
   <button data-object="${p.x.id}" aria-label="查看${esc(p.name)}原图">查看原图 ↗</button></section>`;
@@ -192,13 +231,13 @@ export class FormStudy{
   <div class="overlay-caption"><span>左器</span>轮廓叠合<span>右器</span></div>
   <label class="pair-scan-label" for="pair-line">沿器身查看宽度</label><input id="pair-line" name="line" type="range" min="0" max="100" aria-label="自口沿向下的相对位置"><output></output>
   <div class="pair-scan-actions">${button('max','差异最大处')} ${button('pin','锁定横线')} ${button('swap','交换两器')}</div></section>${card(b,'b',rust)}</div>
-  <div class="pair-measurement" aria-live="polite"><div class="pair-measure-left"><span>左器 · ${measureUnits[k]}</span><strong>${measureValue(a,k)}</strong></div><p>${compareMeasurement(a,b,k)}</p><div class="pair-measure-right"><span>右器 · ${measureUnits[k]}</span><strong>${measureValue(b,k)}</strong></div></div></div><div class="fs-rule">换一件相近的瓶</div>
-  <div class="fs-near">${this.all.filter(p=>p!==a).sort((x,y)=>distance(a,x,k)-distance(a,y,k)).slice(0,8).map(p=>button('b:'+p.id,vessel(p,p===b?rust:blue,k,'实物','near')+'<small>'+p.name+' · '+p.id+'</small>',p===b)).join('')}</div>`;
+  <div class="pair-measurement" aria-live="polite"><div class="pair-measure-left"><span>左器 · ${measureUnits[k]}</span><strong>${measureValue(a,k)}</strong></div><p>${compareMeasurement(a,b,k)}</p><div class="pair-measure-right"><span>右器 · ${measureUnits[k]}</span><strong>${measureValue(b,k)}</strong></div></div><p class="inspector-footnote">${esc(eras[a.group])} ${a.id} / ${esc(eras[b.group])} ${b.id} · 轮廓由照片估算</p>`;
  }
  measure(pos){
   this.pos=Math.min(100,Math.max(0,pos));
   const i=this.pos,q=s=>this.el.querySelector(s);
   this.el.querySelectorAll('[data-scan] i').forEach(e=>e.style.top=(e.parentElement.classList.contains('fs-pot')?(i+9)/116:(i+4)/109)*100+'%');
+  if(!q('input[name=line]'))return;
   q('input[name=line]').value=i;
   q('.fs-center output').innerHTML='距口沿 '+i+'% · 宽度 / 器高<br><b>'+pct(this.a.w[i]*2)+'</b> <span>／</span> <em>'+pct(this.b.w[i]*2)+'</em>';
   q('.fs-center [data-f=pin]').textContent=this.locked?'解除锁定':'锁定横线';
@@ -220,12 +259,8 @@ export class FormStudy{
    return fanSector(g,label,rows.length,lines+middle,vessel(representative,blue,k,'实物','rep'),groups.includes(g),detail);
   }).join('');
   const points=list.map(p=>({p,x:Math.round((50/p.r[4]-1)*205+58),y:Math.round(p.y[4]*2.65+12)}));
-  if(!this.explore)return `<section class="fan-stage" aria-labelledby="fan-heading"><div class="fan-main">
-  <div class="fan-heading"><h2 id="fan-heading">历代瓶影</h2><button class="fan-method" data-f="guide" aria-label="了解莲花图的范围带和统计方法">图例 ⓘ</button></div>
-  <div class="fan-controls"><div class="fan-parts" aria-label="莲花观察部位">${parts.map((s,i)=>button('part:'+i,s,i===k)).join('')}</div><div class="fan-filters" aria-label="瓶形筛选">${[...new Set(this.all.slice().sort((a,b)=>a.metrics[k]-b.metrics[k]).map(p=>describe(p,k)))].map(t=>button('filter:'+t,t,this.filter===t)).join('')}${button('all','全部',!groups.length&&!this.filter)}</div></div>
-  ${fan(cols,pool.length,series)}
-  </div>${this.reading(pool,list)}</section><output class="fs-tip" hidden></output>`;
-  return `<div class="backline">${button('explore','← 返回扇谱')}　${list.length} 件样本</div>
+  if(!this.explore)return `<section class="fan-stage" aria-label="六期莲花器形总览"><div class="fan-main">${fan(cols,pool.length,series)}</div><div class="lotus-key"><span><i></i>时期中位数</span><span><i></i>中间一半样本</span><button data-f="guide">图例与方法 ⓘ</button></div></section>`;
+  return `<h2>样本分布</h2><div class="backline">${list.length} 件样本</div>
   <div class="fs-analysis"><section><h2>最宽处在哪里？</h2>
   <small>横向越靠右越修长，纵向越靠下，腹部最宽处越低。拖动框选，点选圆点与 ${a.name} 对读。</small>
   <svg class="fs-map" viewBox="0 0 720 330"><rect width="0" height="0" fill="#22557916" stroke="#225579" pointer-events="none"/>
@@ -238,14 +273,8 @@ export class FormStudy{
   <output class="fs-tip" hidden></output>`;
  }
  reading(pool,list){
-  const {k,groups}=this,selected=groups.length?groups:[1],two=selected.length===2;
-  const heading=groups.length?groups.map(g=>eras[g]).join(' · '):'从轮廓读懂瓶形';
-  const figures=selected.map(g=>{
-   const rows=pool.filter(p=>p.group===g),sample=!!this.examples[g]&&!!rows.length,ex=catalogueExamples[g];
-   return `<div class="reading-example">${exampleFigure(g,rows,k,sample)}<div class="reading-switch">${button('example:'+g+',0','馆藏选例',!sample)}${rows.length?button('example:'+g+',1','样本代表',sample):''}</div>${sample?'':`<a class="reading-source" href="${ex.source}" target="_blank" rel="noopener noreferrer">馆藏来源 ↗</a>`}</div>`;
-  });
-  const notes=selected.map(g=>this.examples[g]?'':catalogueExamples[g].note).filter(Boolean);
-  return `<section class="form-reading ${two?'is-comparison':''}" aria-label="所选时期解读"><div class="reading-gallery">${figures.join('')}</div><div class="reading-copy"><div class="reading-heading"><h3>${heading}</h3><span>${list.length} 件样本${this.filter?' · '+this.filter:''}</span></div><p class="reading-summary" aria-live="polite">${readingText(list,k,groups,pool)}</p>${notes.length?`<p class="reading-context">${notes.join(two?' ':'')}</p>`:''}<div class="reading-actions">${button('readpair',two?'对读两期样本 ↓':'对读相近瓶形 ↓')}${button('explore','展开样本分布 ↗')}</div></div></section>`;
+  const {a,k}=this,rows=pool.filter(p=>p.group===a.group);
+  return `<section class="single-observation" aria-label="所选时期解读"><figure class="observed-vessel"><div>${vessel(a,blue,k,'实物','observed',true)}</div><figcaption><b>${esc(a.name)}</b><span>${eras[a.group]} · 样本 ${a.id}${a.cm?' · 高 '+a.cm+' cm':''}</span></figcaption></figure><div class="observed-value"><span>${measureUnits[k]}</span><strong>${measureValue(a,k)}</strong><em>${describe(a,k)}</em></div><p class="reading-summary" aria-live="polite">${readingText(rows,k,[a.group],pool)}</p><div class="observation-source"><span>本期 ${rows.length} 件 · 照片轮廓估算</span><button data-object="${a.x.id}">查看原图 ↗</button></div></section>`;
  }
  statistics(){
   const groups=this.groups;
