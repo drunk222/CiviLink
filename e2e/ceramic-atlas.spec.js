@@ -86,11 +86,13 @@ for(const width of [1440,390]){
   await click('tab:3');
   await expect(page.locator('.craft-tool')).toHaveCount(4);
   await page.locator('[data-craft-act="craft:inlay"]').first().click();
-  await expect(page.locator('.craft-object')).toHaveCount(4);
+  await expect(page.locator('.craft-step')).toHaveCount(3);
   await check('craft');
-  await page.locator('[data-craft-act="pair:paint,incise"]').click();
-  await expect(page.locator('.craft-object')).toHaveCount(6);
-  await expect(page.locator('.craft-reading')).toContainText('彩绘 ＋ 刻划');
+  await page.locator('[data-craft-act="gallery"]').click();
+  await expect(page.locator('.craft-object')).toHaveCount(4);
+  await page.locator('[data-craft-act="close"]').click();
+  await page.locator('.craft-tool[data-craft-act="craft:paint"]').click();
+  await expect(page.locator('.craft-leaf')).toHaveCount(4);
   expect(errors).toEqual([]);
  });
 }

@@ -17,8 +17,9 @@ body.has-floating-navigation.ceramic-page:not(.intro-page):not(.atlas-page) main
 .mw,.workshops{grid-template-columns:minmax(0,1.65fr) minmax(290px,1fr);max-width:1330px;margin:auto}
 .mw>svg,.era-fan{width:100%;max-height:80vh;fill:#1c4254}
 .mw text,.era-fan text{text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.cf svg [data-f]{cursor:pointer}
+.cf svg [data-f]{cursor:pointer;outline:none}
 .cf svg [data-f]:hover .petal,.cf svg [data-f]:focus .petal{fill:#edd8b2}
+.cf .mw svg [data-f]:focus-visible>circle{stroke:#a54c32;stroke-width:3}
 .fan-stage h2,.mw h2,.workshops h2{margin:6px 0;font:clamp(30px,3.3vw,56px)/1.3 var(--song);letter-spacing:.1em}
 .mw em{font:italic 21px Georgia;color:#a44829}
 .mw-tabs,.mw-pages,.work-strip,.sea-list{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
