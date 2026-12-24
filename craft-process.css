@@ -1,0 +1,86 @@
+.craft-root{min-width:0}
+.craft-process-study{--craft-ink:#36545c;display:grid;grid-template-rows:46px minmax(0,1fr);height:calc(100svh - 84px);max-height:960px;min-height:0;padding:5px 0 10px;color:var(--craft-ink);text-align:left;box-sizing:border-box}
+.craft-process-study .craft-heading{max-width:none;padding:0 10px;gap:0}
+.cf .craft-process-study .craft-title h2{font-size:30px;letter-spacing:.15em}
+.craft-process-study .craft-canvas{max-width:none;display:block;width:100%;height:100%;min-height:0;min-width:0}
+.craft-process-spread{display:grid;grid-template-columns:minmax(0,22%) minmax(0,56%) minmax(0,22%);grid-template-rows:minmax(0,1fr);height:100%;min-height:0;isolation:isolate}
+.craft-vessel-column{position:relative;height:100%;min-height:0;min-width:0;contain:layout size}
+.craft-vessel-body{position:absolute;inset:0;min-height:0;display:flex;justify-content:center}
+.craft-vase{display:block;width:100%;height:100%;overflow:visible;flex:none}
+.craft-vase-zone{cursor:pointer;outline:none}
+.craft-vase-hit{fill:#fff7e8;fill-opacity:0;stroke:none;transition:fill-opacity .2s}
+.craft-vase-zone:hover .craft-vase-hit{fill-opacity:.2}
+.craft-vase-zone:focus-visible .craft-vase-hit{fill-opacity:.25;stroke:#9f7145;stroke-width:4;stroke-dasharray:9 6}
+.craft-phase-labels{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-around;padding:3% 0 9%;align-items:flex-start}
+.cf .craft-phase-labels button{pointer-events:auto;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;margin-left:4px;padding:5px 8px;background:color-mix(in srgb,var(--site-paper,#f7f3e9) 91%,transparent);box-shadow:none;transition:transform .2s,color .2s;color:#847760}
+.craft-phase-labels button>span{font:11px Georgia;color:#9c805e}
+.craft-phase-labels strong{font:16px/1.5 var(--song);letter-spacing:.09em;white-space:nowrap}
+.cf .craft-phase-labels button[aria-pressed=true]{color:#315e70;box-shadow:inset 2px 0 #315e70;transform:translateX(5px)}
+.cf .craft-phase-labels button:hover{transform:translateX(5px)}
+.craft-process-center{height:100%;min-height:0;min-width:0;padding:0 14px}
+.craft-process-content{height:100%;min-height:0;min-width:0;animation:craft-content-enter .2s ease-out}
+.craft-scene-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));height:100%;min-height:0;gap:20px 26px;padding:8px 0;box-sizing:border-box}
+.craft-scene{display:grid;grid-template-rows:minmax(0,1fr) auto auto;align-content:start;min-height:0;min-width:0}
+.craft-scene-art{min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.craft-scene-art img{width:100%;height:100%;object-fit:contain;display:block}
+.cf .craft-scene-caption,.cf .craft-step-caption{display:flex;align-items:baseline;gap:9px;flex-shrink:0;margin:8px 0 0}
+.craft-scene-index,.craft-step-caption>span{font:14px Georgia;color:#a17c52}
+.craft-scene-caption strong,.craft-step-caption strong{font:19px/1.5 var(--song);letter-spacing:.09em;color:#38545a}
+.craft-step-description{font:13px/1.9 var(--song);color:#6e7267;margin:6px 0 0;text-align:left}
+.craft-decoration{height:100%;min-height:0;display:flex;flex-direction:column}
+.craft-technique-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px 0 12px;flex-shrink:0}
+.cf .craft-technique-tabs .craft-tool{display:flex;align-items:center;justify-content:center;gap:7px;padding:4px 2px;min-width:0;box-shadow:none;border-bottom:1px solid transparent;cursor:pointer}
+.craft-technique-tabs img{width:52px;height:52px;object-fit:contain;pointer-events:none}
+.craft-technique-tabs span{font:17px/1.5 var(--song);white-space:nowrap;letter-spacing:.1em}
+.cf .craft-technique-tabs .craft-tool[aria-pressed=true]{border-bottom-color:var(--craft-accent);color:var(--craft-accent);background:linear-gradient(0deg,#d8d7bd24,transparent);box-shadow:none}
+.craft-decoration-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;flex:1;min-height:0;padding:5px 0 12px}
+.craft-decoration-flow .craft-step{display:grid;grid-template-rows:minmax(0,1fr) auto auto;align-content:start;min-width:0;min-height:0;cursor:default}
+.craft-operation-art{min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.craft-operation-art img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+@keyframes craft-content-enter{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:1001px){
+ body.ceramic-page:has(.craft-process-study) .site-footer{display:none}
+ body.has-floating-navigation.ceramic-page:not(.intro-page):not(.atlas-page):has(.craft-process-study) main#content{max-width:1700px;padding:0 2.2vw;min-height:100svh}
+ .cf:has(.craft-process-study)>header{height:42px;min-height:42px;box-sizing:border-box}
+ .cf .fs:has(.craft-process-study)>nav{height:42px;padding:4px 0;box-sizing:border-box}
+}
+@media(min-width:1001px) and (max-height:800px){
+ .craft-process-study{grid-template-rows:40px minmax(0,1fr);padding-top:0}
+ .cf .craft-process-study .craft-title h2{font-size:27px}
+ .craft-scene-grid{gap:13px 22px}
+ .craft-step-description{font-size:12px;line-height:1.8}
+ .craft-scene-caption strong,.craft-step-caption strong{font-size:17px}
+ .craft-technique-tabs{padding:4px 0 8px}.craft-technique-tabs img{width:43px;height:43px}.craft-technique-tabs span{font-size:16px}
+ .craft-phase-labels strong{font-size:14px}
+}
+@media(min-width:701px) and (max-width:1000px){
+ .craft-process-study{height:720px;max-height:none}
+ .craft-process-spread{grid-template-columns:19% 62% 19%}
+ .craft-process-center{padding:0 8px}
+ .craft-phase-labels strong{font-size:12px}.cf .craft-phase-labels button{margin-left:0;padding:4px}
+ .craft-technique-tabs img{width:38px;height:38px}.craft-technique-tabs span{font-size:14px}
+ .craft-scene-grid{gap:16px}.craft-decoration-flow{gap:12px}
+ .craft-scene-caption strong,.craft-step-caption strong{font-size:16px}
+ .craft-step-description{font-size:12px;line-height:1.85}
+}
+@media(max-width:700px){
+ .craft-process-study{height:auto;max-height:none;padding:12px 0;display:flex;flex-direction:column;gap:12px}
+ .craft-process-study .craft-heading{padding:0}
+ .craft-process-spread{grid-template-columns:1fr 1fr;grid-template-rows:265px auto;height:auto;gap:18px 12px}
+ .craft-vessel-source{grid-column:1}.craft-vessel-result{grid-column:2}
+ .craft-process-center{grid-column:1/-1;grid-row:2;padding:0;height:auto}
+ .craft-phase-labels strong{font-size:12px}.cf .craft-phase-labels button{padding:3px 5px;margin-left:0;gap:0}
+ .craft-phase-labels button>span{font-size:9px}
+ .craft-technique-tabs{gap:3px;padding-top:0}.cf .craft-technique-tabs .craft-tool{flex-direction:column;gap:2px}
+ .craft-technique-tabs img{width:46px;height:46px}.craft-technique-tabs span{font-size:15px}
+ .craft-decoration-flow{height:auto;flex:none;grid-template-columns:1fr;gap:24px;padding-bottom:0}
+ .craft-decoration-flow .craft-step{grid-template-columns:36% minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;align-items:center}
+ .craft-operation-art{grid-row:1/3;min-height:145px;height:100%}
+ .cf .craft-step-caption{align-self:end;margin-top:0;gap:6px}.craft-step-caption strong{font-size:17px}
+ .craft-decoration-flow .craft-step-description{align-self:start}
+ .craft-scene-grid{height:auto;grid-template-rows:auto auto;gap:20px 14px;padding:0}
+ .craft-scene-art{height:145px}.craft-scene-caption strong{font-size:16px}
+ .craft-step-description{font-size:12px;line-height:1.85}
+ .cf .craft-scene-caption{gap:6px}
+}
+@media(prefers-reduced-motion:reduce){.craft-process-study *{animation:none!important;transition:none!important}}

@@ -13,27 +13,39 @@ export function guideSteps(items){
   const pair=pairIds.map(id=>lookup.get(id)).filter(Boolean);
   const plate=lookup.get('cv-175');
   return [
-    {label:'为什么相聚',eyebrow:'万象同纹 · 一份观看指南',title:'让分散的文物，\n重新相遇。',
-      text:'在不同博物馆的展柜里，相似的纹样可能出现在不同年代、材料与地方。把这些记录放在一起，我们想追问：一件器物如何连接不同地区，又如何被历史改变？',
-      note:'万象图卷是这次探索的起点。按年份、博物馆或图像色彩发现文物，再进入陶瓷形谱看器形与纹样、纹样共生看文化变化、陶瓷远行看跨地域交流中的改变。',
+    {label:'首页',eyebrow:'01 / 首页',title:'让分散的文物，\n重新相遇。',
+      text:'这里汇集了四千余条馆藏记录，涵盖不同年代、地区、材料与工艺。把它们放在一起，可以看到文物之间的差异，也能发现一些跨越地域的共同之处。',
+      note:'五个页面，一条从全景发现到陶瓷专题的探索路径。',
+      cameraScene:{category:'all'},
       scene:`<div class="guide-image-constellation">${gallery.map((item,i)=>`<figure style="--card:${i}">${photo(item)}<figcaption>${museum(item)}<span>${h(item.title)}</span></figcaption></figure>`).join('')}</div>`,
       footer:`<div class="guide-data-line"><span><strong>${count.toLocaleString()}</strong>条馆藏记录</span><span><strong>${institutions}</strong>类来源机构</span><span>一条记录，一份可回查的线索</span></div>`},
-    {label:'从纹样提问',eyebrow:'01 / 看见相似',title:'一个纹样，\n留下多少相遇的线索？',
-      text:'一只碗，一件尊：两件器物都以莲瓣环绕器身。一件用浅刻勾出轮廓，一件将花瓣做成立体层叠；不同的器形与年代，留下了相似的装饰语言。',
-      note:'相似是提问的起点。我们继续核对年代、材料与文字说明，判断这些相似之处能够支持怎样的解释。',
+    {label:'万象图卷',eyebrow:'02 / 万象图卷',title:'在图像之间，\n遇见一件文物。',
+      text:'按年代排列，能看到器物的形制与装饰如何变化。有些特征长期延续，有些只出现在特定时期。不同材料和工艺，也记录着当时人们的生活方式与审美。',
+      note:'拖动浏览，缩放看细节，点击图片打开文物档案。',
+      cameraScene:{category:'year'},
+      scene:`<div class="guide-image-constellation">${gallery.map((item,i)=>`<figure style="--card:${i}">${photo(item)}<figcaption>${museum(item)}<span>${h(item.title)}</span></figcaption></figure>`).join('')}</div>`,
+      footer:'<p class="guide-source-note">每张图片对应一条馆藏记录，可打开详情核对原文。</p>'},
+    {label:'馆藏总览',eyebrow:'03 / 馆藏总览',title:'从一件器物，\n看见馆藏的整体面貌。',
+      text:'按博物馆聚合，又会看到不同的收藏面貌。同类器物可能分藏在多家机构，同一馆藏中也包含来自不同地区的作品。这些记录，让分散的文物有了放在一起观察和比较的机会。',
+      note:'从全部馆藏中聚焦陶瓷，下一步进入陶瓷形谱。',
+      cameraScene:{category:'museum'},
+      scene:`<div class="guide-data-line"><span><strong>${count.toLocaleString()}</strong>条馆藏记录</span><span><strong>${institutions}</strong>类来源机构</span></div>`,
+      footer:'<p class="guide-source-note">图表呈现收录样本的分布，计数单位为馆藏记录。</p>'},
+    {label:'陶瓷形谱',eyebrow:'04 / 陶瓷形谱',title:'陶瓷怎样成形，\n又怎样拥有纹样？',
+      text:'接下来，我们把重点放在陶瓷上。从瓶、碗、盘的形状，到器表的纹样与制作工艺，陶瓷提供了丰富的观察角度：不同时代喜欢怎样的器形，同一种纹样又有哪些不同的做法？',
+      note:'先认识陶瓷的形、纹与工艺，再到器物远行追问：它们到达远方后，发生了什么变化？',
+      cameraScene:{category:'pair',ids:pair.map(item=>item.id)},
       pair,
       scene:`<div class="guide-pair">${pair.map(item=>`<figure>${photo(item)}<figcaption>${pairDetails(item)}</figcaption></figure>`).join('')}</div>`,
       footer:'<p class="guide-source-note">共同之处：莲瓣环绕器身。视觉相似是进一步提问的起点。</p>'},
-    {label:'让地点说话',eyebrow:'02 / 寻找参与者',title:'一只瓷盘，\n可能由两地接力完成。',
-      text:plate?'这只盘子的原始记录写下了两个地方：中国制作，荷兰代尔夫特加彩。把“在哪里”和“做了什么”一起读，一件器物背后便出现了更多参与者。':'设计、制作与装饰可能发生在不同地方。把地点与活动一起读，器物的产地背后便出现了更多参与者。',
-      note:'我们希望让这些分散在文字里的关系变得可见：谁提供设计，谁完成制作，谁又赋予它新的样貌。',
+    {label:'器物远行',eyebrow:'05 / 器物远行 · 陶瓷远行',title:'从陶瓷形谱出发，\n看陶瓷如何远行。',
+      text:'这些差异也与地域交流有关。陶瓷被运往海外，有的在当地加彩，有的成为工匠借鉴的对象。我们将从器形、纹样和工艺出发，继续观察陶瓷如何连接不同地区，又在交流中发生变化。',
+      note:'把“陶瓷是什么样、怎样做”与“去了哪里、如何改变”连起来，读懂器物与文化的交流。',
+      cameraScene:{category:'case',ids:plate?[plate.id]:[]},
+      objectId:plate?.id,
+      links:[{href:'#home',label:'首页'},{href:'#atlas',label:'万象图卷'},{href:'overview.html#explore',label:'馆藏总览'},{href:'#ceramics',label:'陶瓷形谱'},{href:'#encounters',label:'器物远行'}],
       scene:plate?`<figure class="guide-plate">${photo(plate)}<figcaption><span>中国 · 制作</span><span>代尔夫特 · 加彩</span></figcaption><button data-guide-object="${h(plate.id)}">查看这条记录 ↗</button></figure>`:'<div class="guide-quiet-scene">设计 · 制作 · 装饰</div>',
       footer:plate?'<p class="guide-source-note">依据：官方原表 Main_ID 175 的地点与年代字段。馆方原页待补核，可在详情中查看完整原文。</p>':''},
-    {label:'带着问题出发',eyebrow:'03 / 回到依据',title:'从看见联系，\n到看清依据。',
-      text:'贸易、工艺协作、收藏、战争掠夺与返还，给器物留下了不同的历史。我们把图像与档案放在同一个探索过程中，让每一次解释都有机会回到它的出处。',
-      note:'按年份或博物馆重排图卷。拖动遇见文物，放大观察细节，打开记录核对它的年代、地点和原文。你也可以走进其他工作台，继续追问这些联系。',
-      scene:`<div class="guide-explore-links"><a href="#ceramics"><span>01</span><strong>陶瓷形谱</strong><small>不同时期的陶瓷，器形与纹样有哪些变化？</small><b>↗</b></a><a href="#patterns"><span>02</span><strong>纹样共生</strong><small>相似的文化元素，在不同地方发生了什么变化？</small><b>↗</b></a><a href="#journeys"><span>03</span><strong>陶瓷远行</strong><small>陶瓷如何抵达、被改造，又在交流中发生了什么？</small><b>↗</b></a></div>`,
-      footer:'<p class="guide-source-note">图像并置帮助发现线索；原始记录与独立档案支持具体解释。当前馆藏样本呈现的是收录范围内的记录。</p>'},
   ];
 }
 
@@ -42,47 +54,42 @@ export class AtlasGuide{
     Object.assign(this,{root,onOpen,onScene});this.steps=guideSteps(items);this.index=0;this.abort=new AbortController();
     this.panel=document.createElement('aside');this.panel.className='atlas-guide-story';this.panel.hidden=true;
     this.panel.id='atlas-guide-story';this.panel.setAttribute('role','region');
-    this.panel.setAttribute('aria-label','万象同纹导览');this.panel.setAttribute('aria-labelledby','atlas-guide-title');root.append(this.panel);
+    this.panel.setAttribute('aria-label','万象同纹导览');this.panel.setAttribute('aria-describedby','atlas-guide-text');root.append(this.panel);
     this.comparison=document.createElement('div');this.comparison.className='atlas-guide-comparison';this.comparison.hidden=true;
     this.comparison.setAttribute('role','group');this.comparison.setAttribute('aria-label','两件文物的莲瓣装饰对照');
-    this.comparison.innerHTML=this.steps[1].pair.map(item=>`<article data-guide-pair="${h(item.id)}" aria-label="${h(item.title)}">${pairDetails(item)}</article>`).join('');
+    this.comparison.innerHTML=this.steps.find(step=>step.pair).pair.map(item=>`<article data-guide-pair="${h(item.id)}" aria-label="${h(item.title)}">${pairDetails(item)}</article>`).join('');
     root.querySelector('.atlas-stage').append(this.comparison);
     const on=(el,type,fn)=>el.addEventListener(type,fn,{signal:this.abort.signal});
     on(root.querySelector('[data-atlas-guide]'),'click',()=>this.open());
     on(this.panel,'click',event=>{
       const button=event.target.closest('button');
-      if(event.target.closest('a[href^="#"]')){this.close(false);return;}
       if(!button)return;
-      if(button.hasAttribute('data-guide-close')||button.hasAttribute('data-guide-start'))this.close();
-      else if(button.hasAttribute('data-guide-next'))this.go(this.index+1);
+      if(button.hasAttribute('data-guide-next'))this.next();
       else if(button.hasAttribute('data-guide-prev'))this.go(this.index-1);
-      else if(button.hasAttribute('data-guide-step'))this.go(Number(button.dataset.guideStep));
-      else if(button.dataset.guideObject){this.close(false);this.onOpen?.(button.dataset.guideObject);}
     });
     on(this.panel,'keydown',event=>{
-      if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();event.stopPropagation();this.go(this.index+(event.key==='ArrowRight'?1:-1));}
+      if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();event.stopPropagation();if(event.key==='ArrowRight')this.next();else this.go(this.index-1);}
     });
     on(document,'keydown',event=>{if(!event.defaultPrevented&&event.key==='Escape'&&!this.panel.hidden){event.preventDefault();this.close();}});
   }
-  scene(){return [{category:'year'},{category:'pair',ids:this.steps[1].pair.map(item=>item.id)},{category:'case',ids:['cv-175']},{category:'museum'}][this.index];}
+  scene(){return this.steps[this.index].cameraScene;}
   open(){
     if(!this.panel.hidden)return;this.returnFocus=document.activeElement;this.index=0;this.panel.hidden=false;
     this.root.querySelector('[data-atlas-guide]').setAttribute('aria-expanded','true');
     this.root.classList.add('atlas-touring');this.render();this.onScene(this.scene());this.focusTitle();
   }
   render(){
-    const step=this.steps[this.index],last=this.index===this.steps.length-1;
-    this.comparison.hidden=this.index!==1;
-    const extra=this.index===2?'<button class="guide-record-link" data-guide-object="cv-175">查看这条记录 ↗</button>':last?'<div class="guide-story-links"><a href="#ceramics">陶瓷形谱 ↗</a><a href="#patterns">纹样共生 ↗</a><a href="#journeys">陶瓷远行 ↗</a></div>':'';
-    this.panel.innerHTML=`<div class="guide-story-head"><span>GUIDE / ${String(this.index+1).padStart(2,'0')}—04</span><button data-guide-close aria-label="关闭导览">关闭 ×</button></div>
-      <div data-guide-current="${this.index}"><h2 id="atlas-guide-title" tabindex="-1">${h(step.title.replace('\n',''))}</h2><p id="atlas-guide-text">${h(step.text)}</p>${this.index===1?'<p class="guide-story-note">相似是提问的起点。联系的解释仍需核对年代、材料和原始记录。</p>':''}${extra}</div>
-      <footer class="guide-story-footer"><button data-guide-prev ${this.index===0?'disabled':''} aria-label="上一节">←</button><div class="guide-story-progress" role="group" aria-label="导览章节">${this.steps.map((item,i)=>`<button data-guide-step="${i}" aria-label="第${i+1}节：${h(item.label)}" ${i===this.index?'aria-current="step"':''}>${String(i+1).padStart(2,'0')}</button>`).join('')}</div>${last?'<button data-guide-start>开始探索 ↗</button>':'<button data-guide-next>下一章 →</button>'}</footer>`;
+    const step=this.steps[this.index];
+    this.comparison.hidden=!step.pair;
+    this.panel.innerHTML=`<div data-guide-current="${this.index}"><p id="atlas-guide-text" tabindex="-1">${h(step.text)}</p></div>
+      <footer class="guide-story-footer"><button data-guide-prev ${this.index===0?'disabled':''}>← 上一张</button><button data-guide-next>下一张 →</button></footer>`;
   }
+  next(){if(this.index===this.steps.length-1)this.close();else this.go(this.index+1);}
   go(index){
     index=Math.max(0,Math.min(this.steps.length-1,index));if(index===this.index)return;
     this.index=index;this.render();this.onScene(this.scene());this.focusTitle();
   }
-  focusTitle(){this.panel.querySelector('#atlas-guide-title')?.focus({preventScroll:true});}
+  focusTitle(){this.panel.querySelector('#atlas-guide-text')?.focus({preventScroll:true});}
   positionPair(cards,camera){
     if(this.comparison.hidden)return;
     const positions=new Map(cards.map(card=>[card.id,card]));

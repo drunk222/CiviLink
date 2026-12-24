@@ -100,14 +100,20 @@ test('archive islands morph continuously and the bottom Guide reuses the live im
   await expect(canvas).toHaveAttribute('data-animating','false');
   await page.locator('[data-atlas-guide]').click();const guide=page.locator('.atlas-guide-story');
   await expect(guide).toBeVisible();await expect(canvas).toBeVisible();await expect(page.locator('.atlas-browse-host')).toBeHidden();
+  await expect(canvas).toHaveAttribute('data-category','all');await expect(guide.locator('button')).toHaveCount(2);
+  await guide.locator('[data-guide-next]').click();await expect(canvas).toHaveAttribute('data-category','year');
+  await expect(guide).toContainText('按年代排列');
+  await guide.locator('[data-guide-next]').click();await expect(canvas).toHaveAttribute('data-category','museum');
+  await expect(guide).toContainText('按博物馆聚合');
   await guide.locator('[data-guide-next]').click();await expect(canvas).toHaveAttribute('data-category','pair');
   await expect(canvas).toHaveAttribute('data-total-tiles','2');await expect(canvas).toHaveAttribute('data-group-count','0');
   const comparison=page.locator('.atlas-guide-comparison');await expect(comparison).toBeVisible();
   await expect(comparison.locator('article')).toHaveCount(2);await expect(comparison).toContainText('青釉莲花尊');await expect(comparison).toContainText('1127-1200');
   await guide.locator('[data-guide-next]').click();await expect(canvas).toHaveAttribute('data-total-tiles','1');
   await expect(comparison).toBeHidden();
-  await guide.locator('[data-guide-next]').click();await expect(canvas).toHaveAttribute('data-category','museum');await expect(canvas).toHaveAttribute('data-total-tiles','4312');
-  await guide.locator('[data-guide-start]').click();await expect(guide).toBeHidden();await expect(canvas).toHaveAttribute('data-category','year');
+  await expect(guide).toContainText('这些差异也与地域交流有关');
+  await expect(guide.locator('a')).toHaveCount(0);
+  await guide.locator('[data-guide-next]').click();await expect(guide).toBeHidden();await expect(canvas).toHaveAttribute('data-category','year');
 });
 
 test('reduced-motion archive changes categories immediately',async({page})=>{

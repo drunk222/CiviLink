@@ -157,6 +157,9 @@ for(const width of [1440,390]){
   await page.locator('[data-craft-act="close"]').click();
   await page.locator('.craft-tool[data-craft-act="craft:paint"]').click();
   await expect(page.locator('.craft-leaf')).toHaveCount(4);
+  await expect(page.locator('nav[aria-label="陶瓷形谱专题"] button')).toHaveCount(3);
+  await expect(page.locator('[data-f="tab:4"]')).toHaveCount(0);
+  await expect(page.locator('.sea')).toHaveCount(0);
   expect(errors).toEqual([]);
  });
 }

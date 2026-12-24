@@ -4,83 +4,47 @@ import {readFileSync,existsSync} from 'node:fs';
 import {parseHTML} from 'linkedom';
 import {CraftStudy} from '../craft-study.js';
 import {CRAFTS} from '../craft-model.js';
-import {DEMOS,boundedProgress,stageAt,surfaceStudy,crossSection,polar,arc} from '../craft-graphics.js';
-import {proofRecords} from '../craft-layout.js';
-const rows=JSON.parse(readFileSync(new URL('../data/official-collection.json',import.meta.url))).filter(x=>x.material==='陶瓷');
-
-test('环形图谱：稳定构图、工具联动、SVG 制作进度、实物依据与切页生命周期',()=>{
- const {window,document,HTMLElement}=parseHTML('<html><body><main></main></body></html>');
- const previous=Object.fromEntries(['document','innerWidth','requestAnimationFrame','cancelAnimationFrame'].map(k=>[k,globalThis[k]]));
- Object.assign(globalThis,{document,innerWidth:1440});
- HTMLElement.prototype.showModal=function(){this.open=true};HTMLElement.prototype.close=function(){this.open=false};
+import {PROCESS_SCENES,DECORATION_STEPS} from '../craft-process.js';
+const rows=JSON.parse(readFileSync(new URL('../data/official-collection.json',import.meta.url)));
+function fixture(run){
+ const {window,document}=parseHTML('<html><body><main></main></body></html>');
+ const previous=globalThis.document;globalThis.document=document;
  const root=document.querySelector('main'),study=new CraftStudy(rows);let selected=[];
- const click=cmd=>{const el=root.querySelector(`[data-craft-act="${cmd}"]`);assert.ok(el,cmd);el.dispatchEvent(new window.Event('click',{bubbles:true}))};
- try{
-  study.mount(root,records=>selected=records);
-  assert.equal(selected.length,289);assert.equal(root.querySelectorAll('.craft-tool').length,4);assert.equal(root.querySelectorAll('.craft-leaf').length,4);
-  assert.equal(root.querySelectorAll('.craft-central-figure image').length,1);assert.equal(root.querySelector('.craft-central-figure image').getAttribute('width'),'270');
-  assert.ok([...root.querySelectorAll('.craft-leaf image')].every(el=>+el.getAttribute('width')<=80));
-  assert.equal(root.querySelectorAll('.craft-proof').length,3);assert.equal(root.querySelectorAll('.craft-section-comparison,.craft-cell,.craft-timeline,.craft-demo-art').length,0);
-  for(const c of CRAFTS)for(const name of [c.image,c.scene,'craft-leaf-'+c.id])assert.ok(existsSync(new URL(`../assets/crafts/${name}.png`,import.meta.url)));
-  const hover=new window.Event('pointerover',{bubbles:true});root.querySelector('.craft-leaf').dispatchEvent(hover);
-  assert.equal(root.querySelectorAll('.is-linked').length,2);
-  const viewBox=root.querySelector('svg').getAttribute('viewBox');
-  click('craft:inlay');assert.equal(selected.length,4);assert.equal(root.querySelectorAll('.craft-step').length,3);
-  assert.equal(root.querySelector('svg').getAttribute('viewBox'),viewBox);
-  assert.equal(root.querySelector('.craft-tool[aria-pressed=true]').dataset.craftAct,'craft:inlay');
-  click('step:0');assert.equal(study.progress,0);assert.equal(root.querySelectorAll('.craft-section-fill').length,0);
-  click('step:1');assert.equal(study.progress,.5);assert.ok(root.querySelector('.craft-section-fill'));assert.equal(root.querySelector('.craft-stage-live').textContent,'填入异色泥');
-  const slider=root.querySelector('.craft-progress');slider.value='100';slider.dispatchEvent(new window.Event('input',{bubbles:true}));
-  assert.equal(study.progress,1);assert.equal(root.querySelector('.craft-section-fill').dataset.flush,'true');
-  assert.equal(root.querySelector('.craft-section-detail .craft-section').dataset.progress,'1');
-  assert.equal(root.querySelector('.craft-step[aria-pressed=true]').dataset.craftAct,'step:2');
-  const mainImage=root.querySelector('.craft-central-figure image').getAttribute('href');click('step:1');assert.equal(root.querySelector('.craft-central-figure image').getAttribute('href'),mainImage);
-  const key=new window.Event('keydown',{bubbles:true});key.key='Enter';root.querySelector('[data-craft-act="craft:paint"]').dispatchEvent(key);
-  assert.equal(selected.length,289);assert.equal(root.querySelector('.craft-surface-study').dataset.kind,'surface');
-  let frame,cancelled=0;globalThis.requestAnimationFrame=fn=>(frame=fn,17);globalThis.cancelAnimationFrame=()=>cancelled++;
-  click('play');assert.equal(study.playing,true);frame(0);frame(2100);assert.equal(study.progress,.5);
-  click('play');assert.equal(study.playing,false);assert.ok(cancelled>0);
-  click('craft:inlay');click('gallery');assert.equal(root.querySelectorAll('.craft-object').length,4);assert.equal(root.querySelector('.craft-detail').open,true);
-  const id=selected[0].id;click('evidence:'+id);assert.match(root.querySelector('blockquote').textContent,/inlaid|inlay/);
-  assert.ok(root.querySelector('.craft-detail [data-object]'));click('gallery');click('gallery-craft:paint');
-  assert.equal(selected.length,4);assert.equal(study.selected,'inlay');assert.equal(study.galleryMatches.length,289);assert.equal(root.querySelectorAll('.craft-object').length,8);
-  const first=root.querySelector('.craft-object').dataset.craftAct;click('page:1');assert.notEqual(root.querySelector('.craft-object').dataset.craftAct,first);
-  click('page:-1');assert.equal(root.querySelector('.craft-object').dataset.craftAct,first);click('close');
-  click('learn:inlay');click('learn:mould');assert.match(root.querySelector('.craft-detail').textContent,/模制|浅浮雕/);assert.equal(root.querySelectorAll('.craft-source-links a').length,2);
-  click('close');click('step:1');study.unmount();study.mount(root,records=>selected=records);
-  assert.equal(study.progress,.5);assert.equal(selected.length,4);
-  click('gallery');click('gallery-craft:all');assert.equal(study.galleryMatches.length,404);click('close');
-  click('craft:paint');assert.equal(selected.length,289);assert.equal(root.querySelectorAll('.craft-leaf').length,4);
-  globalThis.innerWidth=390;study.mount(root,()=>{});assert.equal(root.querySelector('.craft-graph').getAttribute('viewBox'),'0 0 760 1770');
-  click('craft:incise');assert.equal(root.querySelector('.craft-graph').getAttribute('viewBox'),'0 0 760 1770');
-  assert.ok(!/NaN|undefined|Infinity/.test(root.innerHTML));
- }finally{study.unmount();Object.assign(globalThis,previous)}
-});
-
-test('SVG 剖面编码四种不同器表变化，所有中间状态保持有限值',()=>{
- assert.equal(boundedProgress(-4),0);assert.equal(boundedProgress(7),1);assert.equal(boundedProgress(NaN),1);
- assert.deepEqual([0,.5,1].map(stageAt),[0,1,2]);
- const finals=new Set();
- for(const c of CRAFTS){
-  finals.add(crossSection(c.id));assert.equal(DEMOS[c.id].steps.length,3);
-  assert.notEqual(crossSection(c.id,0),crossSection(c.id,1));
-  for(const p of [0,.1,.33,.5,.66,.9,1]){
-   const html=surfaceStudy(c.id,p);
-   assert.ok(!/NaN|undefined|Infinity/.test(html));
-   assert.match(html,new RegExp('data-kind="'+DEMOS[c.id].kind+'"'));
-  }
+ const click=(cmd,scope='')=>{const el=root.querySelector(`${scope} [data-craft-act="${cmd}"]`.trim());assert.ok(el,cmd);el.dispatchEvent(new window.Event('click',{bubbles:true}))};
+ try{study.mount(root,records=>selected=records);run({window,root,study,click,selected:()=>selected})}
+ finally{study.unmount();globalThis.document=previous}
+}
+test('三段半瓶切换保留相同器形和图片尺寸，移除全部辅助标题与底部控件',()=>fixture(({root,study,click})=>{
+ const shape=()=>[...root.querySelectorAll('.craft-vase')].map(el=>({viewBox:el.getAttribute('viewBox'),image:el.querySelector('image').outerHTML}));
+ const initial=shape();
+ const removed='.craft-process-intro,.craft-stage-analysis,.craft-sequence,.craft-decoration-reading,.craft-section-detail,.craft-controls,.craft-illustration-note,.craft-actions,.craft-vessel-heading,.craft-vessel-foot,.craft-action-icon,.craft-scene-note';
+ for(const phase of ['form','decorate','fire']){
+  click('phase:'+phase,'.craft-phase-labels');assert.equal(study.phase,phase);assert.deepEqual(shape(),initial);
+  assert.equal(root.querySelectorAll(removed).length,0);
+  assert.equal(root.querySelectorAll('dialog,input[type=range],.craft-step[role=button],.craft-scene[data-craft-act]').length,0);
+  assert.ok(!root.textContent.includes('如何成为'));assert.equal(root.querySelectorAll('small,.craft-vessel-result p').length,0);
+  if(phase==='decorate')assert.equal(root.querySelectorAll('.craft-tool').length,4);
+  else{assert.equal(root.querySelectorAll('.craft-scene').length,4);for(const s of PROCESS_SCENES[phase])assert.ok(root.textContent.includes(s.description))}
+  for(const el of root.querySelectorAll('img,svg image')){const src=el.getAttribute('src')||el.getAttribute('href');assert.ok(existsSync(new URL('../'+src,import.meta.url)),src)}
  }
- assert.equal(finals.size,4);
- assert.match(crossSection('paint'),/craft-section-pigment/);
- assert.ok(!crossSection('paint',0).includes('craft-section-pigment'));
- assert.match(crossSection('incise'),/L164 217/);
- assert.match(crossSection('mould'),/C148 194 194 187 206 209/);
- assert.match(crossSection('inlay'),/data-flush="true"/);
- for(const a of [-248,-163,-58,0,58,72]){const p=polar(450,270,203,a);assert.ok(Math.abs((p.x-450)**2+(p.y-270)**2-203**2)<1);assert.ok(!/NaN|undefined/.test(arc(450,270,203,a,a+30)))}
-});
-
-test('图谱实物印证只使用当前陶瓷技法下的真实唯一记录',()=>{
- const all=JSON.parse(readFileSync(new URL('../data/official-collection.json',import.meta.url))),study=new CraftStudy(all);
- assert.equal(study.records.length,404);
- for(const c of CRAFTS){const proofs=proofRecords(study.records,c);assert.equal(proofs.length,3);assert.equal(new Set(proofs.map(r=>r.x.id)).size,3);for(const r of proofs){assert.equal(r.x.material,'陶瓷');assert.ok(r.crafts.includes(c.id));assert.ok(existsSync(new URL('../'+r.x.thumbnail,import.meta.url)))}}
-});
+}));
+test('四种装饰保留切换和具体步骤说明，馆藏筛选回调保持真实记录',()=>fixture(({root,study,click,selected})=>{
+ assert.equal(selected().length,289);
+ for(const c of CRAFTS){
+  click('craft:'+c.id);assert.equal(study.phase,'decorate');assert.equal(study.selected,c.id);
+  assert.equal(root.querySelectorAll('.craft-step').length,3);
+  assert.equal(root.querySelector('.craft-tool[aria-pressed=true]').dataset.craftAct,'craft:'+c.id);
+  for(const s of DECORATION_STEPS[c.id]){assert.ok(root.textContent.includes(s.description));assert.ok(s.description.length>35)}
+ }
+ assert.equal(selected().length,4);click('phase:form','.craft-phase-labels');click('phase:decorate','.craft-phase-labels');assert.equal(study.selected,'inlay');
+ study.act('phase:missing');study.act('craft:missing');assert.equal(study.phase,'decorate');assert.equal(study.selected,'inlay');
+ assert.ok(!/NaN|undefined|Infinity/.test(root.innerHTML));
+}));
+test('瓶身分区支持键盘切换，重新挂载保留工序与所选装饰',()=>fixture(({window,root,study,click})=>{
+ click('craft:incise');
+ for(const [phase,key] of [['form','Enter'],['fire',' '],['decorate','Enter']]){
+  const event=new window.Event('keydown',{bubbles:true});event.key=key;
+  root.querySelector('.craft-vase-zone[data-craft-act="phase:'+phase+'"]').dispatchEvent(event);assert.equal(study.phase,phase);
+ }
+ study.unmount();study.mount(root,()=>{});assert.equal(study.phase,'decorate');assert.equal(study.selected,'incise');
+}));
