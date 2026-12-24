@@ -3,17 +3,11 @@ test.beforeEach(async({page})=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));page._appErrors=errors;
 });
 test.afterEach(async({page})=>{expect(page._appErrors).toEqual([]);});
-const count=page=>page.locator('.workbench-count strong');
-
-test('geography selects a real relation and carries the records across workbenches and atlas',async({page})=>{
-  await page.goto('/dialogues.html#encounters');await expect(count(page)).toHaveText('4,312');
-  await expect(page.locator('[data-worldmap] .geo-land')).toHaveAttribute('d',/.{10000,}/);
-  await page.locator('.relation-ranking [data-relation="design|jp|cn"]').click();await expect(count(page)).toHaveText('21');
-  await page.evaluate(()=>{location.hash='patterns';});await expect(page.locator('body')).toHaveClass(/patterns-page/);await expect(page.locator('.pattern-river')).toBeVisible();expect(new URL(page.url()).searchParams.get('relation')).toBe('design|jp|cn');
-  await page.getByRole('button',{name:'Open menu',exact:true}).click();await page.getByRole('link',{name:'陶瓷远行',exact:true}).click();await expect(page.locator('.cv')).toBeVisible();
-  await page.getByRole('button',{name:'Open menu',exact:true}).click();await page.getByRole('link',{name:'地理交汇',exact:true}).click();await expect(count(page)).toHaveText('21');
-  await page.getByRole('button',{name:'在图卷中展开',exact:true}).click();await expect(page.locator('.atlas-canvas')).toHaveAttribute('data-total-tiles','21');
-  await expect(page.locator('[data-atlas-status]')).toContainText('全库 4,312');
+test('retired geography links return to the homepage',async({page})=>{
+  await page.goto('/dialogues.html#encounters');
+  await expect(page.locator('.intro26')).toBeVisible();
+  await expect(page).toHaveURL(/#home$/);
+  await expect(page.locator('a[href="#encounters"],[data-worldmap]')).toHaveCount(0);
 });
 
 test('pattern page focuses on motif connections and removes the former filters and links',async({page})=>{
@@ -68,7 +62,7 @@ test('voyage overview, route, form and embedded 纹样共生 are selectable and 
   await page.locator('#cv-guide .cv-guide-close').click();
   await expect(page.locator('#cv-guide')).toBeHidden();
   await page.locator('[data-site-menu]').click();
-  await expect(page.locator('#site-menu nav a')).toHaveCount(5);
+  await expect(page.locator('#site-menu nav a')).toHaveCount(4);
   await expect(page.locator('#site-menu [data-page="patterns"]')).toHaveCount(0);
   await page.keyboard.press('Escape');
 });
@@ -132,7 +126,7 @@ test('motif comparison follows the documented sea-wave relationship',async({page
 
 test('all workbenches fit a mobile viewport and retain full record access',async({page})=>{
   await page.setViewportSize({width:390,height:844});
-  for(const route of ['home','encounters','ceramics','patterns','journeys','atlas']){
+  for(const route of ['home','ceramics','patterns','journeys','atlas']){
     await page.goto(`/dialogues.html#${route}`);await expect(page.locator('main h1').first()).toBeVisible();
     if(route==='atlas')await expect(page.locator('.atlas-canvas')).toHaveAttribute('data-total-tiles','4312');
     const sizes=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth}));expect(sizes.width).toBeLessThanOrEqual(sizes.viewport+2);
@@ -140,7 +134,7 @@ test('all workbenches fit a mobile viewport and retain full record access',async
 });
 
 test('desktop workbench visual checkpoints',async({page})=>{
-  for(const route of ['home','encounters','ceramics','patterns','journeys','atlas']){
+  for(const route of ['home','ceramics','patterns','journeys','atlas']){
     await page.goto(`/dialogues.html#${route}`);await expect(page.locator('main h1').first()).toBeVisible();
     if(route==='atlas')await expect(page.locator('.atlas-canvas')).toHaveAttribute('data-total-tiles','4312');
     if(route==='journeys')await expect(page.locator('.ov-node')).toHaveCount(9);

@@ -3,8 +3,8 @@ import {journeyRingMarkup,JourneyRing} from './journey-ring.js';
 import {escapeHTML as h,formatYears,csv} from './lib.js';
 import {MATERIALS,MUSEUMS,SHORT,TAGS,dateKnown} from './viz-lib.js';
 import {analysisDefaults,filterAnalysis,ANALYSIS_DOMAIN} from './analysis-model.js';
-import {REGION_ANCHORS,RELATION_LABELS,aggregateRelations,projectWorld,landPath} from './geo-model.js';
-import {worldMap,relationFlow,matrixSVG,histogram,TimeWeave,regionLabel,labelCentury} from './analysis-charts.js';
+import {RELATION_LABELS,projectWorld,landPath} from './geo-model.js';
+import {TimeWeave,regionLabel,labelCentury} from './analysis-charts.js';
 
 const option=(value,label,selected)=>`<option value="${h(value)}" ${String(value)===String(selected)?'selected':''}>${h(label)}</option>`;
 export function sharedFiltersMarkup(items,filters,index){
@@ -41,7 +41,7 @@ function archiveFits(archive,objects,filters,index){
 export class AnalysisWorkspace{
   constructor(root,config){
     Object.assign(this,config);this.root=root;this.filtered=filterAnalysis(this.items,this.filters,this.geo);this.abort=new AbortController();
-    this.views.resultPage??=1;this.views.geoLayer??='design';this.views.flowType??='design';this.views.matrixAxis??='museum';this.views.matrixMode??='count';this.views.timeGroup??='material';this.views.archiveId??=this.history.archives[0]?.id;
+    this.views.resultPage??=1;this.views.matrixAxis??='museum';this.views.matrixMode??='count';this.views.timeGroup??='material';this.views.archiveId??=this.history.archives[0]?.id;
     this.root.innerHTML=this.markup();this.tooltip=document.createElement('div');this.tooltip.className='analysis-tooltip';this.tooltip.hidden=true;this.root.append(this.tooltip);
     const on=(el,event,fn,opts={})=>el.addEventListener(event,fn,{...opts,signal:this.abort.signal});
     on(root,'pointermove',e=>{const target=e.target.closest('[data-tip]');if(target)this.showTip(target.dataset.tip,e.clientX,e.clientY);else if(!e.target.matches('.time-weave'))this.tooltip.hidden=true;});
@@ -50,29 +50,17 @@ export class AnalysisWorkspace{
     on(root,'keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role="button"]')){e.preventDefault();this.action(e.target);}});
     const canvas=root.querySelector('.time-weave');
     if(canvas)this.weave=new TimeWeave(canvas,this.filtered,{group:this.views.timeGroup,interval:!!this.views.timeInterval,focus:!!this.views.timeFocus,events:this.page==='journeys'&&this.views.contextEvents!==false?this.history.events:[],onContextEvent:id=>this.onView({contextEvent:id}),onContextHover:(event,p)=>{const r=canvas.getBoundingClientRect();this.showTip(`${event.periodLabel} · ${event.label}（独立背景事件）`,r.left+p.x,r.top+p.y);},onRange:(from,to)=>this.onFilters({from,to,century:null,dates:'all'},{fromBrush:true}),onOpen:this.onObject,onSelect:(item,p)=>{if(!item){this.tooltip.hidden=true;return;}const r=canvas.getBoundingClientRect();this.showTip(`${item.title} · ${formatYears(item)} · ${item.museum}`,r.left+p.x,r.top+p.y);}});
-    this.bindMap(on);this.bindHistogram(on);
+    this.bindHistogram(on);
     if(this.page==='patterns')this.patternExperience=new PatternExperience(root,{views:this.views});
     if(this.page==='journeys'){
       const ringRoot=root.querySelector('.cv');
       if(ringRoot)this.ring=new JourneyRing(ringRoot,this);
     }
   }
-  get heading(){return {encounters:['地理交汇','哪些地方共同参与了器物的形成？从设计、制作与装饰的地点出发，观察地区之间的联系与各自承担的角色。'],patterns:['纹样共生','相似的纹样，如何在不同地方被重新表达？比较器物的纹样、形制与工艺，结合图像与文字证据，观察保留、改造与组合。'],journeys:['陶瓷远行','器物抵达远方以后，被加彩、被改造、被重新描画。沿着制作、外销、装饰、设计借鉴与收藏流转的线索，看陶瓷怎样连接不同地区，并在交流中发生改变。']}[this.page];}
   markup(){
     if(this.page==='patterns')return patternsPageMarkup(this);
     if(this.page==='journeys')return journeyRingMarkup(this);
-    const [title,desc]=this.heading;
-    return `<div class="page-heading"><div><p class="workbench-eyebrow">CIVILIZATION IN DIALOGUE</p><h1>${title}</h1><p>${desc}</p></div><span class="workbench-count"><strong>${this.filtered.length.toLocaleString()}</strong> / ${this.items.length.toLocaleString()} 条记录</span></div>${sharedFiltersMarkup(this.items,this.filters,this.geo)}${this.geography()}${resultStrip(this.filtered,this.views.resultPage)}`;
-  }
-  geography(){
-    const layer=this.views.geoLayer,type=['design','decoration','found'].includes(layer)?layer:this.views.flowType,links=aggregateRelations(this.filtered,this.geo,type),coverage=this.filtered.filter(x=>this.geo.byId.get(x.id)?.refs.length).length;
-    const eligibleArchives=this.history.archives.filter(a=>archiveFits(a,this.objects,this.filters,this.geo));
-    const chosenArchive=eligibleArchives.find(a=>a.id===this.views.archiveId)||eligibleArchives[0];
-    const mapHTML=layer==='archives'?(chosenArchive?archiveMap(chosenArchive,this.history,this.land,this.views.archiveEvent):'<div class="placeholder">当前筛选没有匹配档案。<button data-reset-filters>清除条件</button></div>'):worldMap(this.filtered,this.geo,this.land,this.views,this.filters);
-    return `<div class="geography-layout"><section class="panel geo-main-panel"><div class="section-label"><div><h2>文明交汇地图</h2><p>地区角色、规模与联系</p></div><label class="view-select">图层<select data-view="geoLayer">${[['distribution','地区分布'],['design','设计与制作'],['decoration','制作与装饰'],['found','制作与发现'],['collection','馆藏所在地'],['archives','档案已知地点']].map(([v,l])=>option(v,l,layer)).join('')}</select></label></div>${layer==='distribution'?`<div class="map-role-controls"><label>地点角色<select data-view="geoRole">${[['all','全部角色'],['production','制作'],['design','设计'],['decoration','装饰加工'],['found','发现/出土'],['origin','地点原文']].map(([v,l])=>option(v,l,this.views.geoRole||'all')).join('')}</select></label><label>聚合层级<select data-view="geoPrecision">${[['country','国家 / 区域'],['locality','地方（缺失时保留国家）']].map(([v,l])=>option(v,l,this.views.geoPrecision||'country')).join('')}</select></label><label><input type="checkbox" data-view-check="geoUncertain" ${this.views.geoUncertain!==false?'checked':''}>含候选地点</label></div>`:''}${mapHTML}</section><aside class="panel geo-insights"><span class="eyebrow">${h(RELATION_LABELS[type])}</span><h2>沿一组联系探索</h2><p class="muted">点击后，时间、纹样与图卷沿用同一组记录。</p><div class="relation-ranking">${links.slice(0,this.views.expandRelations?links.length:8).map(l=>`<button data-relation="${h(l.key)}" aria-pressed="${this.filters.relation===l.key}"><span>${regionLabel(l.from)}<b>→</b>${regionLabel(l.to)}</span><strong>${l.count}</strong><i style="width:${Math.max(4,l.count/(links[0]?.count||1)*100)}%"></i></button>`).join('')||'<p class="muted">当前条件没有该类关系。</p>'}</div>${links.length>8?`<button class="text-button" data-expand-relations>${this.views.expandRelations?'收起':'查看全部'+links.length+'组'}</button>`:''}<div class="coverage-note"><strong>${coverage.toLocaleString()}</strong> 条可解析地区<br><span>${this.filtered.length-coverage}条地点缺失或暂未解析</span></div><p class="chart-note">多地点、多个制作国可能是产地备选；这些记录不自动生成流转连线。</p>${layer==='archives'?'<a class="text-link" href="#journeys">打开完整历史档案</a>':''}</aside></div>
-      <section class="panel temporal-strip"><div class="section-label"><div><h2>在时间中选择</h2><p>拖动年代条刷选，或点击世纪箱。</p></div></div>${histogram(filterAnalysis(this.items,this.filters,this.geo,['from','to','century','dates']),this.filters)}${rangeControls(this.filters)}</section>
-      <section class="panel"><div class="section-label"><div><h2>地区 · 角色 · 材料</h2><p>同一批记录，怎样构成共同参与的网络？</p></div><label class="view-select">联系<select data-view="flowType">${Object.entries(RELATION_LABELS).map(([v,l])=>option(v,l,this.views.flowType)).join('')}</select></label></div>${relationFlow(this.filtered,this.geo,this.views.flowType)}</section>
-      <details class="mapping"><summary>数据映射与解释依据</summary><p>地图以Natural Earth大陆轮廓为底，地区点为示意中心。点面积、线宽来自支撑记录数。角色来自原始地点字段；制作—发现表示地点对应，不证明运输路线。馆藏所在地单独展示。部分记录有多个地点，地区计数不能直接相加作为文物总数。</p><a class="text-link" href="data/geo-audit.json" target="_blank" rel="noopener">地点关系解析审计</a></details>`;
+    throw new Error('Unknown analysis page');
   }
   weavePanel(title='历史时间织图'){
     const unknown=this.filtered.filter(x=>!dateKnown(x)).length;
@@ -120,8 +108,6 @@ export class AnalysisWorkspace{
     if(d.century!==undefined){this.onFilters({century:this.filters.century===Number(d.century)?null:Number(d.century)});return true;}
     if(d.timeRange){const range=d.timeRange==='all'?[null,null]:d.timeRange.split(',').map(Number);this.onFilters({from:range[0],to:range[1],century:null,dates:'all'});return true;}
     if(target.hasAttribute('data-unknown-dates')){this.onFilters({dates:this.filters.dates==='unknown'?'all':'unknown',from:null,to:null,century:null});return true;}
-    if(d.mapZoom){this.mapZoom(d.mapZoom);return true;}
-    if(target.hasAttribute('data-expand-relations')){this.onView({expandRelations:!this.views.expandRelations});return true;}
     if(d.historyEvent){this.onView({contextEvent:this.views.contextEvent===d.historyEvent?null:d.historyEvent});return true;}
     if(d.eventRecords){const e=this.history.events.find(x=>x.id===d.eventRecords);this.onFilters({ids:e.objectIds,from:null,to:null,century:null,query:''});return true;}
     if(d.archive){this.onView({archiveId:d.archive,archiveEvent:null});return true;}
@@ -132,16 +118,6 @@ export class AnalysisWorkspace{
     return false;
   }
   showTip(text,x,y){this.tooltip.textContent=text;this.tooltip.hidden=false;this.tooltip.style.left=Math.max(10,Math.min(innerWidth-340,x+12))+'px';this.tooltip.style.top=Math.max(10,Math.min(innerHeight-95,y+12))+'px';}
-  bindMap(on){
-    const svg=this.root.querySelector('[data-worldmap]');if(!svg)return;
-    const update=()=>{const z=this.views.mapZoom||1,p=this.views.mapPan||{x:0,y:0};svg.querySelector('[data-map-world]').setAttribute('transform',`translate(${500+p.x} ${240+p.y}) scale(${z}) translate(-500 -240)`);};
-    on(svg,'pointerdown',e=>{if(e.button!==0||e.target.closest('[role="button"]'))return;this.mapDrag={x:e.clientX,y:e.clientY,pan:{...(this.views.mapPan||{x:0,y:0})}};svg.setPointerCapture(e.pointerId);});
-    on(svg,'pointermove',e=>{if(!this.mapDrag)return;const r=svg.getBoundingClientRect(),d=this.mapDrag;this.views.mapPan={x:d.pan.x+(e.clientX-d.x)/r.width*1000,y:d.pan.y+(e.clientY-d.y)/r.height*480};this.boundMap();update();});
-    on(svg,'pointerup',()=>this.mapDrag=null);on(svg,'pointercancel',()=>this.mapDrag=null);
-    on(svg,'wheel',e=>{e.preventDefault();this.mapZoom(e.deltaY<0?'in':'out');},{passive:false});
-  }
-  boundMap(){const z=this.views.mapZoom||1,p=this.views.mapPan||{x:0,y:0};this.views.mapPan={x:Math.max(-500*(z-1),Math.min(500*(z-1),p.x)),y:Math.max(-240*(z-1),Math.min(240*(z-1),p.y))};}
-  mapZoom(direction){this.views.mapZoom=direction==='reset'?1:Math.max(1,Math.min(5,(this.views.mapZoom||1)*(direction==='in'?1.4:1/1.4)));if(direction==='reset')this.views.mapPan={x:0,y:0};this.boundMap();const z=this.views.mapZoom,p=this.views.mapPan,g=this.root.querySelector('[data-map-world]');g?.setAttribute('transform',`translate(${500+p.x} ${240+p.y}) scale(${z}) translate(-500 -240)`);}
   bindHistogram(on){
     for(const svg of this.root.querySelectorAll('.time-histogram')){
       const xInPlot=(x,box)=>Math.max(12,Math.min(988,(x-box.left)/box.width*1000));

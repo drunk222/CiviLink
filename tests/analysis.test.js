@@ -86,10 +86,9 @@ test('history sources, archive objects, lifecycle dates and known places all res
 });
 
 test('every workbench generates its data views and the voyage page renders its paper atlas, without a DOM',()=>{
-  for(const page of ['encounters','patterns','journeys']){
+  for(const page of ['patterns','journeys']){
     const instance=Object.create(AnalysisWorkspace.prototype);Object.assign(instance,{page,items,filtered:items,filters:analysisDefaults(),geo,land,history,objects,views:{geoLayer:'design',flowType:'design',matrixAxis:'museum',matrixMode:'count',timeGroup:'material',resultPage:1,archiveId:'rat'}});
-    const html=instance.markup();assert.ok(html.length>5000);assert.ok(!html.includes('undefined'));assert.ok(!html.includes('NaN'));if(page==='encounters')assert.ok(html.includes('data-open-atlas'));
-    if(page==='encounters')assert.ok(html.includes('data-worldmap')&&html.includes('relation-flow-link'));
+    const html=instance.markup();assert.ok(html.length>5000);assert.ok(!html.includes('undefined'));assert.ok(!html.includes('NaN'));
     if(page==='patterns')assert.ok(html.includes('pattern-river')&&html.includes('data-study-feature')&&!html.includes('data-shared-filter'));
     if(page==='journeys'){
       assert.ok(html.includes('data-ov-detail')&&html.includes('data-route-pick')&&html.includes('data-form-case')&&html.includes('陶瓷远行')&&!html.includes('data-shared-filter'));

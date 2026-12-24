@@ -27,23 +27,15 @@ test('workbench DOM flow preserves real record subsets, sources, atlas identity 
   Object.assign(globalThis,{window,document,location,history,HTMLElement,Image:TestImage,ResizeObserver:TestResizeObserver,devicePixelRatio:1,innerWidth:1440,innerHeight:1000,scrollY:0,CSS:{escape:String},fetch:fetchData,requestAnimationFrame:fn=>setTimeout(()=>fn(performance.now()),0),cancelAnimationFrame:clearTimeout});
   const wait=async predicate=>{const end=Date.now()+10000;while(!predicate()){if(Date.now()>end)throw Error('DOM transition timed out; '+document.querySelector('main')?.textContent.slice(0,300));await new Promise(resolve=>setTimeout(resolve,10));}};
   const click=selector=>{const el=document.querySelector(selector);assert.ok(el,'Missing control '+selector);el.dispatchEvent(new window.Event('click',{bubbles:true}));};
-  const change=(selector,value)=>{const el=document.querySelector(selector);assert.ok(el,'Missing field '+selector);el.value=value;el.dispatchEvent(new window.Event('change',{bubbles:true}));};
   const navigate=async route=>{
     if(location.hash!==`#${route}`)location.hash=route;
     if(route==='patterns'){await wait(()=>location.hash==='#patterns'&&document.body.classList.contains('patterns-page')&&document.querySelector('.pattern-river'));return;}
     await wait(()=>document.querySelector(`[data-page="${route}"]`)?.getAttribute('aria-current')==='page');
   };
-  const count=()=>document.querySelector('.workbench-count strong')?.textContent;
-  await import('../app-workspace.js');await wait(()=>document.querySelector('[data-worldmap]'));
+  await import('../app-workspace.js');await wait(()=>document.querySelector('.intro26'));
+  assert.equal(location.hash,'#home');
+  assert.equal(document.querySelector('[data-page="encounters"]'),null);
 
-  await t.test('geography filters survive the focused pattern story and continue into the atlas',async()=>{
-    assert.equal(count(),'4,312');click('.relation-ranking [data-relation="design|jp|cn"]');assert.equal(count(),'21');
-    await navigate('patterns');assert.ok(document.querySelector('.pattern-river'));assert.match(location.search,/relation=/);
-    assert.equal(document.querySelector('[data-shared-filter]'),null);
-    await navigate('encounters');change('[data-shared-filter="material"]','纺织');assert.equal(count(),'6');
-    click('[data-open-atlas]');await wait(()=>document.querySelector('.atlas-canvas')?.dataset.totalTiles==='6');
-    await navigate('encounters');click('[data-reset-filters]');assert.equal(count(),'4,312');
-  });
   await t.test('pattern story keeps documented motif connections without a filter or utility panel',async()=>{
     await navigate('patterns');assert.equal(document.querySelectorAll('.river-connection').length,14);
     assert.equal(document.querySelector('.patterns-experience a,.patterns-experience select,.shared-filters,.matrix-cell'),null);
@@ -53,16 +45,6 @@ test('workbench DOM flow preserves real record subsets, sources, atlas identity 
     click('.pattern-river [data-lineage-motif="waves"]');
     assert.equal(document.querySelectorAll('[data-pattern-story] figure').length,2);
   });
-  await t.test('collection locations, localities and visible time brushing use their actual records',async()=>{
-    await navigate('encounters');change('[data-view="geoLayer"]','collection');click('[data-collection="gb"]');assert.equal(count(),'2,478');assert.match(location.search,/collection=gb/);assert.ok(!location.search.includes('place='));
-    click('[data-reset-filters]');change('[data-view="geoLayer"]','distribution');change('[data-view="geoPrecision"]','locality');assert.ok(document.querySelector('[data-place="delft"]'));
-    const svg=document.querySelector('.time-histogram');svg.getBoundingClientRect=()=>({left:0,width:1000});svg.setPointerCapture=()=>{};
-    const px=year=>12+(year+3500)/5550*976;
-    for(const [type,year] of [['pointerdown',1500],['pointermove',1900],['pointerup',1900]]){const event=new window.Event(type,{bubbles:true});Object.assign(event,{button:0,clientX:px(year),pointerId:1});svg.dispatchEvent(event);if(type==='pointermove')assert.ok(Number(svg.lastElementChild.getAttribute('width'))>0);}
-    const query=new URLSearchParams(location.search);assert.equal(Number(query.get('from')),1500);assert.equal(Number(query.get('to')),1900);
-    click('[data-reset-filters]');assert.equal(count(),'4,312','controls remain immediately usable after brush');
-  });
-
   await t.test('voyage page follows the paper atlas, links every case and embeds the untouched pattern catalog',async()=>{
     await navigate('journeys');await wait(()=>document.querySelector('.cv'));
     assert.equal(document.querySelector('#cv-method'),null,'the methods and sources section is removed');
@@ -202,11 +184,6 @@ test('workbench DOM flow preserves real record subsets, sources, atlas identity 
     wall.destroy();assert.ok(prefs.camera);host.remove();
   });
 
-  await t.test('results directly add two distinct records to a comparison',async()=>{
-    await navigate('encounters');const buttons=[...document.querySelectorAll('[data-compare-object]')];buttons[0].dispatchEvent(new window.Event('click',{bubbles:true}));buttons[1].dispatchEvent(new window.Event('click',{bubbles:true}));
-    assert.match(document.querySelector('.comparison-tray').textContent,/已选 2/);click('[data-compare-open]');assert.equal(document.querySelector('.object-comparison').open,true);assert.equal(document.querySelectorAll('.object-comparison thead img').length,2);
-    click('[data-comparison-close]');click('[data-compare-clear]');assert.equal(document.querySelector('.comparison-tray').hidden,true);
-  });
   await t.test('infinity homepage loads all image identities, pauses, opens its menu and cleans up on navigation',async()=>{
     await navigate('home');await wait(()=>document.querySelector('.intro26-canvas')?.dataset.ready==='true');
     await wait(()=>document.querySelector('.intro26-canvas')?.dataset.renderedImages==='560');
@@ -218,7 +195,7 @@ test('workbench DOM flow preserves real record subsets, sources, atlas identity 
     assert.equal(document.body.classList.contains('intro-page'),true);
     click('[data-intro-motion]');assert.equal(document.querySelector('[data-intro-motion]').getAttribute('aria-pressed'),'true');
     click('[data-site-menu]');assert.equal(document.querySelector('[data-site-menu]').getAttribute('aria-expanded'),'true');
-    assert.equal(document.querySelectorAll('#site-menu nav a').length,5);
+    assert.equal(document.querySelectorAll('#site-menu nav a').length,4);
     assert.equal(document.querySelector('#site-menu [data-page="patterns"]'),null);
     await navigate('patterns');assert.equal(document.body.classList.contains('intro-page'),false);
     await wait(()=>document.querySelector('.pattern-river'));
@@ -247,7 +224,7 @@ test('workbench DOM flow preserves real record subsets, sources, atlas identity 
   });
   await t.test('the same non-modal navigation survives every workbench, closes with Escape or outside click and marks the current page',async()=>{
     const menu=document.querySelector('.site-navigation');
-    for(const route of ['home','atlas','encounters','ceramics','journeys']){
+    for(const route of ['home','atlas','ceramics','journeys']){
       await navigate(route);assert.equal(document.querySelector('.site-navigation'),menu);
       assert.equal(document.querySelectorAll('.site-navigation').length,1);
       assert.equal(menu.querySelector(`[data-page="${route}"]`).getAttribute('aria-current'),'page');

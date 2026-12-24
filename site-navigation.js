@@ -1,6 +1,6 @@
 const destinations=[
   ['home','首页'],['atlas','万象图卷'],
-  ['encounters','地理交汇'],['ceramics','陶瓷形谱'],
+  ['ceramics','陶瓷形谱'],
   ['journeys','陶瓷远行'],
 ];
 
