@@ -1,0 +1,65 @@
+/* 馆藏总览（overview.html）标题：对齐陶瓷形谱三栏书眉与万象图卷字标风格
+   —— 左「万象同纹」字标、中「馆藏总览」宋体标题，右留白；
+   着色/图层控件收为标题下方的居中行，其余演示版舞台样式仍沿用 cangyu.css。 */
+
+.cy-shell .cy-head {
+  padding: 16px clamp(18px, 3.1vw, 46px) 0;
+}
+
+.cy-shell .cy-head .cy-topline {
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+  min-height: 46px;
+  padding-bottom: 4px;
+}
+
+.cy-shell .cy-topline .cy-brand {
+  justify-self: start;
+  display: inline-block;
+  color: #243d44;
+  font: 600 17px/1.4 var(--cy-serif);
+  letter-spacing: 0.14em;
+  text-decoration: none;
+}
+.cy-shell .cy-topline .cy-brand:hover { color: #243d44; }
+
+.cy-shell .cy-head .cy-page-title {
+  justify-self: center;
+  margin: 0;
+  padding-left: 0.32em;
+  color: #1c4051;
+  font: 400 24px/1.35 var(--cy-serif);
+  letter-spacing: 0.32em;
+  white-space: nowrap;
+}
+
+.cy-shell .cy-head .cy-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  padding: 6px 0 7px;
+  border-block: 1px solid rgba(188, 167, 120, 0.4);
+  pointer-events: auto;
+}
+
+.cy-shell .cy-head .cy-toolbar .cy-tools {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 28px;
+  margin: 0;
+}
+
+.cy-shell .cy-head .cy-toolbar .cy-toolgroup { gap: 8px; }
+.cy-shell .cy-head .cy-toolbar .cy-tabs { justify-content: center; gap: 0 2px; }
+.cy-shell .cy-head .cy-toolbar .cy-tabs button {
+  padding: 5px 8px 4px;
+  font-size: 13px;
+}
+.cy-shell .cy-head .cy-toolbar .cy-tlabel {
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+}

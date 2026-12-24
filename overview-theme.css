@@ -1,0 +1,199 @@
+/* 馆藏总览 · 背景与字体对齐全站风格（site-theme.css / 陶瓷形谱 / 万象图卷 / 陶瓷远行）
+   —— 统一 #fcfaf7 暖纸底、去除旧演示版的多色晕染与纸纹噪点；
+      墨色由深绿调整为全站墨蓝 #1c4051，控件/图例/标签/纸签改用宋体为主的字族层级。 */
+
+body.cy-page {
+  --cy-paper: #fcfaf7;
+  --cy-paper-2: #f5f1e8;
+  --cy-ink: #1c4051;
+  --cy-ink-soft: #34586a;
+  --cy-muted: #6f7168;
+  --cy-faint: rgba(28, 64, 81, 0.46);
+  --cy-line: rgba(28, 64, 81, 0.2);
+  --cy-line-soft: rgba(28, 64, 81, 0.1);
+  --cy-blue: #214f79;
+  --cy-red: #a54c32;
+  --cy-red-deep: #8a3f2a;
+  --cy-gold: #b9965b;
+  --cy-serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --cy-sans: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  background: #fcfaf7;
+  color: #1c4051;
+  font-family: var(--cy-serif);
+}
+
+body.cy-page::before { content: none; }
+body.cy-page .cy-shell { min-height: 0; }
+
+body.cy-page ::selection,
+.cy-shell ::selection,
+.cy-drawer ::selection,
+.cy-legacy-detail ::selection {
+  background: rgba(165, 76, 50, 0.18);
+  color: #1c4051;
+}
+
+/* ---------- 书眉与控件：宋体层级与全站金线一致 ---------- */
+
+.cy-shell .cy-topline .cy-brand { color: #1c4051; }
+.cy-shell .cy-head .cy-page-title { color: #1c4051; }
+
+.cy-shell .cy-head .cy-toolbar {
+  border-block-color: rgba(185, 150, 91, 0.45);
+}
+
+.cy-shell .cy-head .cy-toolbar .cy-tlabel {
+  color: #8a7652;
+  font: 500 10px/1.4 var(--cy-sans);
+  letter-spacing: 0.2em;
+}
+
+.cy-shell .cy-head .cy-toolbar .cy-tabs button {
+  padding: 5px 9px 4px;
+  color: #52676e;
+  font: 400 15px/1.2 var(--cy-serif);
+  letter-spacing: 0.06em;
+}
+.cy-shell .cy-head .cy-toolbar .cy-tabs button:hover { color: #1c4051; }
+.cy-shell .cy-head .cy-toolbar .cy-tabs button[aria-pressed="true"] {
+  color: #214f79;
+  border-bottom-color: #214f79;
+}
+
+/* ---------- 锚点标签：墨蓝字、纸色晕边 ---------- */
+
+.cy-shell .cy-label {
+  color: #1c4051;
+  font: 500 13px/1.15 var(--cy-serif);
+  letter-spacing: 0.03em;
+  text-shadow:
+    0 0 8px #fcfaf7, 0 0 8px #fcfaf7, 0 0 4px #fcfaf7,
+    0 0 2px #fcfaf7, 0 0 1px #fcfaf7;
+}
+.cy-shell .cy-label i { box-shadow: 0 0 0 1.5px rgba(252, 250, 247, 0.95); }
+.cy-shell .cy-label .ct { color: rgba(28, 64, 81, 0.58); }
+.cy-shell .cy-label:hover,
+.cy-shell .cy-label:focus-visible,
+.cy-shell .cy-label.is-preview,
+.cy-shell .cy-label.is-active { color: var(--cy-red); }
+.cy-shell .cy-label.is-active { color: var(--cy-red-deep); }
+.cy-shell .cy-label:hover .ct,
+.cy-shell .cy-label:focus-visible .ct,
+.cy-shell .cy-label.is-preview .ct,
+.cy-shell .cy-label.is-active .ct { color: var(--cy-red); }
+
+/* ---------- 纸签：白纸底、墨蓝字、宋体标题与 Georgia 数字 ---------- */
+
+body.cy-page .cy-tip {
+  border: 1px solid #d9d4c8;
+  border-left: 2px solid var(--cy-gold);
+  background: #fffef8;
+  box-shadow: 0 10px 28px rgba(28, 64, 81, 0.14);
+  color: #1c4051;
+  font: 400 11.5px/1.55 var(--cy-sans);
+}
+body.cy-page .cy-tip .tip-eyebrow {
+  color: #8a7652;
+  font: 500 9px/1.5 var(--cy-sans);
+  letter-spacing: 0.2em;
+}
+body.cy-page .cy-tip .tip-title {
+  color: #17384a;
+  font: 500 16px/1.4 var(--cy-serif);
+  letter-spacing: 0.04em;
+}
+body.cy-page .cy-tip .tip-title i,
+body.cy-page .cy-tip .tip-dot { box-shadow: 0 0 0 1.5px rgba(252, 250, 247, 0.92); }
+body.cy-page .cy-tip .tip-value {
+  color: #17384a;
+  font: 400 19px/1.2 Georgia, var(--cy-serif);
+}
+body.cy-page .cy-tip .tip-value small { color: #77776b; font-size: 10px; }
+body.cy-page .cy-tip .tip-meta { color: #52646a; font-size: 11px; line-height: 1.6; }
+body.cy-page .cy-tip .tip-hint {
+  border-top-color: #e6e0d5;
+  color: #a54c32;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+}
+body.cy-page .cy-tip .tip-profile {
+  border-top-color: #e6e0d5;
+  font: 400 11px/1.5 var(--cy-sans);
+}
+body.cy-page .cy-tip .tip-profile dt { color: rgba(28, 64, 81, 0.56); }
+body.cy-page .cy-tip .tip-profile dd { color: #1c4051; }
+
+/* ---------- 底部状态与图例：宋体可读字号 ---------- */
+
+body.cy-page .cy-foot { gap: 5px 22px; }
+body.cy-page .cy-status {
+  color: rgba(28, 64, 81, 0.62);
+  font: 400 11.5px/1.6 var(--cy-sans);
+}
+body.cy-page .cy-lock {
+  color: var(--cy-red-deep);
+  font: 400 13px/1.6 var(--cy-serif);
+  letter-spacing: 0.05em;
+}
+body.cy-page .cy-lock b { font: 400 13px/1 Georgia, var(--cy-serif); }
+body.cy-page .cy-chip {
+  border-bottom-color: rgba(165, 76, 50, 0.5);
+  color: var(--cy-red-deep);
+  font: 400 11.5px/1.45 var(--cy-sans);
+}
+body.cy-page .cy-chip small { color: rgba(138, 63, 42, 0.66); font-size: 10px; }
+body.cy-page .cy-clear {
+  color: rgba(28, 64, 81, 0.62);
+  border-bottom-color: rgba(28, 64, 81, 0.28);
+  font: 400 11.5px/1.45 var(--cy-sans);
+}
+body.cy-page .cy-legend-title {
+  color: #8a7652;
+  font: 500 10px/1.5 var(--cy-sans);
+  letter-spacing: 0.18em;
+}
+body.cy-page .cy-legend { gap: 1px 5px; }
+body.cy-page .cy-leg {
+  gap: 6px;
+  padding: 3px 5px 2px;
+  color: rgba(28, 64, 81, 0.72);
+  font: 400 12.5px/1.4 var(--cy-serif);
+  letter-spacing: 0.02em;
+}
+body.cy-page .cy-leg:hover,
+body.cy-page .cy-leg:focus-visible { color: #1c4051; }
+body.cy-page .cy-leg[aria-pressed="true"] { color: var(--cy-red-deep); border-bottom-color: var(--cy-red); }
+
+/* ---------- 加载遮罩与兜底抽屉 ---------- */
+
+body.cy-page .cy-loading {
+  background: #fcfaf7;
+  color: rgba(28, 64, 81, 0.78);
+  font-family: var(--cy-serif);
+}
+body.cy-page .cy-loading-mark { border-color: rgba(28, 64, 81, 0.22); border-top-color: var(--cy-red); }
+body.cy-page .cy-scrim { background: rgba(28, 64, 81, 0.16); }
+
+/* ---------- 左上边缘的读图说明 ---------- */
+
+.cy-shell .cy-edge-note {
+  position: absolute;
+  left: clamp(18px, 3.1vw, 46px);
+  top: calc(var(--cy-head-h, 108px) + 15px);
+  z-index: 10;
+  max-width: min(660px, calc(100vw - 230px));
+  pointer-events: none;
+  color: rgba(28, 64, 81, 0.66);
+}
+.cy-shell .cy-edge-kicker {
+  display: block;
+  margin-bottom: 3px;
+  color: #8a7652;
+  font: 500 9.5px/1.5 var(--cy-sans);
+  letter-spacing: 0.2em;
+}
+.cy-shell .cy-edge-note p {
+  margin: 0;
+  font: 400 12.5px/1.75 var(--cy-serif);
+  letter-spacing: 0.025em;
+}

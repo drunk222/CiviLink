@@ -4,7 +4,7 @@ const textValue=value=>value===null||value===undefined?'未提供':typeof value=
 const fieldsHTML=fields=>`<dl class="object-fields">${fields.map(([key,value])=>`<dt>${h(key)}</dt><dd>${h(textValue(value))}</dd>`).join('')}</dl>`;
 
 export class ObjectDrawer{
-  constructor({lookup,onLocate,canLocate=()=>true}){
+  constructor({lookup,onLocate=null,canLocate=()=>true}){
     this.lookup=lookup;this.onLocate=onLocate;this.canLocate=canLocate;this.sequence=[];this.compared=new Map();this.ticket=0;
     this.el=document.createElement('aside');this.el.className='object-drawer';this.el.hidden=true;
     this.el.setAttribute('role','dialog');this.el.setAttribute('aria-label','文物完整信息');this.el.setAttribute('aria-modal','false');
@@ -30,7 +30,7 @@ export class ObjectDrawer{
     this.el.innerHTML=`<header class="object-drawer-header"><div><span class="object-kicker">${x.id.startsWith('cv-')?'官方记录':'补充研究器物'} · ${h(x.mainId||x.id)}</span><h2>${h(x.title)}</h2></div><button class="icon-button" data-drawer-close aria-label="关闭文物详情">×</button></header>
       <div class="object-paging"><button data-drawer-prev ${index<=0?'disabled':''}>← 上一条</button><span>${index>=0?`${index+1} / ${this.sequence.length.toLocaleString()}`:'文物档案'}</span><button data-drawer-next ${index<0||index>=this.sequence.length-1?'disabled':''}>下一条 →</button></div>
       <div class="object-tabs" role="tablist" aria-label="文物资料"><button id="object-tab-info" data-drawer-tab="info" role="tab" aria-controls="object-tab-content" aria-selected="${this.tab==='info'}">文物信息</button><button id="object-tab-raw" data-drawer-tab="raw" role="tab" aria-controls="object-tab-content" aria-selected="${this.tab==='raw'}">全部原始字段</button></div>
-      <div class="object-drawer-body" id="object-tab-content" role="tabpanel" aria-labelledby="object-tab-${this.tab}"></div><footer class="object-drawer-actions"><button class="button secondary" data-drawer-compare>${this.compared.has(x.id)?'移出比较':'加入比较'}</button><button class="button secondary" data-drawer-locate ${this.canLocate(x.id)?'':'disabled'}>${this.canLocate(x.id)?'在图卷中定位':'补充研究档案'}</button><span class="drawer-message" role="status"></span></footer>`;
+      <div class="object-drawer-body" id="object-tab-content" role="tabpanel" aria-labelledby="object-tab-${this.tab}"></div><footer class="object-drawer-actions"><button class="button secondary" data-drawer-compare>${this.compared.has(x.id)?'移出比较':'加入比较'}</button>${this.onLocate?`<button class="button secondary" data-drawer-locate ${this.canLocate(x.id)?'':'disabled'}>${this.canLocate(x.id)?'在图卷中定位':'补充研究档案'}</button>`:''}<span class="drawer-message" role="status"></span></footer>`;
     this.renderTab();
   }
   renderTab(){
@@ -69,8 +69,8 @@ export class ObjectDrawer{
     else if(b.hasAttribute('data-drawer-photo')){this.photoIndex=Number(b.dataset.drawerPhoto);this.renderTab();}
     else if(b.hasAttribute('data-drawer-prev')||b.hasAttribute('data-drawer-next')){
       const index=this.sequence.indexOf(this.current.id)+(b.hasAttribute('data-drawer-prev')?-1:1),id=this.sequence[index];
-      if(id){this.open(id);this.onLocate(id,false);}
-    }else if(b.hasAttribute('data-drawer-locate')){this.onLocate(this.current.id,true);this.close();}
+      if(id){this.open(id);this.onLocate?.(id,false);}
+    }else if(b.hasAttribute('data-drawer-locate')){this.onLocate?.(this.current.id,true);this.close();}
     else if(b.hasAttribute('data-drawer-compare')){
       if(this.compared.has(this.current.id))this.compared.delete(this.current.id);
       else if(this.compared.size<4)this.compared.set(this.current.id,this.current);

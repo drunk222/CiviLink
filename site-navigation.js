@@ -1,17 +1,19 @@
 const destinations=[
   ['home','首页'],['atlas','万象图卷'],
-  ['ceramics','陶瓷形谱'],
+  ['overview','馆藏总览','overview.html'],['ceramics','陶瓷形谱'],
   ['journeys','陶瓷远行'],
 ];
 
 export class SiteNavigation{
   constructor(){
-    this.legacy=!document.querySelector('#content');
+    const onOverview=/overview\.html$/.test(location.pathname);
+    this.legacy=!document.querySelector('#content')&&!onOverview;
+    const external=this.legacy||onOverview;
     this.root=document.createElement('aside');this.root.className='site-navigation';
     this.root.setAttribute('aria-label','全站导航');
     this.root.innerHTML=`<div class="floating-menu-panel" id="site-menu" aria-hidden="true" inert>
-      <a class="floating-menu-brand" href="${this.legacy?'index.html':''}#home"><span>万象同纹</span></a>
-      <nav aria-label="主导航">${destinations.map(([route,label],i)=>`<a href="${this.legacy?'index.html':''}#${route}" data-page="${route}" style="--menu-order:${i}" aria-label="${label}"><span>${label}</span></a>`).join('')}</nav>
+      <a class="floating-menu-brand" href="${external?'index.html':''}#home"><span>万象同纹</span></a>
+      <nav aria-label="主导航">${destinations.map(([route,label,href],i)=>`<a href="${href||`${external?'index.html':''}#${route}`}" data-page="${route}" style="--menu-order:${i}" aria-label="${label}"><span>${label}</span></a>`).join('')}</nav>
       ${this.legacy?'<div class="floating-menu-foot"><div class="floating-menu-local"><a href="#explore">数据图谱</a><a href="#stories">互鉴研究</a><a href="#about">关于数据</a><button id="open-saved">我的策展 <span id="saved-count">0</span></button></div></div>':''}
     </div><button class="floating-menu-toggle" type="button" data-site-menu aria-controls="site-menu" aria-expanded="false" aria-label="Open menu"><span aria-hidden="true">MENU</span></button>`;
     document.body.append(this.root);document.body.classList.add('has-floating-navigation');
@@ -50,7 +52,8 @@ export class SiteNavigation{
     else if(wasOpen&&restoreFocus)this.toggle.focus({preventScroll:true});
   }
   sync(){
-    const route=this.legacy?'':(location.hash.slice(1)||'home');
+    const onOverview=/overview\.html$/.test(location.pathname);
+    const route=onOverview?'overview':(this.legacy?'':(location.hash.slice(1)||'home'));
     for(const link of this.root.querySelectorAll('[data-page]')){if(link.dataset.page===route)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
   }
 }

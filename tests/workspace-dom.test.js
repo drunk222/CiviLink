@@ -203,7 +203,8 @@ test('workbench DOM flow preserves real record subsets, sources, atlas identity 
     assert.equal(document.body.classList.contains('intro-page'),true);
     click('[data-intro-motion]');assert.equal(document.querySelector('[data-intro-motion]').getAttribute('aria-pressed'),'true');
     click('[data-site-menu]');assert.equal(document.querySelector('[data-site-menu]').getAttribute('aria-expanded'),'true');
-    assert.equal(document.querySelectorAll('#site-menu nav a').length,4);
+    assert.equal(document.querySelectorAll('#site-menu nav a').length,5);
+    assert.ok(document.querySelector('#site-menu nav a[href="overview.html"]')?.textContent.includes('馆藏总览'),'menu keeps the overview page entry');
     assert.equal(document.querySelector('#site-menu [data-page="patterns"]'),null);
     await navigate('patterns');assert.equal(document.body.classList.contains('intro-page'),false);
     await wait(()=>document.querySelector('.pattern-river'));
