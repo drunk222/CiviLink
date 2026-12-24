@@ -55,62 +55,11 @@ for(const width of [1440,390]){
   await expect(page.locator('.rv-near path')).toHaveCount(4);
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-rv=measure]')).toHaveCount(0);
-  await rv('legacy');
-  await expect(page.locator('.era-fan g[role]')).toHaveCount(6);
-  await expect(page.locator('.era-fan')).toContainText('宋以前');
-  await expect(page.locator('.era-fan')).toContainText('民国及以后');
-  await expect(page.locator('.fan-area')).toHaveCount(1);
-  await expect(page.locator('.fan-envelope')).toHaveCount(1);
-  await expect(page.locator('.single-observation')).toBeVisible();
-  await expect(page.locator('.fs-pair')).toHaveCount(0);
-  await expect(page.locator('.fan-caption,.forms-side')).toHaveCount(0);
-  await expect(page.locator('.fs-ranks')).toHaveCount(0);
-  await expect(page.locator('.observed-vessel .vessel-dimensions')).toHaveCount(1);
-  const fanBox=await page.locator('.era-fan').boundingBox();
-  expect(fanBox.y+fanBox.height).toBeLessThanOrEqual(900);
-  await check('fan');
-  await click('statistics');
-  await expect(page.locator('.form-extra')).toBeVisible();
-  await expect(page.locator('.sizes circle')).toHaveCount(217);
-  await click('size:瓶');
-  await expect(page.locator('.form-extra')).toBeVisible();
-  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-rv="legacy"],[data-rv^="read:"]')).toHaveCount(0);
   await page.locator('.guide-open').click();
-  await expect(page.locator('.cf-guide')).toBeVisible();
+  await expect(page.locator('.cf-guide h2')).toHaveText('器形千年');
   await page.keyboard.press('Escape');
-  await click('explore');
-  await expect(page.locator('.form-extra .fs-map circle')).toHaveCount(52);
-  await click('clear');
-  await page.keyboard.press('Escape');
-  await click('group:1');
-  expect(await page.locator('.fan-period[data-f="group:1"]').evaluate(el=>getComputedStyle(el).outlineStyle)).toBe('none');
-  await expect(page.locator('.inspector-heading h3')).toHaveText('宋');
-  await expect(page.locator('.observed-vessel figcaption')).toContainText('宋');
-  await click('part:2');
-  await expect(page.locator('.reading-summary')).toContainText('颈长');
-  await expect(page.locator('.era-fan [aria-pressed=true]')).toHaveCount(1);
-  await click('group:3');
-  await expect(page.locator('.era-fan [aria-pressed=true]')).toHaveCount(2);
-  await expect(page.locator('.fs-pair')).toBeVisible();
-  await expect(page.locator('.inspector-heading h3')).toHaveText('宋 · 明');
-  await expect(page.locator('.pair-object>small').first()).toContainText('宋');
-  await expect(page.locator('.pair-object>small').last()).toContainText('明');
-  await click('part:4');
-  await expect(page.locator('.pair-measurement')).toContainText('自口沿向下');
-  await click('part:1');
-  await expect(page.locator('.pair-measurement strong').first()).toContainText('倍');
-  await expect(page.locator('.fs-pot .dimension-line')).toHaveCount(4);
-  await click('part:2');
-  await expect(page.locator('.pair-measurement')).toContainText('颈长占器高');
-  await expect(page.locator('.inspector-heading h3')).toHaveText('宋 · 明');
-  await click('sample-side:b');
-  await page.locator('.sample-ribbon button').last().click();
-  const rightId=await page.locator('select[name=b]').inputValue();
-  await click('part:5');
-  await expect(page.locator('select[name=b]')).toHaveValue(rightId);
-  await check('reading-comparison');
-  await click('max');
-  await expect(page.locator('.fs-pair')).toBeVisible();
+  await check('shape');
   await click('tab:2');
   await expect(page.locator('.rv-strip button')).toHaveCount(361);
   await check('wheel');
@@ -141,12 +90,14 @@ for(const width of [1440,390]){
   await rv('facet:craft');
   await expect(page.locator('.rv-strip button')).toHaveCount(59);
   await expect(page.locator('.rv-cats')).toContainText('烧造施釉');
-  await click('view:1');
-  await click('workshop:8');
-  await expect(page.locator('.workshops')).toContainText('奥格斯堡');
-  await check('workshop');
-  await click('view:0');await click('view:2');await click('story:1');await click('casepair');
-  await expect(page.locator('.fs-pair')).toBeVisible();
+  await expect(page.locator('[data-f^="view:"]')).toHaveCount(0);
+  await page.locator('.guide-open').click();
+  await expect(page.locator('.cf-guide h2')).toHaveText('异域同纹');
+  await page.keyboard.press('Escape');
+  await click('tab:1');
+  await expect(page.locator('.rv-strip button')).toHaveCount(5);
+  await click('tab:2');
+  await expect(page.locator('.rv-strip button')).toHaveCount(59);
   await click('tab:3');
   await expect(page.locator('.craft-tool')).toHaveCount(4);
   await page.locator('[data-craft-act="craft:inlay"]').first().click();
@@ -164,27 +115,80 @@ for(const width of [1440,390]){
  });
 }
 
-test('器形千年在笔记本屏幕内完成观察与对读',async({page})=>{
- for(const viewport of [{width:1366,height:768},{width:1440,height:900},{width:1920,height:1080}]){
-  await page.goto('about:blank');
-  await page.setViewportSize(viewport);
+for(const width of [1440,390]){
+ test('双器对照、放大与弹窗关闭 '+width,async({page})=>{
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.setViewportSize({width,height:850});
   await page.goto('/dialogues.html#ceramics');
-  await expect(page.locator('.rv-wheel')).toBeVisible();
-  expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThanOrEqual(viewport.height+1);
-  await page.locator('[data-rv="legacy"]').click();
-  await expect(page.locator('.single-observation')).toBeVisible();
-  const bounds=async()=>page.evaluate(()=>({width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,bottom:document.querySelector('.form-samples').getBoundingClientRect().bottom,fan:document.querySelector('.era-fan').getBoundingClientRect().bottom}));
-  for(const mode of ['single','pair']){
-   if(mode==='pair'){
-    await page.locator('.fan-period[data-f="group:1"]').click();
-    await page.locator('.fan-period[data-f="group:3"]').click();
-    await expect(page.locator('.fs-pair')).toBeVisible();
-   }
-   const box=await bounds();
-   expect(box.width).toBeLessThanOrEqual(viewport.width+1);
-   expect(box.height).toBeLessThanOrEqual(viewport.height+1);
-   expect(box.bottom).toBeLessThanOrEqual(viewport.height);
-   expect(box.fan).toBeLessThan(box.bottom);
+  const dlg=page.locator('.rv-dialog');
+  for(const [kind,id,other] of [[0,5434,7424],[1,149,136],[2,140],[3,197],['motif',12657,28501]]){
+   if(kind==='motif')await page.locator('[data-f="tab:2"]').click();
+   else if(kind)await page.locator('[data-rv="vessel:'+kind+'"]').click();
+   await page.locator('.rv-strip [data-id="'+id+'"]').click();
+   await expect(dlg.locator('.rv-facts')).toContainText('年代');
+   if(id===5434)await expect(dlg.locator('.rv-facts')).toContainText('O496989');
+   if(id===149)await expect(dlg.locator('.rv-facts')).not.toContainText('馆藏号');
+   if(kind==='motif')await expect(dlg).toContainText('高足杯');
+   await dlg.locator('[data-action=pick]').click();
+   await expect(dlg.locator('[data-other="'+id+'"]')).toHaveCount(0);
+   if(other)await dlg.getByRole('searchbox').fill(String(other));
+   await dlg.locator(other?'[data-other="'+other+'"]':'[data-other]').first().click();
+   await expect(dlg.locator('.rv-piece')).toHaveCount(2);
+   const tops=await dlg.locator('.rv-lens').evaluateAll(boxes=>boxes.map(b=>b.getBoundingClientRect().top));
+   expect(Math.abs(tops[0]-tops[1])).toBeLessThan(1);
+   if(kind===0||kind==='motif')await page.screenshot({path:test.info().outputPath('pair-'+kind+'.png')});
+   await expect(dlg.locator('.rv-visual p')).not.toBeEmpty();
+   if(kind===0)await expect(dlg.locator('.rv-overlay path')).toHaveCount(3);
+   if(kind==='motif')await expect(dlg.locator('.rv-motif-row')).toHaveCount(3);
+   else await expect(dlg.locator('.rv-feature')).toHaveCount([5,4,4,5][kind]);
+   expect(await dlg.evaluate(d=>d.scrollWidth-d.clientWidth)).toBeLessThanOrEqual(2);
+   await dlg.locator('.rv-lens').first().click();
+   await expect(dlg.locator('output')).toHaveText('2.5×');
+   await expect(dlg.locator('.rv-lens img').last()).toHaveCSS('transform','matrix(2.5, 0, 0, 2.5, 0, 0)');
+   await dlg.locator('[data-action=reset]').click();
+   await dlg.locator('[data-action=change]').click();
+   await dlg.locator('[data-action=back]').click();
+   await expect(dlg.locator('.rv-bio h3')).toContainText(String(id));
+   await page.mouse.click(3,3);
+   await expect(dlg).not.toBeVisible();
   }
- }
+  expect(errors).toEqual([]);
+ });
+}
+
+test('展签按当前筛选顺序翻页，双器对照保留方向键操作',async({page})=>{
+  await page.goto('/dialogues.html#ceramics');
+  const dlg=page.locator('.rv-dialog');
+  for(const tab of [1,2]){
+    if(tab===2)await page.locator('[data-f="tab:2"]').click();
+    await page.locator(tab===1?'[data-k="5"]':'[data-k="1"]').first().press('Enter');
+    const strip=page.locator('.rv-strip button');
+    const ids=await strip.evaluateAll(nodes=>nodes.map(b=>b.dataset.id));
+    await strip.first().click();
+    await expect(dlg.locator('.rv-story p').first()).not.toBeEmpty();
+    const heading=dlg.locator('.rv-card:not([inert]) .rv-bio h3');
+    await expect(dlg.locator('[data-action=close]')).toHaveCount(0);
+    await expect(dlg.locator('.rv-card')).toHaveCSS('scrollbar-width','none');
+    const box=await dlg.locator('.rv-detail>img').boundingBox();
+    await page.mouse.move(box.x+box.width*.8,box.y+50);
+    await page.mouse.down();
+    await page.mouse.move(box.x+box.width*.2,box.y+50,{steps:8});
+    await page.mouse.up();
+    await expect(heading).toContainText(ids[1]);
+    await page.keyboard.press('ArrowLeft');
+    await expect(heading).toContainText(ids[0]);
+    await page.keyboard.press('ArrowRight');
+    await expect(heading).toContainText(ids[1]);
+    await dlg.getByRole('button',{name:'上一件'}).click();
+    await expect(heading).toContainText(ids[0]);
+    await page.keyboard.press('ArrowLeft');
+    await expect(heading).toContainText(ids.at(-1));
+    await dlg.getByRole('button',{name:'下一件'}).click();
+    await expect(heading).toContainText(ids[0]);
+    await dlg.locator('[data-action=pick]').click();
+    await page.keyboard.press('ArrowLeft');
+    await expect(dlg.getByRole('searchbox')).toBeVisible();
+    await page.keyboard.press('Escape');
+  }
 });

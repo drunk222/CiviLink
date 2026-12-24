@@ -2,9 +2,9 @@
 // Each digit indexes the feature within its part. A dash means the view
 // does not resolve that part. Never propagate a label to similar objects.
 export const atlases = [
-  {name:"瓶", title:"瓶器五部", hint:"试选长颈和短肩，再将鼠标移到下方的瓶子上，沿金线看它的五个部位。"},
+  {name:"瓶", title:"瓶器五部"},
   {
-    name:"碗", title:"碗形四部", hint:"先看碗壁是直还是弯，再看碗腹收得深不深。选一件碗，比较它的口沿和圈足。",
+    name:"碗", title:"碗形四部",
     parts:["口沿","碗壁","碗腹","圈足"],
     labels:["平顺口","外撇口","花口","直壁","斜壁","弧壁","浅腹","中腹","深腹","窄足","中足","宽足"],
     notes:[
@@ -25,7 +25,7 @@ export const atlases = [
     }
   },
   {
-    name:"盘碟", title:"盘碟四部", hint:"从盘边读到盘心。看外轮廓与折沿，再比较中心的留白、团纹和通景。翻看侧视样本可辨底足。",
+    name:"盘碟", title:"盘碟四部",
     parts:["口沿","折沿","盘心","底足"],
     labels:["圆口","花口","异形口","连弧","窄折沿","宽折沿","素心","团心","通景","平底","低足","高足"],
     notes:[
@@ -53,7 +53,7 @@ export const atlases = [
     }
   },
   {
-    name:"壶罐", title:"壶罐五部", hint:"看壶柄如何接到肩部，再比较腹形和支承方式。未见耳柄只描述照片中可见的轮廓。",
+    name:"壶罐", title:"壶罐五部",
     parts:["口部","肩部","腹部","耳柄","底足"],
     labels:["直口","撇口","唇口","平肩","圆肩","溜肩","圆腹","长腹","扁腹","未见耳","系耳","执柄","平底","台足","分足"],
     notes:[

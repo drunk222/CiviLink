@@ -1,3 +1,4 @@
+import {setupComparison} from './ceramic-compare.js';
 import {atlases,partKeys,vesselGlyph} from './vessel-atlas.js';
 import data from "./ceramic-data.js";
 import { formEra, distance, range, eras as E } from "./form-model.js";
@@ -232,7 +233,7 @@ function partPanel(x,p,all){
     return [1,-1].map(s=>path("M"+coords.map(([u,v])=>[s*u,v].join(",")).join("L"),c,3)).join("");
   };
   return '<strong>'+parts[p]+' · '+L[i]+'</strong><div>'+rules[p]+'　'+x.m[p].toFixed(1)+'%</div>'+
-    (nearest?'<div class="rv-near"><svg viewBox="-145 0 290 120">'+line(nearest,R)+line(x,B)+'</svg><button data-id="'+nearest.id+'"><img src="'+esc(nearest.t)+'">查看 '+nearest.id+' · '+nearest.m[p].toFixed(1)+'%</button></div><small>青线为本件，朱线为同类中轮廓最接近的局部。上下端对齐，横向按各自器高折算。</small>':'');
+    (nearest?'<div class="rv-near"><svg viewBox="-145 0 290 120">'+line(nearest,R)+line(x,B)+'</svg><button data-id="'+nearest.id+'"><img src="'+esc(nearest.t)+'">查看 '+nearest.id+' · '+nearest.m[p].toFixed(1)+'%</button></div><small>青线为本件，朱线为轮廓最相近的一件。</small>':'');
 }
 function seal(i, active) {
   const tone = active ? R : [B, "#226165", "#174f63", "#305265"][i % 4];
@@ -320,7 +321,7 @@ export function spectrumData(study) {
   };
   const F = study.all.map((p) => ({
     ...base(p.x),
-    w: p.w, y:p.y,
+    name:p.name, w: p.w, y:p.y,
     r: [1, 2, 3, 4, 5].map((i) => range(p, i)),
     m: p.metrics.slice(1),
     k: bounds.map(
@@ -398,7 +399,7 @@ export function mountSpectrum(root, study) {
     const free=[1,2,0,3,4].find(p=>p<names.length && list.some(x=>x.k[p]!=null) && !chosen.some(i=>Math.floor(i/3)===p));
     if(free===undefined)return "";
     const counts=[0,1,2].map(j=>list.filter(x=>x.k[free]===free*3+j).length);
-    return '<div class="rv-next"><small>可辨的 '+counts.reduce((a,b)=>a+b,0)+' 件'+names[free]+'有何不同？</small>'+
+    return '<div class="rv-next"><small>'+names[free]+' · '+counts.reduce((a,b)=>a+b,0)+' 件可辨</small>'+
       counts.map((n,j)=>{
         const i=free*3+j;
         return '<button data-k="'+i+'" '+(n?'':'disabled')+'>'+labels[i]+' '+n+' 件</button>'
@@ -434,31 +435,19 @@ export function mountSpectrum(root, study) {
         .join(" · ");
     $(".rv-read").innerHTML =
       (mode ? "" : '<div class="rv-types" role="group" aria-label="选择器类">'+atlases.map((a,t)=>btn("vessel:"+t,'<svg viewBox="-16 -16 32 32">'+kind(t)+'</svg>'+a.name,t===vessel)).join("")+'</div>')+
-      "<small>" +
-      (mode ? "02　纹样共现" : "01　"+atlas.name+"类样本") +
-      "</small><h3>" +
-      (caption || (mode ? "八纹共生" : atlas.title)) +
-      "</h3><strong>" +
-      filtered.length +
-      " <small>/ " +
-      rows.length +
-      " 条</small></strong><p>" +
-      (mode
-        ? "移到下方实物，查看它的纹样。点金线可筛选两种纹样同时出现的器物。"
-          : atlas.hint) +
+      "<h3>" + (caption || (mode ? "八种纹样" : atlas.title)) +
+      "</h3><strong>" + filtered.length + " <small>/ " + rows.length + (mode ? " 条" : " 件") +
+      "</small></strong><p>" +
+      (mode ? "点金线，查看同时带有两种纹样的器物。" : "每个部位可选一种形状，再点一次取消。") +
       "</p>" +
       (mode || !sel.length ? "" : suggestNext(filtered,sel)) +
-      btn("clear", "恢复全谱 ↺") +
-      btn("zoom", zoom === 1 ? "放大 ⊕" : "适配 ⊖") +
-      "<hr>" +
-      (mode
-        ? '<button data-f="view:1">一器两地 ↗</button><button data-f="view:2">实物对读 ↗</button>'
-        : vessel?'<small>据照片及著录初标 · '+rows.length+' 件</small>':btn("legacy", "历代轮廓对读 ↗"));
+      btn("clear", "重置 ↺") +
+      btn("zoom", zoom === 1 ? "放大 ⊕" : "适配 ⊖");
     $(".rv-key").innerHTML =
       "<small>年代　" +
       "由内向外" +
       "</small>" +
-      (mode ? '<div class="rv-mark-key">外圈每点代表一条记录，颜色表示年代。灰点未匹配当前选择，分行仅为排布。</div>' : "") +
+      (mode ? '<div class="rv-mark-key">外圈每个点对应一条记录，颜色表示年代。</div>' : "") +
       E.map((t, e) =>
         btn(
           "era:" + e,
@@ -498,7 +487,7 @@ export function mountSpectrum(root, study) {
             )
             .join("") +
           "</div>"
-        : vessel ? '<div class="rv-coverage"><small>可辨样本 / '+rows.length+' 件</small>'+names.map((name,p)=>{const count=rows.filter(x=>x.k[p]!=null).length;return '<div>'+name+'<span><b style="width:'+count/rows.length*100+'%"></b></span>'+count+'</div>'}).join('')+'<small>未辨处不连线。彩弧按该期可辨样本计算。</small></div>' : "<p>外圈看局部形状与总数，弧线看各时期占比。点实物可比较同类局部。</p>");
+        : vessel ? '<div class="rv-coverage"><small>可辨样本 / '+rows.length+' 件</small>'+names.map((name,p)=>{const count=rows.filter(x=>x.k[p]!=null).length;return '<div>'+name+'<span><b style="width:'+count/rows.length*100+'%"></b></span>'+count+'</div>'}).join('')+'</div>' : "");
     let svg =
       defs +
       (mode ? dot(0, 0, 508, "none", "#ae9569") : "") +
@@ -609,10 +598,8 @@ export function mountSpectrum(root, study) {
         '" data-tip="' +
         (mode ? "" : names[partIndex]+" · ") + labels[i] + (mode?"":" · "+(vessel?atlas.notes[i]:explain(i))) +
         " · " +
-        bucket.length +
-        " 条，当前交集 " +
-        n +
-        ' 条">' +
+        bucket.length + (mode ? " 条" : " 件") +
+        (n === bucket.length ? "" : "，其中选中 " + n + (mode ? " 条" : " 件")) + '">' +
         arc(352, lo, hi, hit ? "#f2dfc8" : !mode ? partWash[partIndex] : i % 2 ? "#e5ede7" : "#f1eddd", 291) +
         arc(181, lo, hi, col, 48) +
         arc(210, lo, hi, hit ? R : G, 2, 'class="edge"') +
@@ -628,7 +615,7 @@ export function mountSpectrum(root, study) {
           " · " +
           labels[i] +
           "　" +
-          (total ? num+" / "+total+(vessel?" 件可辨":"") : "无可辨样本") +
+          (total ? num+" / "+total+(mode?" 条":" 件") : mode?"该时期暂无记录":"该时期无可辨样本") +
           '">' +
           arc(r, lo, hi, "#e0ded0", total?8:2) +
           (num
@@ -737,32 +724,16 @@ export function mountSpectrum(root, study) {
               "</button>",
           )
           .join("")
-      : "未找到这个组合，试试取消一项条件。";
+      : "没有符合条件的器物，请减少筛选条件。";
     $(".rv-strip").scrollLeft = 0;
   }
+  const dlg = $(".rv-dialog");
+  dlg.setAttribute('aria-label','陶瓷藏品');
+  const detail = setupComparison(dlg,()=>({mode,rows,filtered,labels,names,atlas,glyph,seal}),show);
   function show(id, part) {
-    const x = rows.find((x) => x.id === id),
-      dlg = $(".rv-dialog"),
-      datum = x.x;
-    dlg.innerHTML =
-      '<form method="dialog"><button aria-label="关闭">关闭 ×</button></form><div class="rv-detail"><img src="' +
-      esc(x.img) +
-      '"><div><small>' +
-      esc(datum.museum) +
-      "</small><h3>" +
-      esc(datum.title) +
-      "</h3><p>" +
-      esc(datum.dateLabel) +
-      "<br>" +
-      esc(datum.place) +
-      "<br>" +
-      esc(data[id][0]) +
-      " · " +
-      esc(datum.technique) +
-      "</p><p>" +
-      (x.h ? "高 " + x.h + " cm　" : "") +
-      (x.d ? "直径 " + x.d + " cm" : "") +
-      '</p><div class="rv-icons">' +
+    const x=rows.find(x=>x.id===id);
+    if(!x)return;
+    detail(x,'<div class="rv-icons">' +
       (!mode
         ? x.k.map(
             (k,p) => '<button data-rv="part:'+p+'" aria-pressed="false">'+(k==null?'<span class="rv-missing">'+names[p]+'</span>未辨':'<svg viewBox="-55 -55 110 110">'+glyph(k,true)+'</svg>'+labels[k])+'</button>',
@@ -776,26 +747,22 @@ export function mountSpectrum(root, study) {
               "</div>",
           )
       ).join("") +
-      '</div>'+(!mode?'<div class="rv-part-panel"></div>':'')+'<a href="' +
-      esc(x.img) +
-      '" target="_blank" rel="noopener">查看原图 ↗</a>　' +
-      (x.w ? btn("read:" + id, "测量轮廓 ↗") : "") +
-      "</div></div>";
+      '</div>'+(!mode?'<div class="rv-part-panel"></div>':''));
     if(!mode){
       dlg.dataset.current=id;
       selectPart(part ?? (sel.length?Math.floor(sel.at(-1)/3):vessel?x.k.findIndex(k=>k!=null):1));
     }
-    if(!dlg.open)dlg.showModal();
+
   }
   function selectPart(p){
     const x=rows.find(x=>x.id===+$(".rv-dialog").dataset.current);
     const k=x.k[p], panel=$(".rv-part-panel");
     if(!vessel) panel.innerHTML=partPanel(x,p,F);
-    else if(k==null) panel.textContent=names[p]+" · 照片与著录不足以判断，该件未计入此部位。";
+    else if(k==null) panel.textContent=names[p]+" · 照片和馆藏描述不足以判断。";
     else {
       const peers=rows.filter(y=>y.id!==x.id&&y.k[p]===k)
         .sort((a,b)=>Math.abs(a.e-x.e)-Math.abs(b.e-x.e));
-      panel.innerHTML='<strong>'+names[p]+' · '+labels[k]+'</strong><div>'+atlas.notes[k]+'</div><small>同类特征共 '+(peers.length+1)+' 件</small><div class="rv-peers">'+peers.slice(0,3).map(y=>'<button data-id="'+y.id+'"><img src="'+esc(y.t)+'">'+y.id+'</button>').join('')+'</div>';
+      panel.innerHTML='<strong>'+names[p]+' · '+labels[k]+'</strong><div>'+atlas.notes[k]+'</div><small>'+(peers.length?'同为“'+labels[k]+'”的其他器物 · 点击查看':'仅此一件')+'</small><div class="rv-peers">'+peers.slice(0,3).map(y=>'<button data-id="'+y.id+'"><img src="'+esc(y.t)+'">'+y.id+'</button>').join('')+'</div>';
     }
     root.querySelectorAll(".rv-icons button").forEach((b,i)=>b.setAttribute("aria-pressed",i===p));
   }
@@ -863,12 +830,6 @@ export function mountSpectrum(root, study) {
     if (cmd === "facet") {
       facet = val;
       category = -1;
-    }
-    if (cmd === "read" || cmd === "legacy") {
-      study.classic = true;
-      if (val) study.act("a", val);
-      else study.render();
-      return;
     }
     if (cmd === "zoom") {
       zoom = zoom === 1 ? (innerWidth < 640 ? 2.6 : 1.75) : 1;

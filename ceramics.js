@@ -2,12 +2,12 @@ import {FormStudy} from './form-study.js';
 export class CeramicForms {
  constructor(root,items){
   this.rows=items.filter(x=>x.material==='陶瓷');
-  root.innerHTML='<article class="cf"><header><a href="#home">万象同纹</a><h1>陶瓷形谱</h1><button class="guide-open">图例与方法 ⓘ</button></header><div class="fs"></div></article>';
-  root.querySelector('.guide-open').onclick=()=>this.study.act('guide');
+  root.innerHTML='<article class="cf"><header><a href="#home">万象同纹</a><h1>陶瓷形谱</h1><button class="guide-open">读图说明 ⓘ</button></header><div class="fs"></div></article>';
+  root.querySelector('.guide-open').onclick=()=>root.querySelector('.cf-guide').showModal();
   this.study=new FormStudy(root.querySelector('.fs'),this.rows);
  }
  get matches(){return this.study.matches||this.rows}
- destroy(){this.study.craft.unmount();this.study.observer.disconnect();window.removeEventListener('resize',this.study.onViewportResize)}
+ destroy(){this.study.craft.unmount()}
 }
 export function period(x){
  if(!Number.isFinite(x.start)||!Number.isFinite(x.end))return 8;
