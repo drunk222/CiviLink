@@ -17,9 +17,9 @@ const guides = [
    <h3>从里往外看</h3>
    <p>六道彩弧由内向外按年代排列。弧越长，这种纹样在当期入选记录中越常见。短柱表示各类器物在这种纹样中所占的比例，切换到“工艺”可比较不同做法。</p>
    <p>外缘每个点对应一条馆藏记录，颜色表示年代。筛选后，未选中的点变灰。点开缩略图可查看原图。</p>`,
-  `<h3>四种装饰手法</h3>
-   <p>选择彩绘、刻划、模制或镶嵌，再拖动进度条，观察纹样和剖面怎样变化。剖面放大了表面的起伏，方便比较。</p>
-   <p>模制以浅浮雕为例，镶嵌以异色泥料为例。实物按馆藏工艺描述归类，同一件器物可能用到多种手法。</p>
+  `<h3>从泥料到成器</h3>
+   <p>点击瓶身分区或工序名称，依次查看制泥成形、纹样装饰和施釉烧成。</p>
+   <p>在“纹样装饰”中切换彩绘、刻划、模制和镶嵌，比较工匠怎样在器表留下花纹。</p>
    <h3>延伸阅读</h3><p><a href="https://www.vam.ac.uk/articles/a-z-of-ceramics" target="_blank" rel="noopener noreferrer">V&amp;A 陶瓷工艺词典</a>；<a href="https://islamicceramics.ashmolean.org/Technology/decoration.htm" target="_blank" rel="noopener noreferrer">阿什莫林博物馆陶瓷装饰技术</a></p>`
 ];
 

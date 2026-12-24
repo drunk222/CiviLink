@@ -85,7 +85,7 @@ export function setupComparison(dlg,context,show){
     if(!dlg.open||!deck?.includes(first))deck=filtered.includes(first)?filtered:rows;
     return deck;
   }
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? {matches:true};
   function slide(card,from,to,duration=340){
     return card.animate([from,to].map(x=>({transform:'translate3d('+x+'px,0,0)'})),
       {duration,easing:'cubic-bezier(.22,.7,.22,1)'});

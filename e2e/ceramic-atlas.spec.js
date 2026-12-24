@@ -101,13 +101,13 @@ for(const width of [1440,390]){
   await click('tab:3');
   await expect(page.locator('.craft-tool')).toHaveCount(4);
   await page.locator('[data-craft-act="craft:inlay"]').first().click();
-  await expect(page.locator('.craft-step')).toHaveCount(3);
+  await expect(page.locator('.craft-step-description')).toHaveCount(3);
   await check('craft');
-  await page.locator('[data-craft-act="gallery"]').click();
-  await expect(page.locator('.craft-object')).toHaveCount(4);
-  await page.locator('[data-craft-act="close"]').click();
+  await page.locator('.craft-phase-labels [data-craft-act="phase:fire"]').click();
+  await expect(page.locator('.craft-step-description')).toHaveCount(4);
+  await page.locator('.craft-phase-labels [data-craft-act="phase:decorate"]').click();
   await page.locator('.craft-tool[data-craft-act="craft:paint"]').click();
-  await expect(page.locator('.craft-leaf')).toHaveCount(4);
+  await expect(page.locator('.craft-tool[data-craft-act="craft:paint"]')).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('nav[aria-label="陶瓷形谱专题"] button')).toHaveCount(3);
   await expect(page.locator('[data-f="tab:4"]')).toHaveCount(0);
   await expect(page.locator('.sea')).toHaveCount(0);
