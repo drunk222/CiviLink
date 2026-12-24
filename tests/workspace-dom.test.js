@@ -28,7 +28,11 @@ test('workbench DOM flow preserves real record subsets, sources, atlas identity 
   const wait=async predicate=>{const end=Date.now()+10000;while(!predicate()){if(Date.now()>end)throw Error('DOM transition timed out; '+document.querySelector('main')?.textContent.slice(0,300));await new Promise(resolve=>setTimeout(resolve,10));}};
   const click=selector=>{const el=document.querySelector(selector);assert.ok(el,'Missing control '+selector);el.dispatchEvent(new window.Event('click',{bubbles:true}));};
   const change=(selector,value)=>{const el=document.querySelector(selector);assert.ok(el,'Missing field '+selector);el.value=value;el.dispatchEvent(new window.Event('change',{bubbles:true}));};
-  const navigate=async route=>{if(location.hash!==`#${route}`)location.hash=route;await wait(()=>document.querySelector(`[data-page="${route}"]`)?.getAttribute('aria-current')==='page');};
+  const navigate=async route=>{
+    if(location.hash!==`#${route}`)location.hash=route;
+    if(route==='patterns'){await wait(()=>location.hash==='#patterns'&&document.body.classList.contains('patterns-page')&&document.querySelector('.pattern-river'));return;}
+    await wait(()=>document.querySelector(`[data-page="${route}"]`)?.getAttribute('aria-current')==='page');
+  };
   const count=()=>document.querySelector('.workbench-count strong')?.textContent;
   await import('../app-workspace.js');await wait(()=>document.querySelector('[data-worldmap]'));
 
@@ -59,8 +63,49 @@ test('workbench DOM flow preserves real record subsets, sources, atlas identity 
     click('[data-reset-filters]');assert.equal(count(),'4,312','controls remain immediately usable after brush');
   });
 
-  await t.test('history contains real stages, per-event sources and inspectable unknown gaps',async()=>{
-    await navigate('journeys');await wait(()=>document.querySelector('.time-weave')?.dataset.records==='4300');
+  await t.test('voyage page follows the paper atlas, links every case and embeds the untouched pattern catalog',async()=>{
+    await navigate('journeys');await wait(()=>document.querySelector('.cv'));
+    assert.equal(document.querySelector('#cv-method'),null,'the methods and sources section is removed');
+    assert.equal(document.querySelector('[data-cv-go="method"]'),null,'no control still targets a removed methods section');
+    assert.ok(!document.querySelector('.cv-guide').textContent.includes('查看完整来源'),'guide has no dead sources CTA');
+    assert.equal(document.querySelectorAll('.ov-node').length,9,'nine orbital case images');
+    assert.equal(document.querySelectorAll('.ov-ribbon-item').length,9,'nine ribbon thumbnails');
+    assert.equal(document.querySelectorAll('.site-footer').length,1,'one shared site footer');
+    assert.equal(document.querySelectorAll('.cv-footer').length,0,'the duplicate voyage footer is gone');
+    assert.match(document.querySelector('[data-ov-detail]').textContent,/一船长沙窑/,'a case is readable without an empty placeholder');
+    click('.ov-node[data-ov-case="kendi"]');
+    assert.match(document.querySelector('[data-ov-detail]').textContent,/肯迪：器形保留，用途改写/);
+    assert.equal(document.querySelector('.ov-node[data-ov-case="kendi"]').getAttribute('aria-pressed'),'true');
+    click('.ov-ribbon-item[data-ov-case="flowers"]');
+    assert.match(document.querySelector('[data-ov-detail]').textContent,/盘沿续着来处/);
+    click('.cv-tab[data-cv-go="route"]');
+    assert.equal(document.querySelector('.cv-tab[data-cv-go="route"]').getAttribute('aria-current'),'location');
+    click('[data-route-pick="delft"]');
+    assert.match(document.querySelector('[data-route-panel]').textContent,/一盘两段/);
+    assert.match(document.querySelector('[data-route-overlay]').textContent,/代尔夫特/);
+    assert.equal(document.querySelector('[data-route-pick="delft"]').getAttribute('aria-pressed'),'true');
+    click('.cv-tab[data-cv-go="form"]');
+    click('[data-form-case="barber"]');
+    assert.match(document.querySelector('[data-form-stage]').textContent,/器形从欧洲来，画面仍是中国/);
+    assert.equal(document.querySelectorAll('.form-hotspot').length,3);
+    click('.form-hotspot[data-hotspot="0"]');
+    assert.equal(document.querySelector('.form-step[data-form-step="0"]').classList.contains('is-on'),true);
+    click('.cv-tab[data-cv-go="overview"]');
+    click('.ov-node[data-ov-case="grape"]');
+    click('.ov-case [data-case-go]');
+    assert.equal(document.querySelector('.cv-tab[data-cv-go="motif"]').getAttribute('aria-current'),'location');
+    assert.equal(document.querySelector('.pattern-case-switcher button[aria-pressed="true"]').textContent,'葡萄与海浪');
+    assert.equal(document.querySelector('.pattern-river [data-lineage-motif="waves"]').getAttribute('aria-pressed'),'true');
+    assert.match(document.querySelector('[data-pattern-story]').textContent,/海浪/);
+    click('.pattern-river [data-lineage-motif="lotus"]');
+    assert.match(document.querySelector('[data-pattern-story]').textContent,/莲瓣/);
+    click('.cv-head [data-cv-guide]');
+    assert.equal(document.querySelector('#cv-guide').hasAttribute('open'),true);
+    click('#cv-guide [data-guide-close]');
+    assert.equal(document.querySelector('#cv-guide').hasAttribute('open'),false);
+  });
+
+  await t.test('TimeWeave still exposes historical context markers to its renderer',async()=>{
     const {TimeWeave}=await import('../analysis-charts.js');
     const historyData=JSON.parse(fs.readFileSync(path.join(root,'data/history-archives.json'),'utf8'));
     const event=historyData.events[0],canvas=document.createElement('canvas');let chosen;
@@ -68,12 +113,6 @@ test('workbench DOM flow preserves real record subsets, sources, atlas identity 
     assert.equal(weave.contextPoints.length,1,'historical context markers reach the Canvas renderer');
     for(const type of ['pointerdown','pointerup']){const pointer=new window.Event(type);Object.assign(pointer,{button:0,clientX:weave.contextPoints[0].x,clientY:14,pointerId:1});canvas.dispatchEvent(pointer);}
     assert.equal(chosen,event.id);weave.destroy();
-    assert.equal(document.querySelectorAll('.archive-tabs button').length,4);change('[data-view="transferType"]','战争掠夺');assert.equal(document.querySelectorAll('.life-event.matches').length,1);
-    click('[data-archive="rabbit"]');assert.match(document.querySelector('.archive-title').textContent,/兔首/);
-    click('[data-archive-event="rabbit-gap"]');assert.match(document.querySelector('.archive-workspace .event-evidence').textContent,/保留来源空白/);
-    change('[data-view="transferType"]','购买');assert.match(document.querySelector('.archive-workspace').textContent,/暂无该方式/);
-    change('[data-view="transferType"]','全部');click('[data-archive-event="rabbit-return"]');assert.match(document.querySelector('.archive-workspace .event-evidence').textContent,/捐赠中国政府/);
-    click('[data-unknown-dates]');assert.equal(count(),'12');click('[data-reset-filters]');
   });
 
   await t.test('atlas retains category switching while the removed filter form stays absent',async()=>{
@@ -179,7 +218,8 @@ test('workbench DOM flow preserves real record subsets, sources, atlas identity 
     assert.equal(document.body.classList.contains('intro-page'),true);
     click('[data-intro-motion]');assert.equal(document.querySelector('[data-intro-motion]').getAttribute('aria-pressed'),'true');
     click('[data-site-menu]');assert.equal(document.querySelector('[data-site-menu]').getAttribute('aria-expanded'),'true');
-    assert.equal(document.querySelectorAll('#site-menu nav a').length,6);
+    assert.equal(document.querySelectorAll('#site-menu nav a').length,5);
+    assert.equal(document.querySelector('#site-menu [data-page="patterns"]'),null);
     await navigate('patterns');assert.equal(document.body.classList.contains('intro-page'),false);
     await wait(()=>document.querySelector('.pattern-river'));
   });
@@ -207,7 +247,7 @@ test('workbench DOM flow preserves real record subsets, sources, atlas identity 
   });
   await t.test('the same non-modal navigation survives every workbench, closes with Escape or outside click and marks the current page',async()=>{
     const menu=document.querySelector('.site-navigation');
-    for(const route of ['home','atlas','encounters','ceramics','patterns','journeys']){
+    for(const route of ['home','atlas','encounters','ceramics','journeys']){
       await navigate(route);assert.equal(document.querySelector('.site-navigation'),menu);
       assert.equal(document.querySelectorAll('.site-navigation').length,1);
       assert.equal(menu.querySelector(`[data-page="${route}"]`).getAttribute('aria-current'),'page');
@@ -222,6 +262,9 @@ test('workbench DOM flow preserves real record subsets, sources, atlas identity 
       assert.equal(menu.querySelector('#site-menu').hasAttribute('inert'),true);
       click('[data-site-menu]');
     }
+    await navigate('patterns');
+    assert.equal(menu.querySelector('[data-page="patterns"]'),null,'纹样共生 is no longer listed in the project menu');
+    assert.equal(menu.querySelector('#site-menu [aria-current="page"]'),null,'a route outside the menu must not mis-highlight 首页');
     await navigate('home');assert.equal(menu.classList.contains('is-open'),false);
     assert.equal(menu.querySelector('[data-page="evidence"]'),null);
     location.hash='evidence';await wait(()=>location.hash==='#home'&&document.querySelector('.intro26'));

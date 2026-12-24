@@ -85,13 +85,19 @@ test('history sources, archive objects, lifecycle dates and known places all res
   const loot=history.archives.flatMap(a=>a.events).filter(e=>e.type==='战争掠夺');assert.equal(loot.length,2);assert.ok(loot.every(e=>e.to===null));
 });
 
-test('every workbench generates its data views and lifecycle content, without a DOM',()=>{
+test('every workbench generates its data views and the voyage page renders its paper atlas, without a DOM',()=>{
   for(const page of ['encounters','patterns','journeys']){
     const instance=Object.create(AnalysisWorkspace.prototype);Object.assign(instance,{page,items,filtered:items,filters:analysisDefaults(),geo,land,history,objects,views:{geoLayer:'design',flowType:'design',matrixAxis:'museum',matrixMode:'count',timeGroup:'material',resultPage:1,archiveId:'rat'}});
-    const html=instance.markup();assert.ok(html.length>5000);assert.ok(!html.includes('undefined'));assert.ok(!html.includes('NaN'));if(page!=='patterns')assert.ok(html.includes('data-open-atlas'));
+    const html=instance.markup();assert.ok(html.length>5000);assert.ok(!html.includes('undefined'));assert.ok(!html.includes('NaN'));if(page==='encounters')assert.ok(html.includes('data-open-atlas'));
     if(page==='encounters')assert.ok(html.includes('data-worldmap')&&html.includes('relation-flow-link'));
     if(page==='patterns')assert.ok(html.includes('pattern-river')&&html.includes('data-study-feature')&&!html.includes('data-shared-filter'));
-    if(page==='journeys')assert.ok(html.includes('life-event')&&html.includes('data-archive-event')&&html.includes('战争掠夺'));
+    if(page==='journeys'){
+      assert.ok(html.includes('data-ov-detail')&&html.includes('data-route-pick')&&html.includes('data-form-case')&&html.includes('陶瓷远行')&&!html.includes('data-shared-filter'));
+      assert.equal((html.match(/class="ov-node"/g)||[]).length,9);assert.equal((html.match(/class="ov-ribbon-item"/g)||[]).length,9);
+      assert.ok(html.includes('data-motif-embed')&&html.includes('pattern-river')&&html.includes('万纹相生'));
+      assert.ok(!html.includes('cv-footer'));
+      assert.ok(!html.includes('cv-method')&&!html.includes('方法与来源')&&!html.includes('data-cv-go="method"'));
+    }
   }
 });
 

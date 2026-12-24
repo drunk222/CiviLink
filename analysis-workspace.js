@@ -1,5 +1,5 @@
 import {patternsPageMarkup,PatternExperience} from './patterns-page.js';
-import {voyageMarkup,voyageLinks,CeramicVoyage} from './ceramic-voyage.js';
+import {journeyRingMarkup,JourneyRing} from './journey-ring.js';
 import {escapeHTML as h,formatYears,csv} from './lib.js';
 import {MATERIALS,MUSEUMS,SHORT,TAGS,dateKnown} from './viz-lib.js';
 import {analysisDefaults,filterAnalysis,ANALYSIS_DOMAIN} from './analysis-model.js';
@@ -53,16 +53,16 @@ export class AnalysisWorkspace{
     this.bindMap(on);this.bindHistogram(on);
     if(this.page==='patterns')this.patternExperience=new PatternExperience(root,{views:this.views});
     if(this.page==='journeys'){
-      const {found,decoration,design}=voyageLinks(this.items,this.geo);
-      const voyageRoot=root.querySelector('.ceramic-voyage');
-      if(voyageRoot)this.voyage=new CeramicVoyage(voyageRoot,{views:this.views,links:{found,decoration,design},onOpenArchive:id=>{this.onView({archiveId:id,archiveEvent:null});requestAnimationFrame(()=>this.root.querySelector('.archive-panel')?.scrollIntoView({behavior:'smooth',block:'start'}));}});
+      const ringRoot=root.querySelector('.cv');
+      if(ringRoot)this.ring=new JourneyRing(ringRoot,this);
     }
   }
-  get heading(){return {encounters:['地理交汇','哪些地方共同参与了器物的形成？从设计、制作与装饰的地点出发，观察地区之间的联系与各自承担的角色。'],patterns:['纹样共生','相似的纹样，如何在不同地方被重新表达？比较器物的纹样、形制与工艺，结合图像与文字证据，观察保留、改造与组合。'],journeys:['历史流动','一件文物如何从制作之初走到今天？沿着有依据的事件记录，追溯它的经历，理解历史如何改变器物的去向。']}[this.page];}
+  get heading(){return {encounters:['地理交汇','哪些地方共同参与了器物的形成？从设计、制作与装饰的地点出发，观察地区之间的联系与各自承担的角色。'],patterns:['纹样共生','相似的纹样，如何在不同地方被重新表达？比较器物的纹样、形制与工艺，结合图像与文字证据，观察保留、改造与组合。'],journeys:['陶瓷远行','器物抵达远方以后，被加彩、被改造、被重新描画。沿着制作、外销、装饰、设计借鉴与收藏流转的线索，看陶瓷怎样连接不同地区，并在交流中发生改变。']}[this.page];}
   markup(){
     if(this.page==='patterns')return patternsPageMarkup(this);
+    if(this.page==='journeys')return journeyRingMarkup(this);
     const [title,desc]=this.heading;
-    return `<div class="page-heading"><div><p class="workbench-eyebrow">CIVILIZATION IN DIALOGUE</p><h1>${title}</h1><p>${desc}</p></div><span class="workbench-count"><strong>${this.filtered.length.toLocaleString()}</strong> / ${this.items.length.toLocaleString()} 条记录</span></div>${this.page==='journeys'?voyageMarkup(this):''}${sharedFiltersMarkup(this.items,this.filters,this.geo)}${this.page==='encounters'?this.geography():this.historyPage()}${resultStrip(this.filtered,this.views.resultPage)}`;
+    return `<div class="page-heading"><div><p class="workbench-eyebrow">CIVILIZATION IN DIALOGUE</p><h1>${title}</h1><p>${desc}</p></div><span class="workbench-count"><strong>${this.filtered.length.toLocaleString()}</strong> / ${this.items.length.toLocaleString()} 条记录</span></div>${sharedFiltersMarkup(this.items,this.filters,this.geo)}${this.geography()}${resultStrip(this.filtered,this.views.resultPage)}`;
   }
   geography(){
     const layer=this.views.geoLayer,type=['design','decoration','found'].includes(layer)?layer:this.views.flowType,links=aggregateRelations(this.filtered,this.geo,type),coverage=this.filtered.filter(x=>this.geo.byId.get(x.id)?.refs.length).length;
@@ -152,5 +152,5 @@ export class AnalysisWorkspace{
       on(svg,'pointercancel',clear);
     }
   }
-  destroy(){this.patternExperience?.destroy();this.voyage?.destroy();this.abort.abort();this.weave?.destroy();this.tooltip?.remove();}
+  destroy(){this.patternExperience?.destroy();this.ring?.destroy();this.abort.abort();this.weave?.destroy();this.tooltip?.remove();}
 }

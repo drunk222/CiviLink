@@ -14,7 +14,7 @@ test('home and atlas share a paper color and change within the same document',as
   expect(await page.evaluate(()=>window.__civilinkDocumentMarker)).toBe('same-document');expect(documents).toBe(1);
 });
 
-test('homepage renders the infinity image ribbon, pauses and opens every workbench from its menu',async({page})=>{
+test('homepage renders the infinity image ribbon, pauses and navigates from its five-item menu',async({page})=>{
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto('/');
   const canvas=page.locator('.intro26-canvas');
@@ -33,10 +33,11 @@ test('homepage renders the infinity image ribbon, pauses and opens every workben
   await expect(page.locator('#site-menu')).toBeVisible();
   const panel=await page.locator('#site-menu').boundingBox();
   const viewport=page.viewportSize();expect(panel.width).toBeLessThan(viewport.width);expect(panel.height).toBeLessThan(viewport.height);
-  await expect(page.locator('#site-menu nav a')).toHaveCount(6);
+  await expect(page.locator('#site-menu nav a')).toHaveCount(5);
   await expect(page.locator('#site-menu a[href="#ceramics"]')).toHaveText('陶瓷形谱');
-  await page.locator('#site-menu a[href="#patterns"]').click();
-  await expect(page.locator('.pattern-river')).toBeVisible();
+  await expect(page.locator('#site-menu a[href="#patterns"]')).toHaveCount(0);
+  await page.locator('#site-menu a[href="#ceramics"]').click();
+  await expect(page.locator('.single-observation')).toBeVisible();
   await expect(page.getByRole('button',{name:'Open menu',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Open menu',exact:true}).click();
   await page.locator('[data-page="home"]').click();

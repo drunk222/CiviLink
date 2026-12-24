@@ -1,7 +1,7 @@
 const destinations=[
   ['home','首页'],['atlas','万象图卷'],
-  ['encounters','地理交汇'],['ceramics','陶瓷形谱'],['patterns','纹样共生'],
-  ['journeys','历史流动'],
+  ['encounters','地理交汇'],['ceramics','陶瓷形谱'],
+  ['journeys','陶瓷远行'],
 ];
 
 export class SiteNavigation{
@@ -50,7 +50,7 @@ export class SiteNavigation{
     else if(wasOpen&&restoreFocus)this.toggle.focus({preventScroll:true});
   }
   sync(){
-    const route=this.legacy?'':(destinations.some(([key])=>key===location.hash.slice(1))?location.hash.slice(1):'home');
+    const route=this.legacy?'':(location.hash.slice(1)||'home');
     for(const link of this.root.querySelectorAll('[data-page]')){if(link.dataset.page===route)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
   }
 }
