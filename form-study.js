@@ -1,3 +1,4 @@
+import {mountSpectrum} from './ceramic-spectrum.js';
 import {fan,fanSector,MotifWheel,workshops} from './ceramic-graphics.js';
 import {CraftStudy} from './craft-study.js';
 import {forms,parts,range,formEra,eras,eraYears,distance,quantile,metricSummary} from './form-model.js';
@@ -111,7 +112,8 @@ export class FormStudy{
   }
   if(cmd==='view')this.view=n;
   if(cmd==='workshop')this.workshop=n;
-  if(cmd==='tab'){this.tab=n||1;this.explore=false;window.scrollTo?.(0,0)}
+  if(cmd==='casepair'||cmd==='compare')this.classic=true;
+  if(cmd==='tab'){this.classic=false;this.view=0;this.tab=n||1;this.explore=false;window.scrollTo?.(0,0)}
   if(cmd==='explore'||cmd==='statistics'){
    const dialog=this.el.querySelector('.form-extra');
    this.explore=cmd==='explore';
@@ -160,18 +162,20 @@ export class FormStudy{
  render(){
   this.craft.unmount();
   const {tab,k}=this;
+  const circular=(tab===1&&!this.classic)||(tab===2&&this.view===0);
   const ribbonOffset=this.el.querySelector('.sample-ribbon')?.scrollLeft||0;
   this.matches=this.rows;
-  this.el.innerHTML=`<nav aria-label="陶瓷形谱专题">${['器形千年','异域同纹','工艺解码'].map((s,i)=>button('tab:'+(i+1),'0'+(i+1)+' '+s,(tab||1)===i+1)).join('')}</nav>
-  ${tab===3?'<div class="craft-root"></div>':tab===2?this.motifs():this.workbench()}
+  this.el.innerHTML=`<nav aria-label="陶瓷形谱专题">${['器形千年','异域同纹','工艺解码'].map((s,i)=>button('tab:'+(i+1),i===0&&tab===1&&!circular?'← 返回瓶器五部':'0'+(i+1)+' '+s,(tab||1)===i+1)).join('')}</nav>
+  ${circular?'<div class="rv-root"></div>':tab===3?'<div class="craft-root"></div>':tab===2?this.motifs():this.workbench()}
   <dialog class="cf-guide" aria-label="图例与方法"><form method="dialog"><button>关闭 ×</button></form>
-  <h2>图例与方法</h2><h3>器形千年 · 瓶影</h3><p>从左向右依次为宋以前、宋、元、明、清、民国及以后。点击一片莲瓣，在右侧观察本期样本；选两片，原位对读两期代表器物。底部样本可替换观察器或左右参照器。部位选择同步作用于莲花、尺寸标注和两器对读。赭色细线连接中位数，深色范围带表示中间 50% 样本；带越宽，组内差异越大。下方淡色面是连接莲花与中位线的衬底，不代表统计范围。少于五件只显示逐件读数，不绘统计带。各时期共用同一比例尺。</p><p>瓣内实物接近该组中位轮廓。深蓝线为中位轮廓，青色带为中间 50%，少于五件只绘单件。右侧默认取当前部位指标接近本期中位数的一件，底部可替换为其他样本；单件读数与整组统计分别标注。</p><p>从 172 条瓶类记录中选取 ${this.all.length} 件侧面轮廓清楚的样本。照片标记口沿、口下、颈肩交界、肩下、腹部最宽处、近足和底部，以中轴对称拟合，沿高度取 101 个截面。部位边界是观察估计。口部指标为口沿宽 / 口下宽，超过 100% 表示口沿相对外展，并非占比超出总量。形态简称的分档依次为腹宽比 42/60%、口部宽比 120/160%、颈长比 10/24%、肩高比 12/20%、腹部最宽位置 45/65%、足高比 8/13%。</p><p>时期是便于对照的时间窗口：宋窗口含辽金同期记录，宋元交叠区不强行改写馆藏断代。一般按起止年中点归组；同时记录制作与后期装配的，优先采用制作时间。原始日期保留在藏品详情中。</p>
+  <h2>图例与方法</h2><h3>器类与部位</h3><p>瓶器采用七点轮廓测量。碗、盘碟与壶罐选取能辨认局部的照片，结合著录作观察性初标。分类依据见悬停提示。碗足比较可见足宽与口宽，盘碟的折沿观察盘壁至口边的转折，盘心按图案布局分组，壶罐的未见耳仅描述当前视角。受透视、遮挡及灯光影响，这些标注仍需复核。未辨部位不参与该部位占比和相邻连线，其他可辨部位照常计入。</p><h3>形纹双谱</h3><p>六条彩弧由内向外依次对应六个时期，填满的比例为该期内具备这项特征的记录数占比。瓶器五部保留各类样本总数，选中年代后高亮匹配的连线和实物。点连线选两个特征，点外圈图案可叠加选择。短柱在每组内按顺时针排列。</p><p>瓶器五部中，每个部位任选一项，跨部位可组合。图标示意各部位的形态差别。打开实物，点选部位，可看到本件和同一分组中最相近的另一件。将两段轮廓等分为100段，按器高归一化后比较各截面的半宽，取平均绝对差最小的一件。</p><p>纹样页外缘每一点记录一次主题匹配，同一件可进入多组。纹饰章为主题示意，旁边是对应实物。工艺短柱依次为烧造施釉、彩绘印刷、雕刻镶嵌、其他工艺、未标注，按主工艺分组。点短柱可同时筛选主题和类别。</p><h3>器形千年 · 瓶影</h3><p>从左向右依次为宋以前、宋、元、明、清、民国及以后。点击一片莲瓣，在右侧观察本期样本；选两片，原位对读两期代表器物。底部样本可替换观察器或左右参照器。部位选择同步作用于莲花、尺寸标注和两器对读。赭色细线连接中位数，深色范围带表示中间 50% 样本；带越宽，组内差异越大。下方淡色面是连接莲花与中位线的衬底，不代表统计范围。少于五件只显示逐件读数，不绘统计带。各时期共用同一比例尺。</p><p>瓣内实物接近该组中位轮廓。深蓝线为中位轮廓，青色带为中间 50%，少于五件只绘单件。右侧默认取当前部位指标接近本期中位数的一件，底部可替换为其他样本；单件读数与整组统计分别标注。</p><p>从 172 条瓶类记录中选取 ${this.all.length} 件侧面轮廓清楚的样本。照片标记口沿、口下、颈肩交界、肩下、腹部最宽处、近足和底部，以中轴对称拟合，沿高度取 101 个截面。部位边界是观察估计。口部指标为口沿宽 / 口下宽，超过 100% 表示口沿相对外展，并非占比超出总量。形态简称的分档依次为腹宽比 42/60%、口部宽比 120/160%、颈长比 10/24%、肩高比 12/20%、腹部最宽位置 45/65%、足高比 8/13%。</p><p>时期是便于对照的时间窗口：宋窗口含辽金同期记录，宋元交叠区不强行改写馆藏断代。一般按起止年中点归组；同时记录制作与后期装配的，优先采用制作时间。原始日期保留在藏品详情中。</p>
   <h3>馆藏尺寸</h3><p>从瓶、碗、盘碟、壶罐中选取同时记载 Height 与 Diameter 的厘米数据。圆点为单条记录，虚线表示高与直径相等。时期筛选同步作用于尺寸图，瓶身部位与比例筛选仅影响瓶器样本。</p>
   <h3>异域同纹 · 八纹图鉴</h3><p>1,211 条陶瓷中，361 条的馆藏文字提到八种主题之一，63 条含多个主题。圆瓣按主题等分，短柱顺时针对应瓶、碗、盘碟、壶罐和其余器类在本主题的占比。金色线描为主题示意，局部照片保留原始纹饰。连线越粗，共同提及的记录越多。外沿朱红色标出同一件器物的主题。</p>
   <h3>工艺解码 · 环形工艺图谱</h3><p>中央为当前工艺的生成插画。左侧弧带区分彩绘、刻划、模制和镶嵌四种做法，右侧弧带展开当前做法的三个原理步骤；弧长、粗细均不代表数量。四种工艺是比较项，不是先后工序。下方小图鉴展示同一主题的四种器表效果。</p>
   <p>点击工具或图鉴，联动中央插画、右侧制作步骤、器表局部与馆藏实例。点步骤或拖动制作进度，观察纹样与 A—A′ 剖面同步改变。模制只以浅浮雕为例，镶嵌以异色泥料为例。图示的厚度、高低经过夸张，不代表实测尺寸。插画与器表示意用于解释原理，馆藏照片保留各自记录与来源。</p>
   <p>馆藏实物按 originalTechnique 的英文字段检索彩绘（painted / painting）、刻划（incised / incising）、模制（moulded / molded / moulding / molding）和镶嵌（inlaid / inlay），以记录 ID 去重。同一记录可属于多类；其余记录不等于没有工艺。插画与 SVG 不能据此还原每件藏品的具体制作顺序。</p>
   <p>原理参考：<a href="https://www.vam.ac.uk/articles/a-z-of-ceramics" target="_blank" rel="noopener noreferrer">V&amp;A 陶瓷工艺词典</a>；<a href="https://islamicceramics.ashmolean.org/Technology/decoration.htm" target="_blank" rel="noopener noreferrer">阿什莫林博物馆陶瓷装饰技术</a>。点击器物查看原始技法字段与馆藏来源。</p></dialog>`;
+  if(circular){mountSpectrum(this.el.querySelector('.rv-root'),this);return}
   if(tab===3)this.craft.mount(this.el.querySelector('.craft-root'),rows=>{this.matches=rows;});
   if(tab===1){this.el.querySelector('.sample-ribbon').scrollLeft=ribbonOffset;this.measure(this.pos);this.fitLotus()}
   if(tab===2&&this.view===2)this.zoom();
@@ -213,7 +217,7 @@ export class FormStudy{
   fan.style.setProperty('--lotus-height',Math.max(170,height-top-18)+'px');
  }
  motifs(){
-  const tabs=this.view?button('view:0','← 返回八纹图鉴'):'';
+  const tabs=this.view?button('view:0','← 返回八纹共生'):'';
   if(!this.view)this.matches=this.wheel.list;
   return '<div class="mw-tabs">'+tabs+'</div>'+(this.view===0?this.wheel.html():this.view===1?workshops(this.by,this.workshop):this.patterns())
  }
