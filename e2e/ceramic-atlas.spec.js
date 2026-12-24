@@ -61,10 +61,10 @@ for(const width of [1440,390]){
   await page.keyboard.press('Escape');
   await check('shape');
   await click('tab:2');
-  await expect(page.locator('.rv-strip button')).toHaveCount(361);
+  await expect(page.locator('.rv-strip button')).toHaveCount(377);
   await check('wheel');
   const figureDots=page.locator('[data-k="4"] [data-mark]');
-  await expect(figureDots).toHaveCount(126);
+  await expect(figureDots).toHaveCount(127);
   await rv('era:4');
   await expect(figureDots).toHaveCount(99);
   await expect(figureDots.first()).toHaveAttribute('data-tip',/人物 · 清/);
@@ -85,10 +85,10 @@ for(const width of [1440,390]){
   await expect(page.locator('.rv-strip button')).toHaveCount(35);
   await rv('clear');
   await page.locator('[data-cell="0,1"]').click();
-  await expect(page.locator('.rv-strip button')).toHaveCount(13);
-  await expect(page.locator('.rv-cats button')).toHaveText(['瓶 11','碗 13','盘碟 5','壶罐 20','其余 10']);
+  await expect(page.locator('.rv-strip button')).toHaveCount(14);
+  await expect(page.locator('.rv-cats button')).toHaveText(['瓶 12','碗 14','盘碟 6','壶罐 20','其余 11']);
   await rv('facet:craft');
-  await expect(page.locator('.rv-strip button')).toHaveCount(59);
+  await expect(page.locator('.rv-strip button')).toHaveCount(63);
   await expect(page.locator('.rv-cats')).toContainText('烧造施釉');
   await expect(page.locator('[data-f^="view:"]')).toHaveCount(0);
   await page.locator('.guide-open').click();
@@ -97,7 +97,7 @@ for(const width of [1440,390]){
   await click('tab:1');
   await expect(page.locator('.rv-strip button')).toHaveCount(5);
   await click('tab:2');
-  await expect(page.locator('.rv-strip button')).toHaveCount(59);
+  await expect(page.locator('.rv-strip button')).toHaveCount(63);
   await click('tab:3');
   await expect(page.locator('.craft-tool')).toHaveCount(4);
   await page.locator('[data-craft-act="craft:inlay"]').first().click();

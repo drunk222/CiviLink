@@ -80,6 +80,10 @@ export default {
     "credit": "Purchased with Art Fund support, the Vallentin Bequest, Sir Percival David and the Universities China Committee",
     "tags": "bird;動物 (神話);想像的動物;鳥類動物;站立 (動物)"
   },
+  "4875": {
+    "credit": "Bequeathed by J. G. Maxwell Brownjohn",
+    "tags": "植物 (紋飾);葡萄;藤蔓"
+  },
   "4995": {
     "credit": "Given by Mr G. D. Hornblower",
     "tags": "foliation (pattern)"
@@ -101,6 +105,9 @@ export default {
   "5220": {
     "credit": "Purchased with Art Fund support, the Vallentin Bequest, Sir Percival David and the Universities China Committee",
     "tags": "figures;men;官員;拱手;站立 (人體姿勢);冠巾;上衣;袍;鞋"
+  },
+  "5243": {
+    "tags": "龍"
   },
   "5373": {
     "tags": "foliation (pattern)"
@@ -141,6 +148,9 @@ export default {
   },
   "5477": {
     "credit": "Given by Mr W.A. Rose"
+  },
+  "5491": {
+    "tags": "龍;弦紋;雲紋"
   },
   "5902": {
     "credit": "Purchased with Art Fund support, the Vallentin Bequest, Sir Percival David and the Universities China Committee",
@@ -226,6 +236,13 @@ export default {
   "5983": {
     "credit": "From the Eumorfopoulos Collection",
     "tags": "floral patterns;lions;rosettes;medallions (ornament areas);植物 (紋飾);動物 (紋飾);花;獅;奔跑 (動物)"
+  },
+  "5991": {
+    "tags": "植物 (紋飾);纏枝花卉;開光"
+  },
+  "5992": {
+    "credit": "Purchased with Art Fund support, the Vallentin Bequest, Sir Percival David and the Universities China Committee",
+    "tags": "dragon;獸首;蟠龍;雲"
   },
   "6001": {
     "tags": "floral scrolls"
@@ -677,6 +694,10 @@ export default {
   "13040": {
     "credit": "Given by J. Van Lier",
     "tags": "floral patterns;植物 (紋飾);花;葉;枝"
+  },
+  "13049": {
+    "credit": "Given by Sir Percival David",
+    "tags": "魚 (一般);浮遊 (動物);波浪;花"
   },
   "13132": {
     "credit": "Salting Bequest"
