@@ -1,17 +1,3 @@
-body.has-floating-navigation.ceramic-page:not(.intro-page):not(.atlas-page):has(
-    .rv-root
-  )
-  main#content {
-  padding: 0 4.5vw;
-  min-height: 100svh;
-}
-.cf:has(.rv-root) > header,
-.cf .fs:has(.rv-root) > nav {
-  height: 44px;
-  min-height: 0;
-  padding: 0;
-  font-size: 16px;
-}
 .rv-root {
   color: #1e4653;
   --disc: min(59vw, max(550px, calc(100svh - 202px)));
@@ -211,10 +197,6 @@ body.has-floating-navigation.ceramic-page:not(.intro-page):not(.atlas-page):has(
   .rv-key > small,
   .rv-read > small {
     display: none;
-  }
-  .cf .fs:has(.rv-root) > nav {
-    gap: 2vw;
-    font-size: 14px;
   }
   .rv-strip {
     margin-top: 12px;

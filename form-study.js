@@ -52,13 +52,14 @@ export class FormStudy {
     this.tab = tab;
     this.matches = this.rows;
     this.el.innerHTML = `<nav aria-label="陶瓷形谱专题">${topics.map((name,i) =>
-      `<button data-f="tab:${i+1}" aria-pressed="${tab===i+1}">0${i+1} ${name}</button>`
+      `<button data-f="tab:${i+1}" aria-pressed="${tab===i+1}"><span>0${i+1}</span> ${name}</button>`
     ).join('')}</nav>
     <div class="${tab===3?'craft-root':'rv-root'}"></div>
     <dialog class="cf-guide" aria-labelledby="ceramic-guide-title">
       <form method="dialog"><button>关闭 ×</button></form>
       <h2 id="ceramic-guide-title">${topics[tab-1]}</h2>
       ${guides[tab-1]}
+      ${tab===3?'':'<h3>看互鉴</h3><p>外圈按主题排列，每格一组实物。点照片选器物，点局部看它在实物与线稿上的位置。线稿依据照片及馆藏描述绘制，金圈提示观察区域。双器对照可同步切换两件器物的局部。</p>'}
     </dialog>`;
     if (tab === 3) this.craft.mount(this.el.querySelector('.craft-root'), rows => { this.matches = rows; });
     else mountSpectrum(this.el.querySelector('.rv-root'),this);

@@ -1,4 +1,5 @@
 import {setupComparison} from './ceramic-compare.js';
+import {mountExchange} from './ceramic-exchange.js';
 import {atlases,partKeys,vesselGlyph} from './vessel-atlas.js';
 import data from "./ceramic-data.js";
 import { formEra, distance, range, eras as E } from "./form-model.js";
@@ -860,6 +861,27 @@ export function mountSpectrum(root, study) {
     tip.style.top = Math.min(innerHeight - 50, e.clientY + 13) + "px";
   };
   root.onpointerleave = () => (tip.hidden = true);
+  const switcher=document.createElement('div');
+  switcher.className='ex-switch';
+  switcher.innerHTML='<button>全谱</button><button>'+(mode?'纹样互鉴':'器形互鉴')+'</button>';
+  const exchange=document.createElement('div');
+  exchange.className='ex-root';
+  root.prepend(switcher);
+  root.append(exchange);
+  let cases;
+  function switchView(on){
+    state.exchange=on;
+    switcher.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===Number(on)));
+    $(".rv-stage").hidden=on;
+    $(".rv-strip").hidden=on;
+    exchange.hidden=!on;
+    if(on)cases??=mountExchange(exchange,study,state,mode);
+    study.matches=on?cases:filtered.map(x=>x.x);
+  }
+  switcher.onclick=e=>{
+    if(e.target.matches('button'))switchView(e.target===switcher.lastElementChild);
+  };
   render();
+  switchView(!!state.exchange);
 }
 const palette = ["#216375", "#ba5836", "#ac853f", "#558f7b", "#84788b"];
