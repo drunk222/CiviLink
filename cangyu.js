@@ -1278,9 +1278,9 @@ function renderLegacyResults() {
   if (!profile || !els.legacyResultsList) return;
   const members = profile.members;
   const rows = members.slice(0, state.legacyResultsLimit);
-  els.legacyResultsKicker.textContent = '六维类别组合';
+  els.legacyResultsKicker.textContent = '馆藏总览　/　' + legacyRankText(profile);
   els.legacyResultsTitle.textContent = `器物名录 · ${fmt(members.length)} 条`;
-  els.legacyResultsSummary.textContent = `${legacyRankText(profile)} · 当前聚落 ${fmt(members.length)} / ${fmt(state.model.total)} 条`;
+  els.legacyResultsSummary.textContent = members.length===1?'点击图片，查看馆藏详情':'选择一件藏品，查看馆藏详情';
   if (!rows.length) {
     els.legacyResultsList.innerHTML = '<p class="cy-results-empty">当前聚落没有匹配记录。</p>';
     els.legacyResultsMore.hidden = true;
@@ -1288,7 +1288,7 @@ function renderLegacyResults() {
   }
   els.legacyResultsList.innerHTML = rows.map((idx, i) => {
     const item = state.model.records[idx].item;
-    const img = item.thumbnail || item.image || '';
+    const img = (members.length===1 && item.image) || item.thumbnail || item.image || '';
     const countries = item.countries?.length ? item.countries.join('、') : '';
     return `<button type="button" class="cy-result" data-cy-result="${esc(item.id)}"><span class="cy-result-idx">${String(i + 1).padStart(2, '0')}</span><span class="cy-result-thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<i></i>'}</span><span class="cy-result-copy"><strong>${esc(item.title || '未命名器物')}</strong><small>${esc(museumShort(item.museum || '未标注'))} · ${esc(dateSpan(item))}</small><em>${esc(item.materialLabel || item.material || '未标注')}${countries ? ` · ${esc(countries)}` : ''}</em></span></button>`;
   }).join('');

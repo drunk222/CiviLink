@@ -1,0 +1,106 @@
+/* Shared collection labels, including the overview's floating catalogue. */
+body :is(.object-drawer,.object-comparison,.comparison-tray,.cy-results){
+  --paper:#fcfaf4;--ink:#173e49;--line:#ddd5c6;--rust:#a14a30;
+  --book:"Noto Serif SC","Songti SC",SimSun,serif;
+  font:15px/1.65 var(--book);color:var(--ink);background:var(--paper);box-sizing:border-box;
+}
+body :is(.object-drawer,.comparison-tray,.cy-results)[hidden]{display:none!important}
+body[class] .object-drawer,body.cy-page .cy-results{
+  z-index:80;width:min(450px,100vw);max-width:100%;border:0;border-left:1px solid var(--line);
+  box-shadow:-10px 0 36px #18313a1a;overflow:hidden
+}
+body[class] .object-drawer{display:flex;flex-direction:column}
+body[class] .object-drawer .object-drawer-header,body.cy-page .cy-results-head,body dialog.object-comparison .comparison-header{
+  padding:20px 24px 14px;border:0;background:transparent;display:flex;justify-content:space-between;align-items:flex-start;gap:12px
+}
+body[class] .object-drawer .object-kicker,body.cy-page .cy-results-kicker{
+  font:13px/1.4 Georgia,var(--book);color:#916331;letter-spacing:.1em
+}
+body[class] .object-drawer .object-drawer-header h2,body.cy-page .cy-results-head h2,body dialog.object-comparison h2{
+  font:500 25px/1.45 var(--book);letter-spacing:.06em;color:var(--ink);margin:5px 0 0;
+  overflow-wrap:anywhere;max-height:16vh;overflow:auto;scrollbar-width:thin
+}
+body[class] .object-drawer .object-drawer-header p{font:14px/1.65 var(--book);color:#496965;margin:5px 0 0}
+body[class] .object-drawer button[data-drawer-close],body.cy-page .cy-results-close,body dialog.object-comparison [data-comparison-close]{
+  flex:none;background:none;color:var(--ink);border:none;cursor:pointer;font:25px/1 Georgia;width:32px;height:32px;padding:0
+}
+body[class] .object-drawer .object-paging,body[class] .object-drawer .object-tabs{
+  padding:0;margin:0 24px;display:flex;align-items:center;gap:20px;flex:none;border:0;border-bottom:1px solid var(--line);background:transparent
+}
+body[class] .object-drawer .object-paging{border-top:1px solid var(--line);justify-content:space-between;font:13px Georgia;color:#836641}
+body[class] .object-drawer :is(.object-paging,.object-tabs) button{
+  font:14px/1.5 var(--book);padding:8px 0;border:0;color:#355863;border-bottom:2px solid transparent;background:none
+}
+body[class] .object-drawer .object-tabs button[aria-selected=true]{color:var(--rust);border-color:currentColor}
+body[class] .object-drawer .object-drawer-body{
+  padding:16px 24px 26px;overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d7c9af transparent
+}
+body[class] .object-drawer .object-full-image{display:block;position:relative;margin:0 0 14px;border-radius:0;background:#f2efe6;text-decoration:none}
+body[class] .object-drawer .object-full-image img{display:block;object-fit:contain;width:100%;height:clamp(164px,31svh,340px);max-height:none}
+body[class] .object-drawer .object-full-image span{position:absolute;inset:auto 6px 6px auto;background:#fcfaf4eb;font:13px/1.6 var(--book);border:0;color:var(--ink);padding:2px 8px}
+body[class] .object-drawer :is(.object-description,.object-rights,.object-notes){
+  margin:14px 0 0;border:0;border-top:1px solid var(--line);padding:12px 0 0;background:none;color:#485953;font:14px/1.8 var(--book);overflow-wrap:anywhere
+}
+body[class] .object-drawer .object-description{border:0;padding:0;margin-bottom:14px}
+body[class] .object-drawer :is(.object-description,.object-rights) h3{color:#916331;font:14px/1.5 var(--book);margin:0;letter-spacing:.1em}
+body[class] .object-drawer :is(.object-description,.object-rights) p{margin:6px 0;color:var(--ink);font:15px/1.8 var(--book)}
+body[class] .object-drawer .object-fields{display:grid;grid-template-columns:84px minmax(0,1fr);gap:0 12px;font:14px/1.65 var(--book);margin:0}
+body[class] .object-drawer .object-fields :is(dt,dd){padding:6px 0;border-top:1px solid #e9e3d6;margin:0;overflow-wrap:anywhere;font:inherit}
+body[class] .object-drawer .object-fields dt{color:#816946}
+body[class] .object-drawer .object-drawer-actions{padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;background:var(--paper);border-top:1px solid var(--line)}
+body[class] .object-drawer .object-drawer-actions button,body[class] .comparison-tray [data-compare-open]{
+  border-radius:2px;padding:7px 14px;min-height:34px;font:14px/1.4 var(--book);border:1px solid #b8bdb1;color:var(--ink);background:transparent
+}
+body[class] .object-drawer .object-drawer-actions [data-drawer-compare],body[class] .comparison-tray [data-compare-open]{background:#204e58;color:#fff8e8;border-color:#204e58}
+body[class] .comparison-tray{z-index:84;border-radius:4px;border:1px solid var(--line);max-width:96vw;box-shadow:0 4px 22px #173e4922}
+body[class] :is(.object-drawer,.object-comparison,.cy-results) button:hover:not(:disabled){color:var(--rust)}
+body[class] .object-drawer .object-drawer-actions [data-drawer-compare]:hover{background:#306571;color:white}
+body dialog.object-comparison{margin:auto;width:min(calc(220px + var(--pieces)*320px),94vw);max-width:1250px;max-height:90svh;overflow:auto;scrollbar-width:thin;padding:0 30px 20px;border:1px solid #c7b58f;border-radius:12px}
+body dialog.object-comparison::backdrop{background:#0b2732a8;backdrop-filter:blur(5px)}
+body dialog.object-comparison .comparison-header{position:sticky;top:0;z-index:2;padding:15px 0;background:var(--paper);border-bottom:1px solid var(--line);align-items:center}
+body dialog.object-comparison h2{margin:0;font-size:22px}
+.museum-scroll{overflow-x:auto;scrollbar-width:thin}
+.museum-grid{display:grid;grid-template-columns:repeat(var(--pieces),minmax(0,1fr));min-width:calc(var(--pieces)*135px);text-align:center}
+.museum-grid figure{margin:18px 8px 12px;min-width:0}
+.museum-grid img,.museum-empty{display:block;width:100%;height:clamp(125px,30svh,310px);object-fit:contain;background:#f1eee5}
+.museum-grid figcaption{font:18px/1.45 var(--book);margin:12px 0 0;overflow-wrap:anywhere}
+.museum-grid small{display:block;color:#896139;font:14px Georgia;letter-spacing:.08em;margin-top:5px}
+.museum-label{grid-column:1/-1;border-top:1px solid var(--line);padding:7px 0 0;color:#8d653c;font-size:13px;letter-spacing:.14em}
+.museum-value{overflow-wrap:anywhere;padding:2px 8px 10px}
+.museum-common{display:flex;justify-content:center;gap:6px 24px;flex-wrap:wrap;border-top:1px solid var(--line);padding:14px 0 0;color:#4c6968;font-size:14px}
+.museum-common strong{font-weight:400;color:#946331}
+body.cy-page .cy-results-body{padding:0 24px 16px}
+body.cy-page .cy-results-summary{margin:0;padding:9px 0;border-block:1px solid var(--line);font:14px/1.6 var(--book)}
+body.cy-page .cy-results-list{scrollbar-width:thin}
+body.cy-page .cy-result{grid-template-columns:24px 74px 1fr;gap:12px;padding:12px 0}
+body.cy-page .cy-result-thumb{width:74px;height:78px}
+body.cy-page .cy-result-copy strong{font:17px/1.55 var(--book)}
+body.cy-page .cy-result-copy :is(small,em){font:13px/1.65 var(--book)}
+body.cy-page .cy-result:only-child{display:block;text-align:center}
+body.cy-page .cy-result:only-child .cy-result-idx{display:none}
+body.cy-page .cy-result:only-child .cy-result-thumb{display:grid;width:100%;height:min(38svh,360px);margin:0 0 16px;border:none}
+body.cy-page .cy-result:only-child img{width:100%;height:100%;min-height:0;object-fit:contain}
+body.cy-page .cy-result:only-child strong{font-size:21px}
+body.cy-page .cy-result:only-child .cy-result-copy :is(strong,small,em){white-space:normal;overflow-wrap:anywhere}
+body[class] .object-drawer [data-drawer-close]:focus-visible,body dialog.object-comparison [data-comparison-close]:focus-visible{outline:1px solid #aa7047;outline-offset:0;border-radius:50%}
+@media(min-width:1121px){
+  body[class]:has(.object-drawer:not([hidden])) .comparison-tray{left:calc((100% - 450px)/2);max-width:calc(100vw - 470px)}
+}
+@media(max-width:1120px){
+  body[class] .object-drawer.with-comparison:not([hidden]){padding-bottom:72px}
+  body[class] .comparison-tray{bottom:6px;gap:6px;font-size:12px;padding:6px 10px}
+  body[class] .comparison-tray .compare-thumbnails{display:none}
+}
+@media(max-width:600px){
+  body[class] .object-drawer,body.cy-page .cy-results{top:auto;height:min(91svh,calc(100svh - 44px));bottom:0;border-radius:16px 16px 0 0}
+  body[class] .object-drawer .object-drawer-header{padding:12px 18px 9px}
+  body[class] .object-drawer .object-drawer-header h2{font-size:21px}
+  body[class] .object-drawer .object-drawer-body{padding:12px 18px}
+  body dialog.object-comparison{padding:0 12px 16px}
+  .museum-grid img{height:21svh}
+}
+@media(max-height:560px){
+  body[class] .object-drawer .object-drawer-header p{display:none}
+  body[class] .object-drawer .object-drawer-header{padding:4px 16px}
+  body[class] .object-drawer .object-drawer-header h2{font-size:18px;margin:0;max-height:38px}
+}
