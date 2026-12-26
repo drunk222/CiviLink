@@ -62,7 +62,8 @@ test('voyage overview, route, form and embedded 纹样共生 are selectable and 
   await page.locator('#cv-guide .cv-guide-close').click();
   await expect(page.locator('#cv-guide')).toBeHidden();
   await page.locator('[data-site-menu]').click();
-  await expect(page.locator('#site-menu nav a')).toHaveCount(4);
+  await expect(page.locator('#site-menu nav a')).toHaveCount(5);
+  await expect(page.locator('#site-menu nav a[href="overview.html"]')).toHaveText('馆藏总览');
   await expect(page.locator('#site-menu [data-page="patterns"]')).toHaveCount(0);
   await page.keyboard.press('Escape');
 });

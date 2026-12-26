@@ -50,7 +50,8 @@ export function patternsPageMarkup(w){
 }
 
 export class PatternExperience{
-  constructor(root,{views}){
+  constructor(root,{views,onCase}){
+    this.onCase=onCase;
     this.root=root;this.views=views;this.item=caseById(views.patternCase);this.index=Number.isInteger(views.patternPart)?Math.max(0,Math.min(2,views.patternPart)):0;this.locked=!!views.patternLocked;this.listeners=[];
     this.reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const on=(el,type,fn)=>{el.addEventListener(type,fn);this.listeners.push(()=>el.removeEventListener(type,fn));};
@@ -65,10 +66,33 @@ export class PatternExperience{
     on(root,'keydown',e=>{if(e.key==='Escape'){this.locked=false;this.setPart(0);return;}const ring=e.target.closest('[data-ring]'),motif=e.target.closest('[data-lineage-motif]');if(e.key==='Enter'||e.key===' '){if(ring||motif){e.preventDefault();this.click({target:ring||motif});}return;}if(ring&&['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();this.locked=false;this.setPart((Number(ring.dataset.ring)+(e.key==='ArrowLeft'||e.key==='ArrowUp'?2:1))%3);this.disc.querySelector(`[data-ring="${this.index}"]`).focus();}});
     this.setPart(this.index);this.updateCases();this.setMotif(views.patternMotif||'waves');
   }
-  setPart(index){if(this.index===index&&this.renderedLocked===this.locked&&this.renderedCase===this.item.id)return;this.index=index;this.views.patternPart=index;this.views.patternLocked=this.locked;this.renderedLocked=this.locked;this.renderedCase=this.item.id;this.disc.querySelectorAll('[data-ring]').forEach((el,i)=>{el.classList.toggle('is-active',i===index);el.setAttribute('aria-pressed',String(i===index&&this.locked));});this.disc.classList.toggle('is-locked',this.locked);this.root.querySelectorAll('[data-pattern-part]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.patternPart)===index)));this.root.querySelector('[data-pattern-detail]').innerHTML=heroInfo(this.item,index);}
+  setPart(index){if(this.index===index&&this.renderedLocked===this.locked&&this.renderedCase===this.item.id)return;this.index=index;this.views.patternPart=index;this.views.patternLocked=this.locked;this.renderedLocked=this.locked;this.renderedCase=this.item.id;this.disc.querySelectorAll('[data-ring]').forEach((el,i)=>{el.classList.toggle('is-active',i===index);el.setAttribute('aria-pressed',String(i===index&&this.locked));});this.disc.classList.toggle('is-locked',this.locked);this.root.querySelectorAll('[data-pattern-part]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.patternPart)===index)));this.root.querySelector('[data-pattern-detail]').innerHTML=heroInfo(this.item,index);
+    if(this.onCase)this.compareParts(index);
+  }
+  syncPart(){
+    const edge=PATTERN_RELATIONS.find(r=>r.object===this.item.id&&r.part===this.index);
+    if(edge)this.setMotif(edge.motif);
+  }
+  compareParts(index){
+    const heading=this.root.querySelector('#pattern-title');
+    heading.textContent='三只陶盘的'+['盘心','盘壁','盘沿'][index];
+    this.root.querySelectorAll('.pattern-case-switcher button').forEach(button=>{
+      const item=caseById(button.dataset.patternCase);
+      const part=item.parts[index];
+      button.innerHTML=cropMarkup(item,part)+h(item.short);
+      button.setAttribute('aria-label',item.name+'，'+part.name);
+    });
+  }
   updateCases(){this.root.querySelectorAll('[data-pattern-case]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.patternCase===this.item.id)));}
-  selectCase(id){this.item=caseById(id);this.views.patternCase=this.item.id;this.locked=false;this.disc.innerHTML=plateMarkup(this.item,'hero',true);this.root.querySelector('[data-pattern-disc-name]').textContent=this.item.name;this.updateCases();this.setPart(0);}
+  selectCase(id,part=0){this.item=caseById(id);this.views.patternCase=this.item.id;this.locked=false;this.disc.innerHTML=plateMarkup(this.item,'hero',true);this.root.querySelector('[data-pattern-disc-name]').textContent=this.item.name;this.updateCases();this.locked=part!==0;this.setPart(part);
+    if(this.onCase){
+      this.onCase(this.item);
+      this.setMotif({'met-451841':'waves','met-453599':'garden','met-453324':'lotus'}[this.item.id]);
+    }
+  }
   setMotif(id,updateStory=true){if(!LINEAGE_MOTIFS.some(m=>m.id===id))return;this.root.querySelectorAll('[data-lineage-motif]').forEach(el=>{el.classList.toggle('is-selected',el.dataset.lineageMotif===id);el.setAttribute('aria-pressed',String(el.dataset.lineageMotif===id));});this.root.querySelectorAll('[data-lineage-path]').forEach(el=>el.classList.toggle('is-selected',el.dataset.lineagePath===id));const targets=new Set(PATTERN_RELATIONS.filter(e=>e.motif===id).map(e=>e.object));this.root.querySelectorAll('[data-lineage-object]').forEach(el=>el.classList.toggle('is-selected',targets.has(el.dataset.lineageObject)));if(updateStory&&id!==this.views.patternMotif){this.views.patternMotif=id;this.root.querySelector('[data-pattern-story]').innerHTML=detailMarkup(id);}}
-  click(e){const button=e.target.closest('button,[data-ring],[data-lineage-motif]');if(!button){if(e.target.closest('.pattern-hero')&&!e.target.closest('.pattern-detail')){this.locked=false;this.setPart(0);}return;}const d=button.dataset;if(d.patternCase){this.selectCase(d.patternCase);return;}if(d.ring!==undefined||d.patternPart!==undefined){const index=Number(d.ring??d.patternPart);this.locked=!(this.locked&&this.index===index);this.setPart(index);return;}if(d.patternScroll){this.root.querySelector('#'+d.patternScroll)?.scrollIntoView?.({behavior:this.reduced?'auto':'smooth',block:'start'});return;}if(d.lineageMotif)this.setMotif(d.lineageMotif);}
+  click(e){const button=e.target.closest('button,[data-ring],[data-lineage-motif]');if(!button){if(e.target.closest('.pattern-hero')&&!e.target.closest('.pattern-detail')){this.locked=false;this.setPart(0);}return;}const d=button.dataset;if(d.patternCase){this.selectCase(d.patternCase,this.onCase?this.index:0);if(this.onCase)this.syncPart();return;}if(d.ring!==undefined||d.patternPart!==undefined){const index=Number(d.ring??d.patternPart);this.locked=!(this.locked&&this.index===index);this.setPart(index);
+      if(this.onCase)this.syncPart();
+      return;}if(d.patternScroll){this.root.querySelector('#'+d.patternScroll)?.scrollIntoView?.({behavior:this.reduced?'auto':'smooth',block:'start'});return;}if(d.lineageMotif)this.setMotif(d.lineageMotif);}
   destroy(){for(const remove of this.listeners)remove();this.listeners=[];}
 }

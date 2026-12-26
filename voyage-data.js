@@ -5,9 +5,23 @@
 
 export const GROUPS=[
   {id:'route',index:'01',label:'流转路线',short:'看路线',question:'它怎样到过那里？',lead:'从窑口、港口、加彩工坊到博物馆，追踪器物去过哪里、哪里仍缺证据。',mapLabel:'外销与流转',color:'#ad553a'},
-  {id:'form',index:'02',label:'器型互鉴',short:'看器型',question:'为什么做成这个样子？',lead:'比较器型怎样为异地用途、材质与订单而改变。',mapLabel:'器型与用途改写',color:'#256d77'},
-  {id:'motif',index:'03',label:'纹样借鉴',short:'看纹样',question:'花纹怎样被重新画过？',lead:'看母题如何被选择、重排、组合，长成新的装饰语言。',mapLabel:'纹样借鉴',color:'#ab8845'}
+  {id:'form',index:'02',label:'器用之变',short:'看器型',question:'为什么做成这个样子？',lead:'比较器型怎样为异地用途、材质与订单而改变。',mapLabel:'器用之变',color:'#256d77'},
+  {id:'motif',index:'03',label:'纹样新绘',short:'看纹样',question:'花纹怎样被重新画过？',lead:'看母题如何被选择、重排、组合，长成新的装饰语言。',mapLabel:'纹样借鉴',color:'#ab8845'}
 ];
+
+// Each row describes the link, then the three moments shown in the reader.
+// The map connects places, while the sequence can also include changes in use.
+export const JOURNEYS={
+  belitung:['船货','长沙窑罐','长沙窑烧造','广州出海','勿里洞沉船','9世纪的商船从广州出发，在勿里洞附近沉没。1998年发现的船货中有大批长沙窑瓷器。图中双耳罐为故宫所藏同窑作品。'],
+  delft:['加彩','加彩瓷盘','中国烧瓷','运往荷兰','代尔夫特加彩','约1720—1730年，中国窑工烧成这只盘子。约1730—1740年，荷兰画工在盘上添彩。梅花、牡丹、雉鸡和蝴蝶同在一幅画里。'],
+  verplanck:['收藏','家传餐盘','中国烧造','纽约家族收藏','1940年入馆','这只盘子烧成于1736—1795年间，后来成为纽约 Verplanck 家族传下来的餐具。1940年，家族成员将它赠给大都会艺术博物馆。'],
+  kendi:['用法','青花肯迪','东南亚饮水器','景德镇烧造','伊朗水烟壶','肯迪在东南亚常用来饮水。景德镇为当地市场烧造的这类瓷器也销往中东，在伊朗有人用它盛水，装在水烟壶下方。'],
+  barber:['器形','理发碗','欧洲金属或木碗','中国瓷胎','粉彩庭园','欧洲理发碗一侧的凹口，在这只中国瓷碗上仍然可见。碗底的庭园里，两个人正坐着对弈。'],
+  mount:['改装','银座瓷瓶','中国青花瓶','瓶颈磨短','配土耳其银座','莲纹梨形瓶腹还在，瓶颈却留下了打磨的痕迹。向下看，托住瓶身的是一件19世纪的土耳其银座。'],
+  grape:['纹样','葡萄纹盘','元代海浪','明代葡萄与花枝','伊兹尼克重绘','盘心的葡萄与盘壁的花枝可追溯到明代青花。目光移向盘沿，翻卷的海浪又能在更早的元代瓷器上找到。'],
+  flowers:['纹样','花卉纹盘','花口与浪石','奥斯曼花卉','绿与紫的搭配','沿着花口还能看见熟悉的波浪与山石。盘内却开着郁金香和风信子，鼠尾草绿与锰紫点在花叶间。'],
+  kaleido:['纹样','莲瓣纹盘','中国莲瓣纹','几何化的花瓣','放射状盘心','伊兹尼克的画工把莲瓣一层层套在一起，围绕盘心反复排列。从远处看，整只盘子像一朵向外展开的花。']
+};
 
 export const CLUES=[
   {id:'making',label:'制作',text:'窑口、胎釉、成型与烧成'},
@@ -88,7 +102,7 @@ export const CASES=[
   {
     id:'kendi',group:'form',shortTitle:'一只肯迪的多种用途',title:'肯迪：器形保留，用途改写',
     periodLabel:'1580—1630 · 明',yearLabel:'1580—1630',sortYear:1580,timeLabel:'约1580',
-    from:'中国 · 景德镇',to:'东南亚 → 伊朗',impact:'中国 · 景德镇窑',adaptation:'东南亚饮水器 → 伊朗水烟底座',
+    from:'景德镇',to:'伊朗',impact:'中国 · 景德镇窑',adaptation:'东南亚饮水器 → 伊朗水烟底座',
     clues:['设计借鉴','外销','收藏流转'],headline:'为远方的饮水习惯而造',
     summary:'这只青花肯迪（kendi）产自景德镇，鼓腹、高颈、带一个短流口。馆方说明，肯迪是东南亚流行的饮水器；16世纪中国为东南亚市场烧造肯迪，它们随后也流向欧洲与中东，在伊朗被重新用作水烟壶的盛水底座。',
     change:'器形没有消失，使用方式却换了：同一类器物在不同地区进入不同的日常动作。',
@@ -101,20 +115,20 @@ export const CASES=[
       {tag:'改写',text:'在伊朗，它成为水烟壶的盛水底座：盛水以冷却通过的水烟。用途改变，器形保留。'}
     ],
     hotspots:[
-      {x:18,y:53,label:'短流口',text:'短流口与鼓腹相接，是肯迪作为带流饮水器的辨识特征。'},
-      {x:52,y:26,label:'高颈',text:'细长高颈与鼓腹形成稳定比例，也保留了“肯迪”的器形轮廓。'},
-      {x:56,y:70,label:'鼓腹',text:'为东南亚市场而造的饮水器；后来在伊朗被改作水烟壶底座。'}
+      {x:18,y:53,label:'短流口',text:'腹部伸出一截短嘴，倾斜器身时，水就从这里流出。'},
+      {x:52,y:26,label:'高颈',text:'瓶口向外翻开，细颈下接圆腹。加水和倒水各有一个开口。'},
+      {x:56,y:70,label:'鼓腹',text:'鼓起的腹部能装水。改作水烟壶底座时，仍用这里盛水。'}
     ],
     sources:[
       {label:'V&A · Kendi · O33603',url:'https://collections.vam.ac.uk/item/O33603/'},
       {label:'ChinaVis 官方记录 · Main_ID 38369',url:'data/records/cv-38369.json'}
     ],
-    map:{from:[117.2,29.3],to:[54,32],bend:54,fromName:'景德镇',toName:'伊朗',fromRole:'烧成地',toRole:'后世使用地'}
+    map:{from:[117.2,29.3],to:[54,32],bend:54,fromName:'景德镇',toName:'伊朗',fromRole:'烧成地',toRole:'同类器物的用途'}
   },
   {
-    id:'barber',group:'form',shortTitle:'理发师碗的器形转译',title:'欧洲轮廓，中国瓷胎',
+    id:'barber',group:'form',shortTitle:'理发碗为何缺一角',title:'欧洲轮廓，中国瓷胎',
     periodLabel:'约1720—1740 · 清',yearLabel:'1720—1740',sortYear:1721,timeLabel:'1720',
-    from:'欧洲 · 金属／木制样本',to:'中国 · 瓷质转译',impact:'欧洲 · 金属或木制器形',adaptation:'中国 · 景德镇型青花／粉彩瓷',
+    from:'欧洲理发碗',to:'中国粉彩瓷',impact:'欧洲 · 金属或木制器形',adaptation:'中国 · 景德镇型青花／粉彩瓷',
     clues:['设计借鉴','制作','装饰'],headline:'器形从欧洲来，画面仍是中国',
     summary:'这件瓷理发碗呈椭圆形，宽平沿向两侧翘起，一侧留有半圆形凹口。馆方指出它的器形与欧洲金属或木制样本相似，约1720—1740年在中国烧成；器表的粉彩人物、庭园与花卉，仍由中国画工完成。',
     change:'异地的器物轮廓被中国窑工用瓷的胎釉与粉彩重新实现，功能、材质与图像在器物上会合。',
@@ -127,17 +141,17 @@ export const CASES=[
       {tag:'转译',text:'功能轮廓来自欧洲，瓷胎、成型与粉彩人物画由中国窑工完成：“借形”并不等于“照抄”。'}
     ],
     hotspots:[
-      {x:49,y:83,label:'半圆凹口',text:'位于一侧口沿的缺口，配合椭圆轮廓，对应欧洲理发碗的使用方式。'},
-      {x:77,y:40,label:'宽平沿 · 椭圆浅腹',text:'馆方把这一器形与欧洲金属或木制样本相比较。'},
-      {x:47,y:52,label:'粉彩人物画',text:'庭园人物、卷轴、瓶花与棋局：瓷面装饰延续中国绘画题材。'}
+      {x:49,y:83,label:'半圆凹口',text:'碗沿向内凹进一段弧线，理发时方便把碗贴近颈部。'},
+      {x:77,y:40,label:'宽平沿 · 椭圆浅腹',text:'宽沿和浅腹沿用了欧洲金属碗、木碗的式样。'},
+      {x:47,y:52,label:'粉彩人物画',text:'看碗心的棋局，旁边还画着卷轴和瓶花。'}
     ],
     sources:[
       {label:'ChinaVis 官方记录 · Main_ID 233',url:'data/records/cv-233.json'}
     ],
-    map:{from:[10,50],to:[117.2,29.3],bend:75,fromName:'欧洲',toName:'景德镇型窑口',fromRole:'器形样本来源',toRole:'中国烧造'}
+    map:{from:[10,50],to:[104,35],bend:75,fromName:'欧洲',toName:'中国',fromRole:'器形样本来源',toRole:'中国烧造'}
   },
   {
-    id:'mount',group:'form',shortTitle:'磨短长颈的青花瓶',title:'瓶颈被磨平，银装配接管了轮廓',
+    id:'mount',group:'form',shortTitle:'磨短长颈的青花瓶',title:'青花瓶配上了土耳其银座',
     periodLabel:'17世纪—19世纪 · 明清',yearLabel:'17世纪—19世纪',sortYear:1600,timeLabel:'17世纪',
     from:'中国 · 青花瓶',to:'土耳其 · 银质装配',impact:'中国 · 青花瓶（明末清初）',adaptation:'土耳其 · 磨颈、银顶与银座',
     clues:['设计借鉴','装饰','收藏流转'],headline:'器形不是固定的：它会被截短、加装、重新组装',
@@ -152,14 +166,14 @@ export const CASES=[
       {tag:'新轮廓',text:'金属配件改变了器物的比例与使用方式，也留下“何时被谁改造”的物质证据。'}
     ],
     hotspots:[
-      {x:50,y:15,label:'银色顶盖',text:'馆方记录：长颈已经被磨平，并安装银色顶部；改造前颈长未载，不作复原。'},
-      {x:50,y:91,label:'19世纪银座',text:'底座为土耳其19世纪银质配件，把瓷瓶抬升为新的陈设整体。'},
-      {x:50,y:60,label:'梨形青花瓶身',text:'明末清初中国青花，绘莲纹；器身的保留让“原器”仍可辨认。'}
+      {x:50,y:15,label:'银色顶盖',text:'原来的长颈已经磨平，瓶口装上了银色顶盖。'},
+      {x:50,y:91,label:'19世纪银座',text:'银座来自19世纪的土耳其，制作年代晚于上方的青花瓶。'},
+      {x:50,y:60,label:'梨形青花瓶身',text:'沿着梨形的瓶腹，仍能看见明末清初烧成的青花莲纹。'}
     ],
     sources:[
       {label:'ChinaVis 官方记录 · Main_ID 240',url:'data/records/cv-240.json'}
     ],
-    map:{from:[104,35],to:[35,39],bend:92,fromName:'中国',toName:'土耳其',fromRole:'青花瓷烧成地',toRole:'银质装配地'}
+    map:{from:[104,35],to:[35,39],bend:92,fromName:'中国',toName:'土耳其',fromRole:'青花瓷烧成地',toRole:'银座来源'}
   },
   {
     id:'kaleido',group:'motif',shortTitle:'莲瓣，成为放射的日轮',title:'莲瓣被几何化，成为一个日轮',
@@ -180,10 +194,10 @@ export const CASES=[
       {label:'The Met · Dish with “Kaleidoscope” Design · 1991.172',url:'https://www.metmuseum.org/art/collection/search/453324'},
       {label:'The Met Collection API · object 453324',url:'https://collectionapi.metmuseum.org/public/collection/v1/objects/453324'}
     ],
-    map:{from:[104,35],to:[29.72,40.43],bend:132,fromName:'中国（灵感）',toName:'伊兹尼克',fromRole:'莲瓣灵感（非直接原型）',toRole:'烧造地'}
+    map:{from:[104,35],to:[29.72,40.43],bend:132,fromName:'中国',toName:'伊兹尼克',fromRole:'莲瓣纹',toRole:'烧造地'}
   },
   {
-    id:'grape',group:'motif',shortTitle:'葡萄与海浪，同盘重组',title:'把元明青花拆开，再放进一只伊兹尼克盘',
+    id:'grape',group:'motif',shortTitle:'葡萄与海浪，同盘重组',title:'一只盘里的元代海浪与明代葡萄',
     periodLabel:'16世纪 · 奥斯曼',yearLabel:'16世纪',sortYear:1540,timeLabel:'16世纪',
     from:'中国 · 元明青花资源',to:'土耳其 · 伊兹尼克',impact:'元代海浪 · 明代葡萄与花枝',adaptation:'伊兹尼克 · 葡萄纹盘',
     clues:['设计借鉴','装饰'],headline:'不是复制一件器物，而是重新组织资源',
@@ -202,10 +216,10 @@ export const CASES=[
       {label:'项目纹样研究档案 · 不同来源，在一只盘中重组',url:'data/history-archives.json'},
       {label:'The Met Collection API · object 451841',url:'https://collectionapi.metmuseum.org/public/collection/v1/objects/451841'}
     ],
-    map:{from:[104,35],to:[29.72,40.43],bend:151,fromName:'元明青花资源',toName:'伊兹尼克',fromRole:'母题来源（非单件原型）',toRole:'烧造地'}
+    map:{from:[104,35],to:[29.72,40.43],bend:151,fromName:'中国',toName:'伊兹尼克',fromRole:'元明青花纹样',toRole:'烧造地'}
   },
   {
-    id:'flowers',group:'motif',shortTitle:'熟悉盘沿里的新花与新色',title:'盘沿续着来处，花心长出当地',
+    id:'flowers',group:'motif',shortTitle:'熟悉盘沿里的新花与新色',title:'盘沿续着来处，盘内开着郁金香',
     periodLabel:'约1545—1560 · 奥斯曼',yearLabel:'约1545—1560',sortYear:1545,timeLabel:'约1545',
     from:'中国 · 器形与盘沿线索',to:'土耳其 · 伊兹尼克',impact:'中国来源的器形与盘沿元素',adaptation:'伊兹尼克 · 大型叶饰、丰盛花枝与新配色',
     clues:['设计借鉴','装饰'],headline:'在同一只盘里，保留来处，也发明新貌',
@@ -224,7 +238,7 @@ export const CASES=[
       {label:'The Met Collection API · object 453599',url:'https://collectionapi.metmuseum.org/public/collection/v1/objects/453599'},
       {label:'项目纹样研究档案 · 借用的元素与当地花卉风格',url:'data/history-archives.json'}
     ],
-    map:{from:[104,35],to:[29.72,40.43],bend:166,fromName:'中国（器形与盘沿线索）',toName:'伊兹尼克',fromRole:'来源联系（非单件原型）',toRole:'烧造地'}
+    map:{from:[104,35],to:[29.72,40.43],bend:166,fromName:'中国',toName:'伊兹尼克',fromRole:'花口与浪石纹',toRole:'烧造地'}
   }
 ];
 

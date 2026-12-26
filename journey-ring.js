@@ -2,7 +2,7 @@ import {escapeHTML as h} from './lib.js';
 import {projectWorld,landPath} from './geo-model.js';
 import {patternsPageMarkup,PatternExperience} from './patterns-page.js';
 import {
-  GROUPS,CLUES,CASES,CASE_BY_ID,GROUP_BY_ID,RING_ORDER,FORM_STRIP
+  GROUPS,JOURNEYS,CASES,CASE_BY_ID,GROUP_BY_ID,RING_ORDER
 } from './voyage-data.js';
 
 // A catalog-like voyage spread: one overview frame and three evidence views.
@@ -15,13 +15,13 @@ const FORM_CASES=CASES.filter(c=>c.group==='form');
 const FORM_PAIRS={
   kendi:{
     left:{photo:'cv-38369',diagram:'kendi',label:'中国 · 景德镇',name:'青花肯迪',meta:'1580—1630 · the V&A'},
-    right:{diagram:'hookah',label:'伊朗 · 后世使用',name:'水烟壶底座',meta:'器形保留 · 用途改写（用途示意）'},
-    arrowTop:'器形保留',arrowMid:'⇄',arrowBottom:'用途改写',dateLabel:'16—17世纪'
+    right:{diagram:'hookah',label:'伊朗 · 后世使用',name:'水烟壶底座',meta:'同类肯迪在伊朗的用法示意'},
+    arrowTop:'器形保留',arrowMid:'→',arrowBottom:'改作水烟壶',dateLabel:'16—17世纪'
   },
   barber:{
     left:{diagram:'bowl',label:'欧洲 · 金属／木制样本',name:'椭圆浅腹 · 宽平沿 · 半圆凹口',meta:'器形参照 · 轮廓示意'},
     right:{photo:'cv-233',diagram:'barber',label:'中国 · 窑口',name:'粉彩理发碗',meta:'约1720—1740 · the V&A'},
-    arrowTop:'器形借鉴',arrowMid:'→',arrowBottom:'粉彩转译',dateLabel:'约1720—1740'
+    arrowTop:'器形借鉴',arrowMid:'→',arrowBottom:'瓷胎绘粉彩',dateLabel:'约1720—1740'
   },
   mount:{
     left:{photo:'cv-240',diagram:'mounted',label:'中国青花瓶 · 土耳其银装配',name:'实物现貌',meta:'瓶：明末清初 · 配件：19世纪'},
@@ -57,15 +57,19 @@ function mapArt(w,width,height){
 function routeGeom(c,width,height){
   const [lon1,lat1]=c.map.from,[lon2,lat2]=c.map.to;
   const a=projectWorld(lon1,lat1,width,height),b=projectWorld(lon2,lat2,width,height);
+  if(c.id==='belitung'){
+    const port=projectWorld(113.26,23.13,width,height);
+    return {a,b,port,d:`M${a.x} ${a.y} L${port.x} ${port.y} Q${port.x+width*.037} ${port.y+height*.095} ${b.x} ${b.y}`};
+  }
   const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
-  const bend=c.map.bend*(width/1000);
+  const bend=(c.id==='verplanck'?110:c.id==='mount'?50:c.map.bend)*(width/1000);
   const cx=(a.x+b.x)/2+(-dy/len)*bend,cy=(a.y+b.y)/2+(dx/len)*bend;
   return {a,b,c:{x:cx,y:cy},d:`M${a.x.toFixed(1)} ${a.y.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`};
 }
 function routeLinks(w,width,height,{overview=false}={}){
   return CASES.map(c=>{
     const g=routeGeom(c,width,height);
-    return `<g class="route-link group-${c.group}${overview?' overview-link':''}"${overview?` data-ov-link="${c.id}"`:` data-route-case="${c.id}"`} data-label="${h(c.shortTitle)}"><path class="route-arc" d="${g.d}"/>${overview?'':`<path class="route-hit" d="${g.d}" tabindex="-1"/>`}</g>`;
+    return `<g class="route-link group-${c.group}${overview?' overview-link':''}"${overview?` data-ov-link="${c.id}"`:` data-route-case="${c.id}" data-kind="${c.group==='route'||c.id==='mount'?'object':'idea'}"`} data-label="${h(c.shortTitle)}"><path class="route-arc" d="${g.d}"/>${overview?'':`<path class="route-hit" d="${g.d}" tabindex="-1"/>`}</g>`;
   }).join('');
 }
 function groupColor(group){return GROUP_BY_ID[group].color;}
@@ -118,48 +122,25 @@ function overviewRing(w){
   </div>`;
 }
 
-function ovHeroMap(w){
-  const W=620,H=300;
-  return `<svg class="ov-hero-map" viewBox="0 0 ${W} ${H}" aria-hidden="true">
-    <rect width="${W}" height="${H}" fill="transparent"/>
-    ${mapArt(w,W,H)}
-    ${routeLinks(w,W,H,{overview:true})}
-  </svg>`;
+function stops(c){
+  const [, ,first,second,last]=JOURNEYS[c.id];
+  return `<ol class="travel-stops" style="--accent:${groupColor(c.group)}">${[first,second,last].map(label=>`<li>${h(label)}</li>`).join('')}</ol>`;
 }
-
-function caseClues(c){return `<span class="clue-list">${c.clues.map(x=>`<span>${h(x)}</span>`).join('')}</span>`;}
-function sourceLink(c,index=0){const s=c.sources[index]||c.sources[0];return s?`<a class="inline-source" href="${h(s.url)}" target="_blank" rel="noopener">${h(s.label)} ↗</a>`:'';}
+function sourceLink(c,index=0){const s=c.sources[index]||c.sources[0];return s?`<a class="inline-source" title="${h(s.label)}" href="${h(s.url)}" target="_blank" rel="noopener">馆藏资料 ↗</a>`:'';}
 
 function overviewDetailHTML(c,w){
   return `<article class="ov-case" data-ov-article="${h(c.id)}">
     <div class="ov-case-plate">${imageTag(w,c.objectId,{alt:c.imageAlt})}</div>
     <p class="ov-case-period">${h(c.periodLabel)}</p>
     <h2>${h(c.title)}</h2>
-    <p class="ov-case-small">${h(c.smalls||c.shortTitle)}</p>
-    <div class="ov-fromto">
-      <div><span>出发 / 母题</span><strong>${h(c.impact)}</strong></div>
-      <i aria-hidden="true">⇄</i>
-      <div><span>抵达 / 回应</span><strong>${h(c.adaptation)}</strong></div>
-    </div>
-    <div class="ov-steps">${c.steps.map((s,i)=>`<div class="ov-step"><span class="ov-step-marker" aria-hidden="true"></span><div><span class="ov-pill">${h(s.tag)}</span><p>${h(s.text)}</p></div></div>`).join('')}</div>
+    ${stops(c)}
+    <p class="journey-prose">${h(JOURNEYS[c.id][5])}</p>
     <div class="ov-case-foot">
-      <button type="button" class="cv-line-btn" data-case-go="${h(c.id)}">进入${h(GROUP_BY_ID[c.group].label)}专题 <span aria-hidden="true">↓</span></button>
-      <button type="button" class="cv-mini-btn" data-object="${h(c.objectId)}">查看原器 ↗</button>
+      <button type="button" class="cv-line-btn" data-case-go="${h(c.id)}">${h(GROUP_BY_ID[c.group].label)} <span aria-hidden="true">↓</span></button>
+      <button type="button" class="cv-mini-btn" data-object="${h(c.objectId)}">${c.id==='belitung'?'查看同窑器':'查看藏品'} ↗</button>
     </div>
-    <p class="ov-case-note">${h(c.imageNote)} · 证据：${h(c.evidenceKind)}</p>
+    <p class="ov-case-note">${c.id==='belitung'?'长沙窑双耳罐 · 北京故宫博物院藏':h(c.imageNote)}</p>
   </article>`;
-}
-
-function clueLegend(){
-  return `<div class="clue-legend" aria-label="五类研究线索">${CLUES.map(x=>`<span title="${h(x.text)}"><i aria-hidden="true"></i>${h(x.label)}</span>`).join('')}</div>`;
-}
-function guideItem(g){
-  const icons={
-    route:`<svg viewBox="0 0 54 54" aria-hidden="true"><path d="M10 39c9-3 9-21 18-22 7-1 8 13 16 13"/><circle cx="10" cy="39" r="3"/><path d="M25 17l3-4 2 5"/><circle cx="44" cy="30" r="3"/></svg>`,
-    form:`<svg viewBox="0 0 54 54" aria-hidden="true"><path d="M18 12h18M21 12c0 8-6 10-6 18 0 7 5 12 12 12s12-5 12-12c0-8-6-10-6-18"/><path d="M18 35h18"/></svg>`,
-    motif:`<svg viewBox="0 0 54 54" aria-hidden="true"><path d="M27 42c-6-7-7-15 0-28 7 13 6 21 0 28ZM12 29c8-4 13-9 15-15M42 29c-8-4-13-9-15-15M16 38c5-1 8-3 11-6M38 38c-5-1-8-3-11-6"/></svg>`
-  };
-  return `<button type="button" class="ov-guide-item" data-cv-go="${g.id}"><span class="ov-guide-no">${g.index}</span><span class="ov-guide-icon">${icons[g.id]}</span><strong>${h(g.short)}</strong><small>${h(g.question)}</small></button>`;
 }
 
 function overviewMarkup(w){
@@ -168,19 +149,15 @@ function overviewMarkup(w){
     <div class="ov-layout">
       <div class="ov-copy">
         <span class="ov-sidewords" aria-hidden="true">PORCELAIN VOYAGE</span>
-        <h1 id="cv-title">陶瓷远行</h1>
-        <p class="ov-tagline">器物跨海，纹样还乡——<br>在跨地域交流中彼此成就</p>
-        <p class="ov-lead">一件器物离开窑口，会在异地被加彩、被改造、被重新描画，也会从餐桌走进博物馆。沿着制作、外销、装饰、设计借鉴与收藏流转的线索，看陶瓷怎样连接不同地区，又在交流中发生改变。</p>
-        ${clueLegend()}
-        ${ovHeroMap(w)}
+        <h1 id="cv-title">随瓷器远行的，<br>还有什么？</h1>
+        <p class="ov-lead">一只盘子在中国烧成，到了荷兰再添彩。另一只盘子烧制于伊兹尼克，盘心却画着中国青花瓷上常见的葡萄纹。</p>
+        <div class="story-index">${GROUPS.map((g,i)=>`<button data-cv-go="${g.id}" data-cv-case="${['delft','kendi','grape'][i]}"><span>${g.index}</span>${['瓷器去了哪里？','到了异地，怎样使用？','当地工匠怎样重画？'][i]}<i>↗</i></button>`).join('')}</div>
       </div>
       <div class="ov-center">${overviewRing(w)}</div>
       <aside class="ov-detail" data-ov-detail aria-label="当前案例" aria-live="polite">${overviewDetailHTML(first,w)}</aside>
     </div>
     <div class="ov-bottom">
-      <div class="ov-guides">${GROUPS.map(guideItem).join('')}</div>
       <div class="ov-ribbon" role="group" aria-label="九案例器索引">${RING_ORDER.map((id,i)=>{const c=CASE_BY_ID[id];return `<button type="button" class="ov-ribbon-item" data-ov-case="${id}" aria-pressed="${id==='belitung'}" aria-label="${h(c.shortTitle+'，'+c.periodLabel)}">${imageTag(w,c.objectId,{alt:c.shortTitle,small:true})}<span>${String(i+1).padStart(2,'0')}</span></button>`;}).join('')}</div>
-      <p class="ov-motto"><span aria-hidden="true">↓</span> 每一件器物，都是一次相遇 <small>PORCELAIN VOYAGE</small></p>
     </div>
   </section>`;
 }
@@ -193,10 +170,11 @@ function routeOverlayMarkup(c,w){
   const endpoint=(p,main,role,isEnd)=>{
     const right=p.x>W*.68,low=p.y>H-65;
     const tx=right?p.x-15:p.x+15,anchor=right?'end':'start';
-    const ty=low?p.y-31:p.y+(isEnd?33:-24);
+    const ty=low?p.y-31:p.y+(isEnd&&c.id!=='belitung'?31:-24);
     return `<g class="route-endpoint"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="14" class="route-halo"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.5" class="route-dot"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.2" class="route-dot-core"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" class="route-label-main">${h(main)}</text><text x="${tx.toFixed(1)}" y="${(ty+16).toFixed(1)}" text-anchor="${anchor}" class="route-label-role">${h(role)}</text></g>`;
   };
-  return `<g style="--node:${color}">${endpoint(g.a,c.map.fromName,c.map.fromRole,false)}${endpoint(g.b,c.map.toName,c.map.toRole,true)}</g>`;
+  const stop=g.port?`<g class="route-endpoint"><circle class="route-dot" cx="${g.port.x}" cy="${g.port.y}" r="4"/><text class="route-label-main" x="${g.port.x+16}" y="${g.port.y+5}">广州</text></g>`:'';
+  return `<g style="--node:${color}">${stop}${endpoint(g.a,c.map.fromName,c.map.fromRole,false)}${endpoint(g.b,c.map.toName,c.map.toRole,true)}</g>`;
 }
 
 function routeDetailHTML(c,w){
@@ -205,40 +183,36 @@ function routeDetailHTML(c,w){
     <div class="route-case-pic">${imageTag(w,c.objectId,{alt:c.imageAlt})}</div>
     <span class="route-case-kicker" style="--group:${g.color}">${h(g.mapLabel)} · ${h(c.periodLabel)}</span>
     <h3>${h(c.title)}</h3>
-    <p class="route-case-rel"><b>${h(c.from)}</b><span aria-hidden="true">→</span><b>${h(c.to)}</b></p>
-    <p class="route-case-text">${h(c.change)}</p>
-    <div class="route-case-tags"><span>${h(c.evidenceKind)}</span>${c.clues.map(x=>`<span>${h(x)}</span>`).join('')}</div>
-    <div class="route-case-actions"><button type="button" class="cv-line-btn" data-object="${h(c.objectId)}">查看原器 ↗</button><button type="button" class="cv-line-btn" data-ov-jump="${h(c.id)}">九案总览</button></div>
+    ${stops(c)}
+    <p class="journey-prose">${h(JOURNEYS[c.id][5])}</p>
+    <div class="route-case-actions"><button type="button" class="cv-line-btn" data-object="${h(c.objectId)}">${c.id==='belitung'?'查看同窑器':'查看藏品'} ↗</button>${sourceLink(c)}</div>
+    ${c.group==='route'?`<button class="travel-next" data-cv-go="form" data-cv-case="${c.id==='delft'?'mount':'kendi'}">再看器物到了异地怎样用 →</button>`:`<button class="travel-next" data-case-go="${c.id}">${c.group==='form'?'看这件器物如何改变':'看盘上的纹样从何而来'} →</button>`}
   </article>`;
 }
 
 function routeMarkup(w){
   const c=CASE_BY_ID.belitung;
   const ordered=[...CASES].sort((a,b)=>a.sortYear-b.sortYear);
-  const ticks=[...ordered].map((x,i)=>{const g=GROUP_BY_ID[x.group];return `<button type="button" class="route-time-node" data-route-pick="${x.id}" aria-pressed="${x.id===c.id}" aria-label="${h(x.shortTitle+'，'+x.periodLabel)}" style="--group:${g.color}"><span class="route-time-dot"></span><span class="route-time-label">${h(x.timeLabel)}</span></button>`;}).join('');
+  const ticks=[...ordered].map((x,i)=>{const g=GROUP_BY_ID[x.group];return `<button type="button" class="route-time-node" data-route-pick="${x.id}" aria-pressed="${x.id===c.id}" aria-label="${h(x.shortTitle+'，'+x.periodLabel)}" style="--group:${g.color}"><span class="route-time-dot"></span><span class="route-time-label">${h(x.timeLabel)}</span><span>${h(JOURNEYS[x.id][1])}</span></button>`;}).join('');
   return `<section id="cv-route" class="cv-section vista flow" aria-labelledby="route-title">
-    <header class="vista-heading"><h2 id="route-title"><span>01</span> 流转路线</h2><p>追踪陶瓷的流动轨迹</p></header>
+    <header class="vista-heading"><h2 id="route-title"><span>01</span> 流转路线</h2><p>从窑口到异地，有时运去的是瓷器，有时传来的是样式。</p></header>
     <div class="flow-board">
       <div class="flow-map-frame">
-        <svg class="route-svg" viewBox="0 0 ${RMAP.w} ${RMAP.h}" role="img" aria-label="陶瓷远行关系地图：九个案例按路线、器型、纹样三类着色，连线表示馆藏与文献里的地点关系，不是航海复原">
+        <svg class="route-svg" viewBox="402 0 738 388" role="img" aria-label="陶瓷远行关系地图：九个案例按路线、器型、纹样三类着色，连线表示馆藏与文献里的地点关系，不是航海复原">
           <defs><filter id="route-soft-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter></defs>
           <rect width="${RMAP.w}" height="${RMAP.h}" fill="#f3f0e8"/>
           ${mapArt(w,RMAP.w,RMAP.h)}
           <g class="route-links">${routeLinks(w,RMAP.w,RMAP.h)}</g>
           <g class="route-overlay" data-route-overlay>${routeOverlayMarkup(c,w)}</g>
         </svg>
-        <div class="route-map-note"><span class="route-map-note-dot" aria-hidden="true"></span> 关系地图：点线表示地点之间的证据联系，不是航海复原；空白即记录未载。</div>
+        <button type="button" class="map-scale" data-map-scale aria-pressed="false">世界全图 ⤢</button>
+        <div class="map-key"><span>实物流转</span><span>器用与纹样的联系</span></div>
         <div class="route-timeline" role="group" aria-label="按年代先后选择案例">
-          <span class="route-time-caption">按年代读 · 九个案例</span>
+          <span class="route-time-caption">按年代选择器物</span>
           <div class="route-time-track">${ticks}</div>
         </div>
       </div>
       <aside class="flow-aside">
-        <div class="route-legend">
-          <h3>读图例</h3>
-          ${GROUPS.map(g=>`<div class="legend-row"><i style="--c:${g.color}" aria-hidden="true"></i><strong>${h(g.mapLabel)}</strong><small>${h(g.lead.split('，')[0])}</small></div>`).join('')}
-          <p class="legend-note">同一个案例可能同时落在多条线索里；颜色只标记本页的阅读分组。</p>
-        </div>
         <div class="route-panel" data-route-panel aria-live="polite">${routeDetailHTML(c,w)}</div>
       </aside>
     </div>
@@ -260,7 +234,7 @@ function formSideHTML(side,w,hotspots,sideKey){
   let visual='';
   if(side.photo){
     const hs=hotspots&&sideKey==='photo'?hotspots.map((x,i)=>`<button type="button" class="form-hotspot" data-hotspot="${i}" aria-pressed="false" style="left:${x.x}%;top:${x.y}%" aria-label="图上标注 ${i+1}：${h(x.label)}" title="${h(x.label)}"><span>${i+1}</span></button>`).join(''):'';
-    visual=`<div class="form-visual-pair"><figure class="form-photo">${imageTag(w,side.photo,{alt:side.name})}${hs}</figure>${side.diagram?`<div class="form-profile"><span class="profile-label">形制轮廓 · 示意</span>${formDiagram(side.diagram)}</div>`:''}</div>`;
+    visual=`<div class="form-visual-pair"><figure class="form-photo"><span class="form-image">${imageTag(w,side.photo,{alt:side.name})}${hs}</span></figure>${side.diagram?`<div class="form-profile"><span class="profile-label">形制轮廓 · 示意</span>${formDiagram(side.diagram)}</div>`:''}</div>`;
   }else{
     visual=`<div class="form-visual-pair single"><div class="form-diagram-large">${formDiagram(side.diagram)}</div></div>`;
   }
@@ -281,25 +255,20 @@ function formStageHTML(id,w){
       <div class="form-arrow" aria-hidden="true"><span>${h(pair.arrowTop)}</span><div class="form-arrow-date">${h(pair.dateLabel)}</div><b>${h(pair.arrowMid)}</b><span>${h(pair.arrowBottom)}</span></div>
       ${right}
     </div>
-    <p class="form-board-caption">${h(c.change)}</p>
+    <div class="form-steps" aria-label="图中细节">${c.hotspots.map((s,i)=>`<button type="button" class="form-step" data-form-step="${i}" aria-pressed="false"><span class="form-step-num">${i+1}</span><span><b>${h(s.label)}</b>${h(s.text)}</span></button>`).join('')}</div>
   </div>
-  <div class="form-reading">
-    <div class="form-reading-main"><span class="route-case-kicker" style="--group:#256d77">${h(c.clues.join(' · '))}</span><h3>${h(c.headline)}</h3><p>${h(c.summary)}</p></div>
-    <div class="form-steps" aria-label="案例解读">${c.steps.map((s,i)=>`<button type="button" class="form-step" data-form-step="${i}" aria-pressed="false"><span class="form-step-num">${i+1}</span><span><b>${h(s.tag)}</b>${h(s.text)}</span></button>`).join('')}</div>
-    <blockquote class="form-quote"><b>${h(c.evidenceKind)}</b>${h(c.evidenceText)}<span>${sourceLink(c,0)}</span></blockquote>
-    <div class="case-actions"><button type="button" class="cv-line-btn" data-object="${h(c.objectId)}">打开文物记录 ↗</button><button type="button" class="cv-line-btn" data-ov-jump="${h(c.id)}">回到九案总览</button></div>
+  <div class="travel-reading">
+    <div><h3>${h({kendi:'从饮水到盛水',barber:c.headline,mount:'瓷瓶与银座相隔几代人'}[id])}</h3><p class="journey-prose">${h(JOURNEYS[id][5])}</p></div>
+    <div>${stops(c)}<div class="travel-links"><button data-cv-go="route" data-cv-case="${id}">在地图上看 ↗</button><button data-object="${h(c.objectId)}">查看藏品 ↗</button>${sourceLink(c)}</div></div>
   </div>`;
-}
-function formStripHTML(w){
-  return `<div class="form-strip" role="group" aria-label="器型对照带"><span class="form-strip-label">器型对照</span><div class="form-strip-row">${FORM_STRIP.map(x=>{const o=obj(w,x.id);return `<button type="button" class="form-strip-item" data-form-strip="${x.id}" data-case-id="${x.caseId||''}" aria-label="${h(o?.title||x.label)}，${h(x.tag)}，${x.caseId?'切换器型专题':'查看文物'}">${imageTag(w,x.id,{alt:o?.title||x.label,small:false})}<span><b>${h(x.label)}</b><small>${h(x.tag)}</small></span></button>`;}).join('')}</div></div>`;
 }
 function formMarkup(w){
   const id='kendi',c=CASE_BY_ID[id];
   return `<section id="cv-form" class="cv-section vista form" aria-labelledby="form-title">
-    <header class="vista-heading"><h2 id="form-title"><span>02</span> 器型互鉴</h2><p>比较器物形制的变化</p></header>
+    <header class="vista-heading"><h2 id="form-title"><span>02</span> 器用之变</h2><p>饮水器怎样成了水烟壶的一部分？一只碗为什么要留个缺口？</p></header>
     <div class="section-picker form-picker" role="group" aria-label="选择器型案例">${FORM_CASES.map(x=>`<button type="button" data-form-case="${x.id}" aria-pressed="${x.id===id}"><span>${h(x.shortTitle)}</span><small>${h(x.periodLabel)}</small></button>`).join('')}</div>
     <div data-form-stage aria-live="polite">${formStageHTML(id,w)}</div>
-    ${formStripHTML(w)}
+    <button class="travel-next" data-cv-go="motif" data-cv-case="grape">器形能传到异地，盘上的画呢？ →</button>
   </section>`;
 }
 
@@ -307,8 +276,8 @@ function formMarkup(w){
 
 function motifMarkup(w){
   return `<section id="cv-motif" class="cv-section vista motif" aria-labelledby="motif-title">
-    <header class="vista-heading motif-heading"><h2 id="motif-title"><span>03</span> 纹样借鉴</h2><p>沿用「纹样共生」目录，理解装饰纹样的跨文化借鉴</p></header>
-    <div class="motif-embed" data-motif-embed>${patternsPageMarkup(w)}</div>
+    <header class="vista-heading motif-heading"><h2 id="motif-title"><span>03</span> 纹样新绘</h2><p>伊兹尼克的画工从中国瓷器上借来了什么，又添了什么？</p></header>
+    <div class="motif-embed" data-motif-embed>${patternsPageMarkup({views:w.views?.voyagePatterns||{}})}</div>
   </section>`;
 }
 
@@ -316,15 +285,13 @@ function guideMarkup(){
   return `<dialog class="cv-guide" id="cv-guide" aria-labelledby="cv-guide-title">
     <div class="cv-guide-top"><span>图例与方法</span><button type="button" class="cv-guide-close" data-guide-close>关闭 ×</button></div>
     <h2 id="cv-guide-title">怎样读这一页</h2>
-    <p>瓷器的“远行”不只是跨越海洋：它也会在抵达之后被加彩、被加装、被重新描画。页面把可追踪的变化拆成三种问法，再把九个案例放回同一张关系地图。</p>
+    <p>从圆环上选一件器物，沿着地图找到与它有关的地方。再看当地人怎样使用它，或是怎样借用它的样式。</p>
     <dl class="cv-guide-list">
-      <div><dt>颜色</dt><dd><i style="--c:#ad553a"></i>外销与流转 <i style="--c:#256d77"></i>器型与用途改写 <i style="--c:#ab8845"></i>纹样借鉴。颜色只标记阅读分组。</dd></div>
-      <div><dt>地点与连线</dt><dd>地图是“关系地图”，不是航海复原。连线依据馆藏地点字段或馆方叙述；空白的转运与传承阶段不补画。</dd></div>
-      <div><dt>证据标签</dt><dd>“馆藏记录”指地点、年代、工艺等字段；“馆方解读”指博物馆对借鉴或用途的具体说明；“主题对照”只比较母题，不证明直接原型。</dd></div>
-      <div><dt>器物图像</dt><dd>官方记录 4,312 条与 The Met 研究补充器物分开计数。个别案例（黑石号）使用同窑口参照器物并明确标注，不冒充出水原件；纹样部分原样嵌入「纹样共生」目录，其三件伊兹尼克陶盘单列为补充研究对象。</dd></div>
-      <div><dt>操作</dt><dd>总览中点击环形器物小像或底部缩略带，切换右侧案例；顶部“流转路线／器型互鉴／纹样借鉴”会跳到对应专题并保留当前案例语境。</dd></div>
+      <div><dt>地图</dt><dd>实线连接船货、收藏和加工所涉及的地点，虚线连接器用或纹样有联系的地区。弧线省略了途中各站。选择纽约的餐盘时，地图会自动展开。</dd></div>
+      <div><dt>年代</dt><dd>时间轴按案例中所选事件排列。纽约餐盘标的是入藏年份，长沙窑标的是沉船年代。</dd></div>
+      <div><dt>器物</dt><dd>黑石号一例以故宫收藏的同窑双耳罐作参照。肯迪的两种用法来自馆方对同类器物的介绍。</dd></div>
+      <div><dt>纹样</dt><dd>三件伊兹尼克陶盘取自大都会艺术博物馆的补充资料。图中每条色带连接一种纹样和一件陶盘，点选纹样可看局部。</dd></div>
     </dl>
-    <div class="cv-guide-foot"><small>每一件器物，都是一次相遇。</small></div>
   </dialog>`;
 }
 
@@ -352,6 +319,7 @@ export function journeyRingMarkup(w){
 export class JourneyRing{
   constructor(root,w={}){
     this.root=root;this.w=w;this.listeners=[];
+    this.world=false;
     this.state={overview:'belitung',route:'belitung',form:'kendi',step:null};
     this.ovDetail=root.querySelector('[data-ov-detail]');
     this.routePanel=root.querySelector('[data-route-panel]');
@@ -371,7 +339,32 @@ export class JourneyRing{
     this.selectRoute('belitung');
     this.selectForm('kendi');
     const patternRoot=root.querySelector('[data-motif-embed] .patterns-experience');
-    if(patternRoot)this.pattern=new PatternExperience(patternRoot,{views:w.views||(w.views={})});
+    if(patternRoot){
+      // The voyage already supplies the page title and navigation.
+      const heading=patternRoot.querySelector('.pattern-hero-heading');
+      heading.innerHTML='<h3 id="pattern-title">伊兹尼克的三只陶盘</h3>';
+      heading.append(patternRoot.querySelector('.pattern-case-switcher'));
+      patternRoot.querySelector('.pattern-hero-bottom').remove();
+      patternRoot.querySelector('.pattern-page-brand').remove();
+      patternRoot.querySelectorAll('.pattern-orbit').forEach(button=>button.remove());
+      patternRoot.querySelector('#lineage-title').textContent='两只盘子，同一道海浪';
+      patternRoot.querySelector('.pattern-lineage-heading p').textContent='选中海浪，看看两只盘沿有多相似。再看盘心，一只画葡萄，另一只却换成了棕榈叶饰。';
+      const notes=document.createElement('div');
+      notes.className='travel-reading motif-reading';
+      patternRoot.querySelector('.pattern-hero').after(notes);
+      const explain=item=>{
+        const c=CASES.find(x=>x.objectId===item.id);
+        const [from,to]={
+          grape:['元明青花','海浪与葡萄同盘'],
+          flowers:['中国花口盘','奥斯曼花园'],
+          kaleido:['莲瓣纹','几何构图']
+        }[c.id];
+        notes.innerHTML=`<div><h3>${from} <span>→</span> ${to}</h3><p class="journey-prose">${h(JOURNEYS[c.id][5])}</p></div><div>${stops(c)}<div class="travel-links"><button data-cv-go="route" data-cv-case="${c.id}">在地图上看 ↗</button><button data-object="${h(c.objectId)}">查看藏品 ↗</button>${sourceLink(c)}</div></div>`;
+      };
+      const views=w.views??={};
+      this.pattern=new PatternExperience(patternRoot,{views:views.voyagePatterns??={},onCase:explain});
+      explain(this.pattern.item);
+    }
     this.setNavActive('overview');
   }
   caseOf(id){return CASE_BY_ID[id]||null;}
@@ -413,12 +406,31 @@ export class JourneyRing{
     this.root.querySelectorAll('.overview-link[data-ov-link]').forEach(el=>el.classList.toggle('is-active',el.dataset.ovLink===id));
     this.root.querySelectorAll('.ov-leader').forEach(el=>el.classList.toggle('is-active',el.dataset.ovLeader===id));
     if(this.ovDetail){this.ovDetail.innerHTML=overviewDetailHTML(c,this.w);}
+    if(announce){
+      this.selectRoute(id);
+      if(c.group==='form')this.selectForm(id);
+      if(c.group==='motif')this.focusPatternCase(id);
+    }
     if(announce)this.ovDetail?.setAttribute('data-selected',id);
+  }
+  updateMap(){
+    const svg=this.root.querySelector('.route-svg');
+    svg.setAttribute('viewBox',this.world?'0 0 1140 600':this.state.route==='verplanck'?'210 0 820 432':'402 0 738 388');
+    svg.classList.toggle('is-world',this.world);
+    svg.classList.toggle('is-atlantic',this.state.route==='verplanck');
+    const control=this.root.querySelector('[data-map-scale]');
+    control.setAttribute('aria-pressed',String(this.world));
+    control.textContent=this.world?'聚焦案例 ⊕':'世界全图 ⤢';
   }
   selectRoute(id){
     const c=this.caseOf(id);if(!c)return;this.state.route=id;
+    this.world=id==='verplanck';
+    this.updateMap();
     this.root.querySelectorAll('[data-route-pick]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.routePick===id)));
     this.root.querySelectorAll('.route-link[data-route-case]').forEach(el=>el.classList.toggle('is-active',el.dataset.routeCase===id));
+    const tick=this.root.querySelector('[data-route-pick="'+id+'"]');
+    const timeline=tick?.closest('.route-timeline');
+    if(timeline)timeline.scrollLeft=tick.offsetLeft+tick.offsetWidth/2-timeline.clientWidth/2;
     if(this.routeOverlay)this.routeOverlay.innerHTML=routeOverlayMarkup(c,this.w);
     if(this.routePanel)this.routePanel.innerHTML=routeDetailHTML(c,this.w);
   }
@@ -430,7 +442,7 @@ export class JourneyRing{
   }
   focusPatternCase(id){
     const c=this.caseOf(id);if(!c||c.group!=='motif'||!this.pattern)return;
-    if(this.pattern.item?.id!==c.objectId)this.pattern.selectCase(c.objectId);
+    this.pattern.selectCase(c.objectId,{grape:2,flowers:1,kaleido:1}[id]);
     const motif={kaleido:'lotus',grape:'waves',flowers:'garden'}[id];
     if(motif)this.pattern.setMotif(motif);
   }
@@ -443,9 +455,14 @@ export class JourneyRing{
     this.root.querySelectorAll('.form-hotspot').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.hotspot)===next)));
   }
   click(e){
+    if(e.target.closest('[data-map-scale]')){
+      this.world=!this.world;
+      this.updateMap();
+      return;
+    }
     const routeLink=e.target?.closest?.('.route-link[data-route-case]');
     if(routeLink){this.selectRoute(routeLink.dataset.routeCase);return;}
-    const el=e.target?.closest?.('[data-cv-guide],[data-guide-close],[data-cv-go],[data-ov-case],[data-ov-jump],[data-case-go],[data-route-pick],[data-form-case],[data-form-step],[data-hotspot],[data-form-strip],[data-object]');
+    const el=e.target?.closest?.('[data-cv-guide],[data-guide-close],[data-cv-go],[data-ov-case],[data-ov-jump],[data-case-go],[data-route-pick],[data-form-case],[data-form-step],[data-hotspot],[data-object]');
     if(!el)return;
     if(el.hasAttribute('data-cv-guide')){this.openGuide();return;}
     if(el.hasAttribute('data-guide-close')&&el.dataset.cvGo){ /* navigate + close in go() */ }
@@ -458,7 +475,6 @@ export class JourneyRing{
     if(el.dataset.formCase){this.selectForm(el.dataset.formCase);return;}
     if(el.hasAttribute('data-form-step')){this.activateStep(Number(el.dataset.formStep));return;}
     if(el.hasAttribute('data-hotspot')){this.activateStep(Number(el.dataset.hotspot));return;}
-    if(el.dataset.formStrip){const id=el.dataset.formStrip,caseId=el.dataset.caseId;if(caseId&&FORM_PAIRS[caseId])this.selectForm(caseId);else this.w?.onObject?.(id);return;}
     if(el.dataset.object)return; // shared drawer listener in app-workspace.js
     return;
   }
