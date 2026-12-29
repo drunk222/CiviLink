@@ -44,7 +44,7 @@ function home(){
   <section class="story-entries" aria-label="主题探索入口"><a class="story-entry" href="#patterns"><div><span class="badge">纹样与技艺</span><h2>纹样如何远行？</h2><p>从中国青花到伊兹尼克，观察设计的选择与重组。</p><span class="text-link">探索纹样互鉴</span></div><img src="assets/objects/453599.jpg" alt="伊兹尼克花卉纹多彩盘"></a><a class="story-entry object-entry" href="#journeys"><div><span class="badge pending">器物流转 · 档案待补</span><h2>器物为何离乡？</h2><p>沿着有据可查的节点，理解历史如何改变文物的去向。</p><span class="text-link">进入迁徙档案</span></div>${photo?`<img src="${h(photo.thumbnail)}" alt="圆明园历史照片，仅作背景材料">`:''}</a></section>`;
 }
 function atlas(){
-  return heading('万象图卷','全部图像，铺成一幅可以走近的画卷。',`<span class="atlas-count"><strong>${official.length.toLocaleString()}</strong> 条官方记录</span>`)+atlasMarkup(official,atlasPreferences)+`<details class="mapping atlas-explanation"><summary>关于图像与排列</summary><p>每格对应一条官方记录。颜色来自图像中心区域的主色，受背景与拍摄条件影响；纹样按文字候选分组，未识别记录单独保留。多标签分组优先级：葡萄、莲花、龙凤、鸟禽、人物、海浪、几何、花卉。</p><p>键盘：方向键选择，回车查看详情，＋／−缩放，Home回到全图。<a class="text-link" href="#atlas">也可检索全部文物记录</a>。</p></details>`;
+  return heading('万象图卷','全部图像，铺成一幅可以走近的画卷。',`<span class="atlas-count"><strong>${official.length.toLocaleString()}</strong> 条官方记录</span>`)+atlasMarkup(official,atlasPreferences)+`<details class="mapping atlas-explanation"><summary>关于图像与排列</summary><p>每格对应一条官方记录。颜色来自图像中心区域的主色，受背景与拍摄条件影响；每件藏品在图卷中只排一次。点开藏品，可以查看它的纹样题材和对应的馆藏用词。</p><p>键盘：方向键选择，回车查看详情，＋／−缩放，Home回到全图。<a class="text-link" href="#atlas">也可检索全部文物记录</a>。</p></details>`;
 }
 function caseTabs(){return `<div class="case-tabs" role="group" aria-label="选择案例">${cases.map(c=>`<button data-case="${h(c.id)}" aria-pressed="${currentCase().id===c.id}">${h(c.title)}</button>`).join('')}</div>`;}
 function mapView(c){

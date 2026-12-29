@@ -12,7 +12,20 @@ const mountains='<path d="M56 110l11-28 9 4 9-19 14 19 12 9-31 1M163 90l10-21 13
 const butterfly='<path d="M113 107q-22-11-7 4-12 10 6 3 16 8 8-4 10-13-7-3l2 9" fill="#ca6d4c"/>';
 const dragon='M99 47C87 46 78 26 65 37Q56 42 65 71L79 109L71 141Q66 150 73 163L88 190L91 182L79 154L87 108L72 63Q62 36 81 48L93 58Z';
 const head='M107 58L102 48Q94 44 94 36L77 34Q91 25 102 26L110 15L114 24L121 10L126 25Q150 18 145 44L135 57Z';
+const giltDetails='<g stroke="#93602b" stroke-width=".75" fill="none"><path d="M108 34Q120 28 133 34M106 45h28M89 214h64"/>'+repeat(10,i=>`<path transform="translate(${91+i*6} 215)" d="M-3 3Q0-3 3 3"/>`)+'</g>';
 const gold='#dfb35f', blue='#235177';
+// Flat rim, painted border, then river and boat. Keep later gilding on its own layer.
+const octagon=(r,stroke,fill='none',w=1)=>`<polygon points="${repeat(8,i=>{
+  const a=(i+.5)*Math.PI/4;
+  return (120+r*Math.sin(a))+','+(120-r*Math.cos(a))+' ';
+})}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`;
+const octagonalPlate=octagon(116,blue,'#fffaf0',1.4)+octagon(112,blue)+octagon(108,blue,'none',.55)+
+  rotate(8,flower(120,32,10,blue,10)+flower(96,33,5,blue)+flower(144,33,5,blue)+
+    '<path d="M80 27Q95 47 115 35M125 35Q144 46 160 27M96 39q-7-3-10 0M140 39q12 7 16-3" fill="none" stroke-width="1"/>')+
+  octagon(83,blue)+octagon(80,blue,'none',.65)+
+  '<g fill="none" stroke="#487a96" stroke-width=".8"><path d="M59 117q15-5 31 0t11 0M62 122q12-4 28 0M72 127h24M146 122q13-4 27 0M143 127h19M84 148q16-4 29 0t29 0M104 153h27M109 159h17M140 103h25M139 108h20"/>'+
+  '<path d="M72 125q12-7 7-25m0 13-10-9m11 4 7-8M153 149q10-16 16-7M152 150l5-15"/>'+
+  repeat(4,i=>`<path transform="translate(${i*3} ${i%2*4})" d="M68 104q1-9 8-3q6-7 9 1q6 1 1 4H68Z" fill="#7c9f98"/>`)+'</g>';
 const art={
   50048:[
     body('M106 49H134L137 70Q147 79 135 88L139 131C143 147 184 155 168 189L151 212H89L72 189C56 155 97 147 101 131L105 88Q93 79 103 70Z',
@@ -20,7 +33,7 @@ const art={
     '<path d="M84 151C51 123 76 79 22 64L45 60C72 67 68 102 100 125L96 138Z"/><path d="M38 65Q57 71 63 104T88 144M65 100l9-6M72 117l11-7" fill="none"/>',
     '<path d="M134 83C166 43 222 54 199 105L158 159L151 150C179 113 217 56 162 78L136 94Z"/><path d="M151 77Q193 44 201 79M181 122L165 147" fill="none"/>',
     '<path d="M103 50V36Q103 28 116 26L120 13L125 26Q139 28 138 36V50Z M100 37H141V43H100Z M87 210H153L157 219H83Z"/><path d="M110 34Q120 27 132 34M90 215H150"/>'
-  ],
+  ].map((piece,i)=>i===3?piece+giltDetails:piece),
   240:[
     body('M107 45H133L139 103C144 126 177 137 177 171C177 195 157 211 151 215H89C83 211 63 195 63 171C63 137 96 126 101 103Z',
       '<path d="M105 60H135M105 64H135M102 99H138M101 103H139M100 109H140M95 117H145M80 202Q120 209 160 202" stroke-width="3"/>'+repeat(5,i=>`<path d="M${106+i*6} 95l2-27 2 27" fill="#255479"/>`)+
@@ -40,8 +53,8 @@ const art={
     '<path d="M135 51Q168 30 167 66L169 108L158 102L155 61Q152 47 137 60ZM62 120Q42 76 24 69L44 69L83 107Z"/><path d="M143 51Q162 39 162 65L163 100M41 75L68 111"/>'
   ],
   164:[
-    porcelain+rotate(12,flower(120,28,10,blue,8)+'<path d="M128 30q10-10 14 3t-8-1"/>')+ring(66,blue,.7)+mountains+'<path d="M91 134Q119 152 146 132L134 140H103ZM104 135V124H130V135M101 125l6-6h21l5 6z" fill="#518494"/>',
-    rotate(3,flower(120,44,10)+leaf(138,48,.7)+flower(142,35,5))+ring(70,gold,2)+rotate(36,'<path d="M115 51l5-4 5 4"/>')+butterfly+'<g transform="translate(12 43)">'+bird+'</g>'+flower(151,119,9)+'<path d="M109 97V76m-11 17 11-6 11 6zm4-9 7-5 7 5zm8 47h17" />'+[111,117,123].map(x=>`<circle cx="${x}" cy="129" r="2"/><path d="M${x-2} 135l2-4 2 4"/>`).join('')
+    octagonalPlate+mountains+'<path d="M91 134Q119 152 146 132L134 140H103ZM104 135V124H130V135M101 125l6-6h21l5 6z" fill="#518494"/>',
+    octagon(114,gold,'none',1.8)+rotate(3,flower(120,44,10)+leaf(138,48,.7)+flower(142,35,5))+ring(70,gold,2)+rotate(36,'<path d="M115 51l5-4 5 4"/>')+butterfly+'<g transform="translate(12 43)">'+bird+'</g>'+flower(151,119,9)+'<path d="M109 97V76m-11 17 11-6 11 6zm4-9 7-5 7 5zm8 47h17" />'+[111,117,123].map(x=>`<circle cx="${x}" cy="129" r="2"/><path d="M${x-2} 135l2-4 2 4"/>`).join('')
   ],
   136:[
     '<g transform="translate(51.6 51.6) scale(.57)">'+porcelain+rotate(6,'<path d="M120 89Q74 62 120 25Q166 62 120 89Z" fill="#e5eeeb"/>'+leaf(119,76,1.1)+flower(124,51,10,blue))+flower(120,120,27,blue,12)+ring(34,blue)+'</g>',
@@ -57,6 +70,6 @@ const art={
     '<path d="M157 82Q137 55 142 82Q132 96 156 88Q176 107 174 86Q186 62 157 82L154 95M156 81l-5-12m6 12 7-11" fill="#427398"/>'
   ]
 };
-export function drawing(id,focus=-1){
-  return art[id]?.map((shape,i)=>`<g fill="${i?gold:'none'}" stroke="${i?'#9a552d':'#214f60'}" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" opacity="${focus<0||focus===i?1:.18}">${shape}</g>`).join('')||'';
+export function drawing(id,focus=-1,visible=null,chronological=false){
+  return art[id]?.map((shape,i)=>`<g fill="${i?gold:'none'}" stroke="${i?'#9a552d':'#214f60'}" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round" opacity="${visible ? (visible.includes(i)?1:chronological&&!visible.includes(0)? .14 : chronological?0:.12) : focus<0||focus===i?1:.18}">${shape}</g>`).join('')||'';
 }

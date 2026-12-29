@@ -58,6 +58,7 @@ export class ObjectDrawer{
       ${images.length>1?`<div class="object-photo-strip" aria-label="关联图像">${images.map((im,i)=>`<button data-drawer-photo="${i}" aria-pressed="${i===this.photoIndex}"><img src="${h(im.thumbnail||im.image)}" alt="图像${i+1}"></button>`).join('')}</div>`:''}
       ${summary&&!fragment&&summary!==x.title?`<section class="object-description"><h3>馆藏简述</h3><p>${h(summary)}</p></section>`:''}
       ${fieldsHTML(fields)}
+      ${x.material==='陶瓷' && x.motifEvidence?.length ? `<details class="object-notes"><summary>纹样出处</summary>${fieldsHTML(x.motifEvidence.map(({motif,hits})=>[motif,hits.map(hit=>hit.field.split('_')[0].replace('Metadata','主题词')+' · '+hit.term).join(' / ')]))}</details>` : ''}
       <details class="object-notes"><summary>编目与整理说明</summary><p>${h(x.annotation)}</p><p>${h(x.dateNote)}</p>${fieldsHTML(Object.entries(x))}</details>
       <section class="object-rights"><h3>图像与来源</h3><p>${h(x.rights||'未提供')}</p>${x.source?`<a class="text-link" href="${h(x.source)}" target="_blank" rel="noopener">馆方原始记录 ↗</a>`:''}${x.id.startsWith('cv-')?`<a class="text-link" href="data/records/${h(x.id)}.json" target="_blank" rel="noopener">原始数据文件 ↗</a>`:''}</section>`;
   }

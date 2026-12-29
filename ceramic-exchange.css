@@ -10,6 +10,41 @@
 .ex-disc [data-piece]{cursor:pointer;outline:none}
 .ex-disc [data-piece]:is(:hover,:focus-visible) path:first-child{stroke:#efd4b0}
 .ex-disc text{pointer-events:none}
+.ex-macro{position:relative;width:100%;height:100%;overflow:hidden;border-radius:50%;border:2px solid #b99762}
+.ex-disc .ex-macro img{position:absolute;width:340%;height:auto;max-width:none;top:50%;left:50%}
+
+.ex-disc .ex-engraving{pointer-events:none}
+.ex-grid .ex-left{text-align:left}
+.cf .ex-grid .ex-left button[aria-pressed=true]{box-shadow:none}
+.ex-right .ex-photo img{margin:auto}
+.ex-right>button:first-child{padding:0}
+.ex-disc [data-piece].preview path:first-child{stroke:#efd4b0}
+.ex-pin{cursor:pointer;outline:none}
+.ex-pin:is(:focus-visible,:hover) rect{stroke-width:3}
+.ex-grid .ex-left,.ex-grid .ex-right{width:min(100%,258px)}
+.ex-grid .ex-left p{font-size:15px;color:#476166;line-height:1.85}
+.ex-steps{position:relative;margin:16px 0 8px}
+.ex-steps:before{content:"";position:absolute;top:22px;bottom:36px;left:15px;border-left:1px solid #b299696e}
+.cf .ex-steps button{position:relative;display:flex;align-items:baseline;text-align:left;gap:12px;width:100%;padding:6px 0 10px;color:#205962;font-size:18px}
+.cf .ex-steps button:nth-child(2){color:#a34c2c}
+.ex-step span:first-child{font:14px/30px Georgia;text-align:center;flex:none;width:30px;border:1px solid currentColor;border-radius:50%;background:#fbfaf6}
+.ex-step em{display:block;font:14px/1.65 var(--song);color:#62655c}
+.ex-step:is(:hover,[aria-pressed=true]) span:first-child{background:#205962;color:white}
+.ex-step:nth-child(2):is(:hover,[aria-pressed=true]) span:first-child{background:#a34c2c}
+.cf .ex-left>button{border-block:1px solid var(--rule);width:100%;padding:7px;font-size:15px;letter-spacing:.14em}
+.cf .ex-left>button[aria-pressed=true]{color:#994728;background:#b68c4110}
+.ex-grid hr{border:0;border-top:1px solid var(--rule)}
+.ex-right>button[data-ex]{font-size:15px}
+.ex-right .ex-photo img{max-height:min(33vh,300px)}
+.ex-right>p{min-height:0;font-size:15px}
+.ex-right>small{display:block}
+@media(max-width:600px){
+  .cf .ex-steps button{font-size:15px;gap:6px}
+  .ex-step em{font-size:13px}
+  .ex-grid .ex-left p{font-size:14px}
+  .ex-right .ex-photo img{max-height:180px}
+}
+
 .ex-photo{position:relative;display:inline-block;line-height:0;vertical-align:middle}
 .ex-photo img{display:block;max-width:100%;max-height:min(28vh,260px);border-radius:2px}
 .ex-photo b{position:absolute;transform:translate(-50%,-50%);width:18%;aspect-ratio:1;border:2px solid #f8d892;box-shadow:0 0 0 1px #87371c,0 0 7px #24170277;border-radius:50%}
@@ -20,6 +55,8 @@
 .ex-disc [data-piece] path,.ex-disc svg g[opacity]{transition:opacity .22s,stroke .22s}
 @media(prefers-reduced-motion:no-preference){
   .ex-items,.ex-photo b{animation:ex-show .25s ease-out}
+  .ex-pin,.ex-macro,.ex-engraving{animation:ex-ink .26s ease-out}
+  @keyframes ex-ink{from{opacity:.42}to{opacity:1}}
   @keyframes ex-show{from{opacity:.2;translate:6px 0}}
 }
 .ex-right p{min-height:4em;color:#46706d}

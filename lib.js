@@ -1,4 +1,4 @@
-export const MOTIFS=['莲花','花卉','葡萄','海浪','鸟禽','几何'];
+export {TAGS as MOTIFS} from './viz-lib.js';
 export const REGIONS=['中国','土耳其','日本'];
 export const defaults=()=>({q:'',region:'',museum:'',material:'',technique:'',motif:'',from:-3500,to:2050,dates:'all',sort:'time',view:'grid'});
 export const escapeHTML=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

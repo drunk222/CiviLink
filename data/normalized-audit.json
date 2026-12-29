@@ -14,22 +14,30 @@
     "century": 349,
     "unknown": 12
   },
-  "motifTagged": 792,
+  "motifTagged": 1152,
   "motifCounts": {
-    "花卉": 441,
-    "鸟禽": 86,
-    "龙凤": 103,
-    "莲花": 90,
-    "海浪": 24,
-    "人物": 168,
-    "葡萄": 6,
-    "几何": 10
+    "花卉": 544,
+    "草木": 197,
+    "人物": 304,
+    "鸟禽": 124,
+    "几何": 108,
+    "龙凤": 127,
+    "莲花": 121,
+    "海浪": 34,
+    "兽类": 156,
+    "云纹": 45,
+    "葡萄": 7,
+    "山水": 120,
+    "水族": 27,
+    "虫蝶": 21,
+    "纹章": 13
   },
   "imagesMapped": 4312,
   "sourceCoverage": 3729,
   "materialOriginallyMissing": 1038,
-  "materialSupplemented": 432,
+  "materialSupplemented": 1005,
   "materialBasisTypes": {
+    "museum": 573,
     "category": 405,
     "title": 25,
     "editorial": 2
@@ -40,7 +48,7 @@
     "title": 29,
     "category": 63
   },
-  "materialAllMulti": 341,
+  "materialAllMulti": 404,
   "techniqueAllMulti": 450,
   "museums": {
     "the V&A": 2478,
@@ -53,15 +61,15 @@
     "澳大利亚国家博物馆": 9
   },
   "materials": {
-    "未标注": 606,
-    "纸本": 124,
-    "陶瓷": 1211,
-    "金属": 150,
-    "纺织": 1939,
-    "玉石骨角": 51,
-    "复合及其他": 99,
-    "玻璃": 68,
-    "木竹漆": 64
+    "金属": 259,
+    "纸本": 301,
+    "陶瓷": 1279,
+    "玉石骨角": 137,
+    "纺织": 1996,
+    "复合及其他": 111,
+    "玻璃": 69,
+    "木竹漆": 127,
+    "未标注": 33
   },
   "techniques": {
     "未标注": 1269,
@@ -77,6 +85,6 @@
   "duplicateRecords": 658,
   "countUnit": "官方元数据记录；并非去重后的物理藏品",
   "materialRule": "primary: first explicit match in ordered MATERIAL_RULES; materialAll uses stricter boundaries and may include several categories",
-  "motifRule": "title + Metadata only; AAT and description excluded; English terms use boundaries to avoid dragonfly/thunderbird",
+  "motifRule": "陶瓷按名称、Metadata 和馆藏描述识别题材，排除泛论与歧义词。其他材料沿用名称和 Metadata。",
   "rulesVersion": "0.4"
 }

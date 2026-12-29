@@ -63,7 +63,7 @@ function motifs(a,b,{labels,seal}){
   const only=o=>o.k.filter(i=>!common.includes(i));
   const row=(title,keys)=>'<div class="rv-motif-row"><b>'+title+'</b><div>'+(keys.map(i=>'<span>'+emblem(seal(i,false))+labels[i]+'</span>').join('')||'—')+'</div></div>';
   const list=keys=>keys.map(i=>labels[i]).join('、');
-  const note=common.length?'两件的馆藏记录都提到'+list(common)+'。':'两件在这八类纹样中没有共同标签。';
+  const note=common.length?'两件的馆藏记录都提到'+list(common)+'。':'两件器物没有相同的纹样标签。';
   const left=facts(a),right=facts(b);
   const craft=left.technique!==right.technique && ![left.technique,right.technique].includes('未标注')
     ? '左侧用到'+h(left.technique)+'，右侧用到'+h(right.technique)+'。' : '';

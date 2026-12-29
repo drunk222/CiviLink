@@ -216,6 +216,7 @@ body.ceramic-page:has(.rv-root) .site-footer {display:none}
 .rv-wheel g[role=button]:focus,
 .rv-wheel g[role=button]:focus-visible {outline:none!important}
 .rv-wheel [data-cell]:focus-visible > g > path:nth-child(2),
+.rv-wheel [data-pair]:hover > path:last-child,
 .rv-wheel [data-pair]:focus-visible > path:last-child {stroke:#ef973d;opacity:1}
 .rv-wheel [data-id]:focus-visible circle {stroke:#ad3e22;stroke-width:5}
 .rv-wheel.tracing [data-k].traced :is([data-era],[data-cell],[data-id],[data-mark]):not(.traced){opacity:.24}

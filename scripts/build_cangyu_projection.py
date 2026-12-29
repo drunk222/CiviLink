@@ -4,7 +4,7 @@
 - 读取 data/official-collection.json（既有字段，不新增事实）。
 - 对 6 个类别维度（收藏机构 / 主材料 / 主工艺 / 纹样母题 / 来源国 / 年代）的指示矩阵做
   多重对应分析（MCA, Multiple Correspondence Analysis），并分别以每个维度为「主维度」
-  将其指示列加权 3 倍后重投影（共 6 套前两维坐标）；纵轴对长尾做 signed power 压缩。
+  将其指示列加权 2 倍后重投影（共 6 套前两维坐标）；纵轴对长尾做 signed power 压缩。
 - 输出：
   data/cangyu-projection.json         6 套投影的记录点、50 个类别重心锚点与惯量（1540 × 800 设计空间）
   assets/cangyu-terrain-<dim>.png     6 张透明背景核密度等高线底图（同设计空间）
@@ -46,7 +46,7 @@ def build_categories(items):
     def motif(x):
         ms = x.get('motifs') or []
         if not ms:
-            return '无纹样'
+            return '未识别'
         if len(ms) > 1:
             return '多重母题'
         return ms[0]
@@ -95,7 +95,7 @@ PRIMARY_WEIGHT = 2.0  # 当前着色维度（主维度）的指示列权重，�
 
 
 def build_projection(items, Z, defs, cats, cat_key, active_dim):
-    """对指定主维度加权 3 倍后做 MCA，返回该主维度的展示坐标与诊断信息。"""
+    """对指定主维度加权 2 倍后做 MCA，返回该主维度的展示坐标与诊断信息。"""
     n, J = Z.shape
     Q = len(defs)
     weights = np.ones(J, dtype=np.float64)

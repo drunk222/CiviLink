@@ -1,7 +1,8 @@
 // 藏域 · 馆藏语义地形
-// 4,312 件文物按六维类别特征的 MCA 投影落在同一片纸上；50 个类别锚点可悬停、锁定，
+// 4,312 件文物按六维类别特征的 MCA 投影落在同一片纸上；类别锚点可悬停、锁定，
 // 圆点可逐个打开标本抽屉。界面遵循首页（暖纸、满幅有机画布、超大字题）与陶瓷形谱（无卡片、下划线文字控件、标本式详情）。
 import {buildWeaveModel, dateSpan, precisionLabel, museumShort} from './weave-model.js';
+import {TAGS} from './viz-lib.js';
 import {ObjectDrawer} from './object-drawer.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -39,7 +40,8 @@ const COLOR_PALETTES = {
     '铸锻': '#8a6a4d', '其他工艺': '#8d6f9e', '未标注': '#9d9990',
   },
   motif: {
-    '无纹样': '#9b9283', '花卉': '#b55b6b', '人物': '#b27a42', '龙凤': '#a8472f', '莲花': '#a76591',
+    '山水':'#438584','草木':'#778941','兽类':'#8a5a40','虫蝶':'#8d67a1',
+    '纹章':'#a97121','水族':'#346b93','云纹':'#718497','未识别': '#9b9283', '花卉': '#b55b6b', '人物': '#b27a42', '龙凤': '#a8472f', '莲花': '#a76591',
     '鸟禽': '#4f8d7f', '多重母题': '#7f669c', '几何': '#5d718d', '海浪': '#477fa3', '葡萄': '#765283',
   },
   origin: {
@@ -83,7 +85,7 @@ const LABEL_MANUAL = {
   'technique:铸锻': {s: 'l', g: 12},
   'technique:其他工艺': {s: 'r', g: 12},
   // 纹样（10）
-  'motif:无纹样': {s: 'l', g: 24},
+  'motif:未识别': {s: 'l', g: 24},
   'motif:花卉': {s: 'r', g: 12},
   'motif:人物': {s: 'r', g: 12},
   'motif:几何': {s: 'r', g: 12},
@@ -245,7 +247,7 @@ function buildAnchors() {
   }
 }
 
-// 同一六维类别组合的记录在 MCA 中坐标完全相同（4,312 条 → 558 个唯一组合）。
+// 同一六维类别组合的记录在 MCA 中坐标完全相同（4,312 条 → 590 个唯一组合）。
 // 按组合聚合为加权圆圈：位置不变，圆面积随件数增大，避免 495 条记录叠成一个点。
 function buildProfiles() {
   const model = state.model;
@@ -628,7 +630,28 @@ function renderLegend() {
   const model = state.model;
   const axis = model.axes[model.axisIndex[state.colorDim]];
   const palette = COLOR_PALETTES[state.colorDim] || {};
-  els.legendTitle.textContent = `点色 · ${axis.label}`;
+  els.legendTitle.textContent = axis.key === 'motif' ? '纹样 · 两类及以上归入多重母题' : `点色 · ${axis.label}`;
+  if (axis.key === 'motif') {
+    const select = document.createElement('select');
+    select.className = 'cy-ceramic-index';
+    select.setAttribute('aria-label', '按题材查全部陶瓷，含多重母题');
+    const groups = new Map([...TAGS, '未识别'].map(tag => [tag, []]));
+    let total = 0;
+    model.records.forEach(({item}, index) => {
+      if (item.material !== '陶瓷') return;
+      total++;
+      for (const tag of item.motifs.length ? item.motifs : ['未识别']) groups.get(tag)?.push(index);
+    });
+    select.add(new Option('陶瓷纹样名录', ''));
+    for (const [tag, members] of groups) select.add(new Option(tag+' · '+members.length+' 条', tag));
+    select.onchange = () => {
+      const tag = select.value;
+      if (!tag) return;
+      openLegacyResults({members:groups.get(tag), label:'全部陶瓷 '+fmt(total)+' 条　/　'+tag});
+      select.value = '';
+    };
+    els.legendTitle.prepend(select);
+  }
   els.legend.setAttribute('aria-label', `点色图例：${axis.label}，点击锁定类别`);
   els.legend.innerHTML = '';
   state.legendButtons = [];
@@ -1177,7 +1200,7 @@ function fillDrawer(index, position, total) {
   const tech = item.techniqueAll && item.techniqueAll.length > 1
     ? item.techniqueAll.join(' · ')
     : (item.technique || '未标注');
-  const motifs = item.motifs && item.motifs.length ? item.motifs.join(' · ') : '无纹样';
+  const motifs = item.motifs && item.motifs.length ? item.motifs.join(' · ') : '未识别';
   const rows = [
     ['收藏机构', item.museum || '未标注'],
     ['主材料', mat],
@@ -1278,7 +1301,7 @@ function renderLegacyResults() {
   if (!profile || !els.legacyResultsList) return;
   const members = profile.members;
   const rows = members.slice(0, state.legacyResultsLimit);
-  els.legacyResultsKicker.textContent = '馆藏总览　/　' + legacyRankText(profile);
+  els.legacyResultsKicker.textContent = '馆藏总览　/　' + (profile.label || legacyRankText(profile));
   els.legacyResultsTitle.textContent = `器物名录 · ${fmt(members.length)} 条`;
   els.legacyResultsSummary.textContent = members.length===1?'点击图片，查看馆藏详情':'选择一件藏品，查看馆藏详情';
   if (!rows.length) {

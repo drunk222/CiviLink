@@ -428,6 +428,15 @@ body.is-ready .cy-shell { opacity: 1; }
 }
 .cy-clear:hover { color: var(--cy-red); border-color: var(--cy-red); }
 
+.cy-ceramic-index {
+  background: transparent;
+  color: var(--cy-ink);
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  font: inherit;
+  margin-right: 1em;
+  cursor: pointer;
+}
 .cy-legend-wrap {
   display: flex;
   align-items: center;

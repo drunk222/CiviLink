@@ -5,7 +5,7 @@ export const museumColor=m=>PALETTE[MUSEUMS.indexOf(m)]||'#899283';
 export const MATERIALS=['陶瓷','纺织','纸本','金属','玻璃','木竹漆','玉石骨角','复合及其他','未标注'];
 export const MAT_COLORS=['#527c91','#bb8c78','#b8a874','#738e80','#93b8b8','#94785d','#a0ab80','#91879b','#b7bdb0'];
 export const TECHNIQUES=['织绣','烧造施釉','彩绘印刷','雕刻镶嵌','铸锻','其他工艺','未标注'];
-export const TAGS=['莲花','花卉','鸟禽','龙凤','几何','人物','葡萄','海浪'];
+export const TAGS=['莲花','花卉','鸟禽','葡萄','人物','龙凤','海浪','几何','山水','草木','兽类','虫蝶','纹章','水族','云纹'];
 export const DOMAIN=[-3500,2050];
 export const dateKnown=x=>Number.isFinite(x.start)&&Number.isFinite(x.end);
 export const yearLabel=y=>y<0?`前${Math.abs(y)}`:`${y}`;

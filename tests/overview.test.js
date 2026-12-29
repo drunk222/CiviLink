@@ -53,7 +53,7 @@ test('overview follows the standalone demo UI with cleaned copy and no jump link
   assert.ok(!html.includes('cy-topnav') && !html.includes('cy-d-link') && !html.includes('href="index.html') && !html.includes('href="weave.html'));
   assert.ok(html.includes('id="cy-results"') && html.includes('id="cy-results-list"') && html.includes('id="cy-results-more"') && html.includes('id="cy-results-close"'), 'legacy results sidebar markup is present for settlement clicks');
   const note=html.slice(html.indexOf('class="cy-edge-note"'), html.indexOf('id="cy-labels"'));
-  assert.ok(note.includes('读图 · VISUAL ENCODING') && note.includes('558 组') && note.includes('2 倍加权重新投影') && note.includes('等高线为密度轮廓'), 'edge reading note explains the visual encoding without blocking the map');
+  assert.ok(note.includes('读图 · VISUAL ENCODING') && note.includes('590 组') && note.includes('2 倍加权重新投影') && note.includes('等高线为密度轮廓'), 'edge reading note explains the visual encoding without blocking the map');
   assert.ok(!/<svg\b/.test(html), 'brand icon from the demo title bar is removed in favor of the plain wordmark');
   // 说明文案保持清理后的状态
   for (const gone of ['cy-sub', '主维度加权 ×2', '切换着色即按该维度加权重新投影', '点击重心锚点锁定类别']) {

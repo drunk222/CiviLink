@@ -9,7 +9,7 @@ test('形谱逐条覆盖陶瓷记录，独立保留缺失年代',()=>{
  assert.equal(rows.length,1279);
  assert.deepEqual(new Set(Object.keys(data)),new Set(rows.map(x=>x.mainId)));
  assert.equal(rows.filter(x=>period(x)===8).length,3);
- assert.equal(rows.filter(x=>x.motifs.includes('花卉')).length,178);
+ assert.equal(rows.filter(x=>x.motifs.includes('花卉')).length,281);
  assert.equal(period({start:960,end:1279}),3);
  assert.equal(period({start:1280,end:1280}),4);
 });
@@ -47,7 +47,7 @@ test('轮廓样本、截面和五段边界可复核',()=>{
 test('四类实测尺寸与花卉检索',()=>{
  const sample=rows.filter(x=>['瓶','碗','盘碟','壶罐'].includes(data[x.mainId][0])&&data[x.mainId][1]&&data[x.mainId][2]);
  assert.equal(sample.length,229);
- assert.equal(rows.filter(x=>data[x.mainId][0]==='瓶'&&x.motifs.includes('花卉')).length,39);
+ assert.equal(rows.filter(x=>data[x.mainId][0]==='瓶'&&x.motifs.includes('花卉')).length,64);
 });
 
 test('范围带采用插值四分位数，稀少样本不冒充时期分布',()=>{
@@ -94,8 +94,8 @@ import measures from '../camau-data.js';
 test('沉船组采用不同馆藏号，筛选时分子和分母同步变化',()=>{
  const group=rows.filter(inWreck);
  assert.equal(new Set(group.map(x=>x.accession)).size,85);
- assert.deepEqual(countBowls(rows,false),[87,192]);
- assert.deepEqual(countBowls(rows,true),[2,107]);
+ assert.deepEqual(countBowls(rows,false),[91,192]);
+ assert.deepEqual(countBowls(rows,true),[6,107]);
  assert.ok(group.every(x=>x.summary.toLowerCase().includes('ca mau')&&x.motifs.includes('人物')));
 });
 test('色环的二十四个扇区与整幅读数一致',()=>{

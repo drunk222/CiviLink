@@ -11,7 +11,7 @@ export function filterAnalysis(items,filters={},geo,ignore=[]){
     const known=dateKnown(x),entry=geo?.byId.get(x.id);
     if(f.dates==='unknown'&&known||f.dates==='known'&&!known)return false;
     if(f.from!==null||f.to!==null){if(!known||x.start>(f.to??ANALYSIS_DOMAIN[1])||x.end<(f.from??ANALYSIS_DOMAIN[0]))return false;}
-    return (!q||[x.title,x.originalTitle,x.mainId,x.accession,x.museum,x.region,x.summary].join(' ').toLowerCase().includes(q))&&(!f.material||x.material===f.material)&&(!f.museum||x.museum===f.museum)&&(!f.motif||(f.motif==='未识别纹样'?!x.motifs?.length:x.motifs?.includes(f.motif)))&&(!f.place||entry?.refs.some(r=>r.country===f.place||r.id===f.place))&&(!f.collection||MUSEUM_REGIONS[x.museum]===f.collection)&&(!f.relation||entry?.relations.some(r=>r.key===f.relation))&&(f.century===null||centuryKey(x)===f.century)&&(!allowed||allowed.has(x.id));
+    return (!q||[x.title,x.originalTitle,x.mainId,x.accession,x.museum,x.region,x.summary,x.motifs].join(' ').toLowerCase().includes(q))&&(!f.material||x.material===f.material)&&(!f.museum||x.museum===f.museum)&&(!f.motif||(f.motif==='未识别纹样'?!x.motifs?.length:x.motifs?.includes(f.motif)))&&(!f.place||entry?.refs.some(r=>r.country===f.place||r.id===f.place))&&(!f.collection||MUSEUM_REGIONS[x.museum]===f.collection)&&(!f.relation||entry?.relations.some(r=>r.key===f.relation))&&(f.century===null||centuryKey(x)===f.century)&&(!allowed||allowed.has(x.id));
   });
 }
 export function timeBins(items,step=100){

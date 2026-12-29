@@ -6,6 +6,7 @@ import { formEra, distance, range, eras as E } from "./form-model.js";
 import { escapeHTML as esc } from "./lib.js";
 const types = ["瓶", "碗", "盘碟", "壶罐", "其余"],
   crafts = ["烧造施釉", "彩绘印刷", "雕刻镶嵌", "其他工艺", "未标注"];
+import {TAGS as T} from './viz-lib.js';
 const examples = [
   [14600, 22771],
   [50065, 58989],
@@ -21,7 +22,7 @@ const C = ["#557994", "#287b7a", "#83a573", "#bb8d41", "#b65538", "#7d5364"],
   G = "#d7ae68",
   P = "#fcf4dd",
   R = "#af4227",
-  T = ["莲花", "花卉", "鸟禽", "葡萄", "人物", "龙凤", "海浪", "几何"],
+
   L = [
     "小展幅",
     "微撇",
@@ -182,6 +183,17 @@ function art(i) {
     rep(12, () =>
       ink("M0-35L8-23L0-13L-8-23ZM0-30L4-23L0-19L-4-23Z", "#357274"),
     ) + flower(8, 14),
+    dot(15,-18,6,G) + ink("M-32 8L-13-23L2 3L11-10L31 12M-23-7L-14-13L-9-8L-5-11M-29 13H-7M-21 20H-9M-6 24H19M2 12L7 18H19L25 12ZM12 12V-1L19 9H12"),
+    group("rotate(24)",ink("M0 32Q-5 4 0-26M-2 16L-20 1M-2 6L18-6M-2-6L-16-18",G,2)+
+      group("translate(0 -7)",leaf)+group("translate(-2 16) rotate(-56)",leaf)+group("translate(-2 6) rotate(55)",leaf)+group("translate(-2 -6) rotate(-48)",leaf)),
+    ink("M-3 28Q-4 15-11 4L-8-9L0-15L8-9L11 4Q4 15 3 28L0 30Z","#38716d")+
+      seq(2,k=>group("scale("+ (k?1:-1)+" 1)",ink("M5-10Q21-24 10-31M13-21L22-26M10-16L27-17L29-22M9-4Q18-14 28-8Q23 3 11 1M4 5L8 2","none",2)+dot(6,5,2,G)))+dot(0,23,3,G),
+    seq(2,k=>group("scale("+ (k?1:-1)+" 1)",ink("M1-7Q18-28 30-19Q35-4 17 3Q31 18 14 25Q4 25 1 7Z","#38716d")+ink("M1-6L26-16L18-4L1 3L16 4L12 19ZM0-8Q4-24 9-26")+dot(14,12,3,G)))+path("M0-9V14",G,4),
+    ink("M0-19Q10-14 23-18V1Q20 19 0 31Q-20 19-23 1V-18Q-10-14 0-19Z","#38716d",2)+
+      path("M-12-21L-15-30L-5-24L0-33L5-24L15-30L12-21ZM-21-3H-4V-16H4V-3H21L19 4H4V25L0 28L-4 25V4H-19Z",G,1,G),
+    ink("M-31 0Q-12-22 15-3L30-15Q24 0 30 15L15 3Q-12 22-31 0ZM-15-9Q-7 0-15 9M-8-10Q0-23 10-16L6-8M-8 10L3 18L7 9","#38716d")+dot(-21,-2,2.5,G)+seq(3,k=>group("translate("+ (k*6-8)+" 0)",ink("M0-6Q7-3 0 0Q7 3 0 6"))),
+    ink("M-30 7Q-36-7-20-9C-19-30 13-29 12-9C30-15 35 10 17 10H-20Q-28 10-30 7ZM-17 4C-29-1-11-10-11-2M-5 4C19-14-12-24-11-10M9 4Q22-8 24 3","none",2)+path("M-23 16H14Q27 16 22 21Q17 25 14 20M-17 23H5",G,2),
+
   ][i];
 }
 
@@ -272,7 +284,7 @@ function seal(i, active) {
         path("M-25-20l-8-2M-20-13Q-36 0-24 12Q-16 15-21 8", G, 1.3),
       dot(-13, -20, 6, G) +
         seq(8, (k) => dot(k * 5 - 22, -9 - Math.sin(k) * 4, 1, P)),
-      rep(12, () => dot(0, -23, 2, G)),
+      rep(12, () => dot(0, -23, 2, G)), ...Array(7).fill(""),
     ][i]
   );
 }
@@ -280,7 +292,7 @@ const defs =
   '<defs><linearGradient id="celadon-glaze"><stop stop-color="#658f91"/><stop offset=".23" stop-color="#c2d6cb"/><stop offset=".42" stop-color="#fffbed"/><stop offset=".7" stop-color="#d0e1d8"/><stop offset="1" stop-color="#679398"/></linearGradient><clipPath id="rv-disc"><circle r="29"/></clipPath></defs>';
 function photo(x, r, a) {
   return group(
-    tr(r, a),
+    tr(r, a)+" scale(.72)",
     '<g data-id="' +
       x.id +
       '" data-tip="查看 ' +
@@ -434,12 +446,23 @@ export function mountSpectrum(root, study) {
       ]
         .filter(Boolean)
         .join(" · ");
+    const threshold = 15;
+    const linkStroke = (d,kind,n) => {
+      const faint = kind==="overview" && n<threshold;
+      const color = kind==="extra" ? "#61daca" : kind==="selected" ? "#ffdb87" : faint ? "#426678" : G;
+      const width = kind==="selected" ? 6 : kind==="extra" ? 2.3+4*Math.sqrt(n/filtered.length) : 1+Math.sqrt(n)*.77;
+      return path(d,color,width,"none",faint ? 'opacity=".42"' : kind==="overview" ? 'opacity=".88"' : 'opacity="1"');
+    };
+    const hint = !sel.length
+      ? (mode ? "两种纹样同现至少 15 条" : "两种形状同现至少 "+threshold+" 件") + "，用金线标出。线越粗，数量越多。"
+      : !filtered.length ? "暂无共同记录，点已选项可取消。"
+      : mode ? "金线连接已选纹样。点击青绿线，可再选一种。" : "金线连接已选形状。点青绿线，可再选一种。";
     $(".rv-read").innerHTML =
       (mode ? "" : '<div class="rv-types" role="group" aria-label="选择器类">'+atlases.map((a,t)=>btn("vessel:"+t,'<svg viewBox="-16 -16 32 32">'+kind(t)+'</svg>'+a.name,t===vessel)).join("")+'</div>')+
-      "<h3>" + (caption || (mode ? "八种纹样" : atlas.title)) +
+      "<h3>" + (caption || (mode ? T.length+" 类纹样" : atlas.title)) +
       "</h3><strong>" + filtered.length + " <small>/ " + rows.length + (mode ? " 条" : " 件") +
       "</small></strong><p>" +
-      (mode ? "点金线，查看同时带有两种纹样的器物。" : "每个部位可选一种形状，再点一次取消。") +
+      hint +
       "</p>" +
       (mode || !sel.length ? "" : suggestNext(filtered,sel)) +
       btn("clear", "重置 ↺") +
@@ -448,7 +471,7 @@ export function mountSpectrum(root, study) {
       "<small>年代　" +
       "由内向外" +
       "</small>" +
-      (mode ? '<div class="rv-mark-key">外圈每个点对应一条记录，颜色表示年代。</div>' : "") +
+      (mode ? '<div class="rv-mark-key">外圈每点一条，颜色表示年代。数字为当前匹配数 / 该纹样总数。</div>' : "") +
       E.map((t, e) =>
         btn(
           "era:" + e,
@@ -491,103 +514,52 @@ export function mountSpectrum(root, study) {
         : vessel ? '<div class="rv-coverage"><small>可辨样本 / '+rows.length+' 件</small>'+names.map((name,p)=>{const count=rows.filter(x=>x.k[p]!=null).length;return '<div>'+name+'<span><b style="width:'+count/rows.length*100+'%"></b></span>'+count+'</div>'}).join('')+'</div>' : "");
     let svg =
       defs +
-      (mode ? dot(0, 0, 508, "none", "#ae9569") : "") +
+      (mode ? dot(0, 0, 493, "none", "#ae9569") : "") +
       dot(0, 0, 209, B, "#c59d58", 3) +
       dot(0, 0, 155, "#0d2f43", G) +
       dot(0, 0, 135, "none", "#40606a") +
       dot(0, 0, 85, "none", "#40606a") +
-      (mode ? dot(0, 0, 45, "none", "#40606a") : flower(10, 37));
+      dot(0, 0, 45, "none", "#40606a");
+    const unit = mode ? " 条" : " 件";
     let links = "";
-    if (!mode) {
-      let counts = {};
-      for (let x of pool) {
-        for (let j = 0; j < names.length-1; j++) {
-          if(x.k[j]==null||x.k[j+1]==null) continue;
-          let k = x.k[j] + "," + x.k[j + 1];
-          counts[k] ??= [];
-          counts[k].push(x);
-        }
+    {
+      // A single extension per candidate reflects the full intersection.
+      const matchesByTag = labels.map((_, k) => filtered.filter(x => match(x,k)).length);
+      const distance = (i,j) => Math.min(Math.abs(i-j), N-Math.abs(i-j));
+      const edges = [];
+      function add(i,j,n,kind) {
+        if (!n) return;
+        const selected = kind === "selected", extra = kind === "extra";
+        const tip = extra ? "再选"+labels[j]+" · "+n+" / "+filtered.length+unit
+          : selected ? "同时含全部已选"+(mode?"纹样":"形状")+" · "+n+unit
+          : labels[i]+" × "+labels[j]+" · "+n+unit;
+        const [x,y] = pt(148,A(i)), [u,v] = pt(148,A(j));
+        const bend = extra ? Math.max(.12,.44-.08*distance(i,j)) : .23;
+        const d = "M"+[x,y]+" Q"+[bend*(x+u),bend*(y+v)]+" "+[u,v];
+        edges.push({selected,n,html:'<g data-pair="'+i+','+j+'" data-link="'+kind+'" data-tip="'+tip+'">'+
+          path(d,"transparent",13)+linkStroke(d,kind,n)+"</g>"});
       }
-      // Scale dense groups within their own atlas so smaller links stay visible.
-      const lineWidth = n => vessel ? 1 + Math.sqrt(n)*2.3 : n*1.25;
-      for (let [key, items] of Object.entries(counts)) {
-        let [i, j] = key.split(",").map(Number),
-          n = items.filter(active).length;
-        let d =
-          "M" +
-          pt(148, A(i)) +
-          " C" +
-          pt(63, A(i) + 9) +
-          " " +
-          pt(63, A(j) - 9) +
-          " " +
-          pt(148, A(j));
-        links +=
-          '<g data-pair="' +
-          key +
-          '" data-tip="' +
-          labels[i] +
-          " × " +
-          labels[j] +
-          " · " +
-          n +
-          " / " +
-          items.length +
-          '">' +
-          path(d, "transparent", 14) +
-          path(d, "#73b5b1", lineWidth(items.length), "none", 'opacity=".32"') +
-          (n
-            ? path(
-                d,
-                sel.length
-                  ? "#ffcc76"
-                  : ["#e3ba75", "#89cdc1", "#ef9673", "#88b5df"][
-                      Math.floor(i / 3)
-                    ],
-                lineWidth(n),
-                "none",
-                'opacity=".8"',
-              )
-            : "") +
-          "</g>";
+      if (!sel.length) {
+        for(let i=0;i<N;i++) for(let j=i+1;j<N;j++)
+          add(i,j,pool.filter(x=>match(x,i) && match(x,j)).length,"overview");
+      } else if (filtered.length) {
+        sel.forEach((i,index)=>sel.slice(index+1).forEach(j=>add(i,j,filtered.length,"selected")));
+        matchesByTag.forEach((n,j)=>{
+          if (!n || sel.includes(j)) return;
+          const nearest = sel.reduce((a,b)=>distance(a,j)<=distance(b,j)?a:b);
+          add(nearest,j,n,"extra");
+        });
       }
-    } else {
-      for (let i = 0; i < 8; i++)
-        for (let j = i + 1; j < 8; j++) {
-          let items = subs[i].filter((x) => match(x, j)),
-            n = items.length;
-          if (!n) continue;
-          let lit = items.some(active),
-            d = "M" + pt(148, A(i)) + "Q0 0 " + pt(148, A(j));
-          links +=
-            '<g data-pair="' +
-            i +
-            "," +
-            j +
-            '" data-tip="' +
-            T[i] +
-            " × " +
-            T[j] +
-            " · " +
-            n +
-            ' 条">' +
-            path(d, "transparent", 15) +
-            path(
-              d,
-              lit ? G : "#365868",
-              1.2 + Math.sqrt(n) * 1.65,
-              "none",
-              'opacity=".88"',
-            ) +
-            "</g>";
-        }
+      links = edges.sort((a,b)=>a.selected-b.selected || a.n-b.n).map(e=>e.html).join("");
     }
     svg += links;
+    const narrowed = mode && (sel.length || era >= 0 || category >= 0);
     for (let i = 0; i < N; i++) {
       let a = A(i),
         hit = sel.includes(i),
         bucket = subs[i],
         n = bucket.filter(active).length,
+        totalTags = narrowed ? rows.filter(x=>match(x,i)).length : bucket.length,
         all = base.filter((x) => match(x, i)),
         partIndex = Math.floor(i / 3),
         col = hit ? R : !mode ? partColors[partIndex] : i % 2 ? "#32656c" : "#215065",
@@ -597,15 +569,16 @@ export function mountSpectrum(root, study) {
         '<g data-k="' +
         i +
         '" data-tip="' +
+        (narrowed ? labels[i]+" · 当前 "+filtered.length+" 条中有 "+n+" 条，全部 "+totalTags+" 条" :
         (mode ? "" : names[partIndex]+" · ") + labels[i] + (mode?"":" · "+(vessel?atlas.notes[i]:explain(i))) +
         " · " +
         bucket.length + (mode ? " 条" : " 件") +
-        (n === bucket.length ? "" : "，其中选中 " + n + (mode ? " 条" : " 件")) + '">' +
+        (n === bucket.length ? "" : "，其中选中 " + n + (mode ? " 条" : " 件"))) + '">' +
         arc(352, lo, hi, hit ? "#f2dfc8" : !mode ? partWash[partIndex] : i % 2 ? "#e5ede7" : "#f1eddd", 291) +
         arc(181, lo, hi, col, 48) +
         arc(210, lo, hi, hit ? R : G, 2, 'class="edge"') +
-        dot(...pt(148, a), 5 + Math.sqrt(n) * 0.68, n ? G : B, P, 1.3);
-      svg += txt(181, a, labels[i], mode ? 26 : 19, P);
+        dot(...pt(148, a), 5 + Math.sqrt(n) * 0.68, n ? (sel.length && !hit ? "#61daca" : G) : B, P, 1.3);
+      svg += txt(181, a, labels[i], mode ? 20 : 19, P);
       for (let e = 0; e < 6; e++) {
         let total = mode ? epochs[e].length : epochs[e].filter(x=>x.k[Math.floor(i/3)]!=null).length,
           num = all.filter((x) => x.e === e).length,
@@ -650,45 +623,49 @@ export function mountSpectrum(root, study) {
             ">" +
             group(
               "rotate(" + theta + ")",
-              path("M0-306v-82", "transparent", 40) +
-                path("M0-310v-49", "#d5d5c6", 22) +
-                (n ? path("M0-310v-" + h, palette[j], 22) : "") +
+              path("M0-306v-82", "transparent", 22) +
+                path("M0-310v-49", "#d5d5c6", 16) +
+                (n ? path("M0-310v-" + h, palette[j], 16) : "") +
                 (facet === "type"
-                  ? group("translate(0 -374) rotate(" + -theta + ")", kind(j))
+                  ? group("translate(0 -374) rotate(" + -theta + ") scale(.78)", kind(j))
                   : txt(372, 0, "", 15)),
             ) +
             (facet !== "type" ? txt(373, theta, n, 16) : "") +
             "</g>"
           );
         });
-        svg += group(tr(446, a), seal(i, hit));
-        const pics = examples[i]
+        svg += group(tr(444, a)+" scale(.78)", seal(i, hit));
+        const pics = (examples[i]||[])
           .map((id) => bucket.find((x) => x.id === id))
           .filter(Boolean);
         for (const x of bucket) {
           if (pics.length >= 2) break;
           if (!pics.includes(x)) pics.push(x);
         }
-        svg += pics.map((x, j) => photo(x, 432, a + (j ? 14 : -14))).join("");
+        svg += pics.map((x, j) => photo(x, 444, a + (j ? 8.65 : -8.65))).join("");
         let list = bucket.slice().sort((x, y) => x.e - y.e);
         svg += list
           .map((x, j) =>
             '<g data-mark="'+x.id+'" data-tip="'+labels[i]+' · '+E[x.e]+' · '+types[x.type]+' '+x.id+(active(x)?'':' · 未匹配')+'">'+dot(
               ...pt(
-                512 + Math.floor(j / 48) * 6,
+                498 + Math.floor(j / 30) * 5.3,
                 lo +
-                  ((hi - lo) * ((j % 48) + 0.5)) /
-                    Math.min(48, list.length - Math.floor(j / 48) * 48),
+                  ((hi - lo) * ((j % 30) + 0.5)) /
+                    Math.min(30, list.length - Math.floor(j / 30) * 30),
               ),
-              2.5,
+              2.15,
               active(x) ? C[x.e] : "#d7cbb9",
             )+'</g>',
           )
           .join("");
-        svg += txt(552, a, bucket.length, 20, hit ? R : B);
+        svg += narrowed
+          ? '<g class="rv-count">'+txt(Math.abs(Math.sin(a*Math.PI/180))>.92 ? 589 : 570,a,n+" / "+totalTags,21,hit ? R : n ? "#156961" : "#89857d")+"</g>"
+          : txt(561, a, bucket.length, 20, B);
       } else {
         svg += group(tr(415,a),glyph(i,hit));
-        svg += txt(328,a,bucket.length+" 件",22,hit?R:B);
+        svg += sel.length || era>=0
+          ? '<g class="rv-count">'+txt(328,a,n+" / "+bucket.length,20,hit ? R : n ? "#156961" : "#89857d")+"</g>"
+          : txt(328,a,bucket.length+" 件",22,B);
       }
       svg += "</g>";
     }
@@ -698,7 +675,7 @@ export function mountSpectrum(root, study) {
   }
   function draw(svg) {
     $(".rv-wheel").innerHTML =
-      '<svg viewBox="-570 -570 1140 1140" text-anchor="middle" stroke-linejoin="round" aria-label="陶瓷形谱">' +
+      '<svg viewBox="'+(mode ? '-628 -610 1256 1220' : '-590 -590 1180 1180')+'" text-anchor="middle" stroke-linejoin="round" aria-label="陶瓷形谱">' +
       svg +
       "</svg>";
     $(".rv-wheel")
@@ -706,8 +683,8 @@ export function mountSpectrum(root, study) {
         "[data-id],[data-k],[data-pair],[data-cell]",
       )
       .forEach((g) => {
-        g.setAttribute("role", "button");
-        g.setAttribute("tabindex", 0);
+        g.setAttribute("role", g.dataset.link==="selected" ? "img" : "button");
+        if(g.dataset.link!=="selected") g.setAttribute("tabindex", 0);
         g.setAttribute("aria-label", g.dataset.tip);
       });
   }
@@ -807,7 +784,8 @@ export function mountSpectrum(root, study) {
     if (d.k) return pick(+d.k);
     if (d.pair) {
       const pair = d.pair.split(",").map(Number);
-      sel = mode ? pair : [...sel.filter(k => !pair.some(i=>Math.floor(i/3)===Math.floor(k/3))), ...pair];
+      if (d.link === "selected") return;
+      sel = d.link==="extra" ? [...sel,pair[1]] : pair;
     }
     if (d.cell) {
       const [i, j] = d.cell.split(",").map(Number);

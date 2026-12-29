@@ -39,7 +39,8 @@ const MUSEUM_SHORT = {
 };
 const MATERIAL_ORDER = ['纺织', '陶瓷', '纸本', '金属', '玉石骨角', '木竹漆', '复合及其他', '玻璃', '未标注'];
 const TECHNIQUE_ORDER = ['织绣', '烧造施釉', '彩绘印刷', '雕刻镶嵌', '铸锻', '其他工艺', '未标注'];
-const MOTIF_ORDER = ['无纹样', '花卉', '人物', '龙凤', '莲花', '鸟禽', '多重母题', '几何', '海浪', '葡萄'];
+import {TAGS} from './viz-lib.js';
+const MOTIF_ORDER = ['未识别', ...TAGS, '多重母题'];
 const ERA_ORDER = ['前3500—前1', '1—999', '1000—1499', '1500—1799', '1800—1999', '2000—2099', '无年代'];
 const TOP_COUNTRIES = ['中国', '埃及', '法国', '英国', '伊朗', '德国'];
 
@@ -124,7 +125,7 @@ export function eraOf(item) {
 
 export function motifOf(item) {
   const motifs = (item?.motifs || []).filter(Boolean);
-  if (!motifs.length) return '无纹样';
+  if (!motifs.length) return '未识别';
   if (motifs.length > 1) return '多重母题';
   return MOTIF_ORDER.includes(motifs[0]) ? motifs[0] : '多重母题';
 }

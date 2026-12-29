@@ -1,6 +1,7 @@
 """Normalize every official row, preserving provenance and unknown values. No network."""
 import json, re, collections
 from pathlib import Path
+from ceramic_motifs import enrich, stats
 ROOT=Path(__file__).resolve().parents[1]
 def clean(v):
     s=str(v).strip() if v is not None else ''
@@ -114,6 +115,7 @@ for index,r in enumerate(rows):
         start=start,end=end,rawStart=rawstart,rawEnd=rawend,dateNote=date_note,dateRule=date_rule,datePrecision=date_precision,dateLabel=clean(r['年代']) or clean(r['时代']) or '年代未标注',originalDate=clean(r['年代']),
         motifs=motifs,motifEvidence=evidence,source=source,rawIndex=index,image=images.get(clean(r['Main_ID']),{}).get('image'),thumbnail=images.get(clean(r['Main_ID']),{}).get('thumbnail'),images=images.get(clean(r['Main_ID']),{}).get('images',[]),rights=clean(r['版权声明']) or '原表未提供版权说明',summary=clean(r['描述_ZN'])[:700],
         annotation='数据来自ChinaVis官方表。中文字段包含机器翻译；补全依据与纹样主题来源可在下方查看。',retrievedAt='2026-11-08'))
+    enrich(items[-1],r)
 accession_counts=collections.Counter(f"{x['museum']}|{x['accession']}" for x in items if x['accession']);seen=collections.Counter()
 for x in items:
     key=f"{x['museum']}|{x['accession']}" if x['accession'] else None
@@ -122,10 +124,11 @@ for x in items:
     x['duplicateIndex']=seen[key] if key else 1;x['duplicatePrimary']=bool(key and x['duplicateGroupSize']>1 and x['duplicateIndex']==1)
 if len(items)!=4312 or len({x['id'] for x in items})!=4312:raise ValueError(f'Expected 4312 unique official records, got {len(items)}')
 (ROOT/'data/official-collection.json').write_text(json.dumps(items,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
-audit=dict(records=len(items),dated=sum(x['start'] is not None and x['end'] is not None for x in items),rawMissingDates=sum(x['rawStart'] is None or x['rawEnd'] is None for x in items),normalizedDates=sum(x['dateRule']=='ad-made' for x in items),dateConflictsPending=sum(x['dateRule']=='pending' for x in items),bcNormalized=sum(x['dateRule'] in ('bc-range','bc-year','bc-century') for x in items),bcSignConflicts=sum('BC' in (x['originalDate'] or '').upper() and x['rawStart'] is not None and x['rawStart']>0 for x in items),bcEndpointConflicts=sum(x['dateRule']=='bc-range' for x in items),centuryExpanded=sum(x['dateRule']=='bc-century' for x in items),datePrecision=dict(collections.Counter(x['datePrecision'] for x in items)),motifTagged=sum(bool(x['motifs']) for x in items),motifCounts=dict(collections.Counter(m for x in items for m in x['motifs'])),
+audit=dict(records=len(items),dated=sum(x['start'] is not None and x['end'] is not None for x in items),rawMissingDates=sum(x['rawStart'] is None or x['rawEnd'] is None for x in items),normalizedDates=sum(x['dateRule']=='ad-made' for x in items),dateConflictsPending=sum(x['dateRule']=='pending' for x in items),bcNormalized=sum(x['dateRule'] in ('bc-range','bc-year','bc-century') for x in items),bcSignConflicts=sum('BC' in (x['originalDate'] or '').upper() and x['rawStart'] is not None and x['rawStart']>0 for x in items),bcEndpointConflicts=sum(x['dateRule']=='bc-range' for x in items),centuryExpanded=sum(x['dateRule']=='bc-century' for x in items),datePrecision=dict(collections.Counter(x['datePrecision'] for x in items)),
     imagesMapped=sum(bool(x['image']) for x in items),sourceCoverage=sum(bool(x['source']) for x in items),materialOriginallyMissing=sum(not clean(r.get('材质_EN')) and not clean(r.get('材质_ZN')) for r in rows),materialSupplemented=sum(bool(x['materialBasis']) for x in items),materialBasisTypes=dict(collections.Counter(b.get('type','unknown') for x in items for b in x['materialBasis'])),techniqueOriginallyMissing=sum(not clean(r.get('技法_EN')) and not clean(r.get('技法_ZN')) for r in rows),techniqueSupplemented=sum(bool(x['techniqueBasis']) for x in items),techniqueBasisTypes=dict(collections.Counter(b.get('type','unknown') for x in items for b in x['techniqueBasis'])),materialAllMulti=sum(len(x['materialAll'])>1 for x in items),techniqueAllMulti=sum(len(x['techniqueAll'])>1 for x in items),
     museums=dict(collections.Counter(x['museum'] for x in items)),materials=dict(collections.Counter(x['material'] for x in items)),techniques=dict(collections.Counter(x['technique'] for x in items)),
     repeatedAccessionRows=sum(n-1 for (m,a),n in collections.Counter((x['museum'],x['accession']) for x in items if x['accession']).items() if n>1),duplicateGroups=sum(1 for n in accession_counts.values() if n>1),duplicateRecords=sum(n for n in accession_counts.values() if n>1),
-    countUnit='官方元数据记录；并非去重后的物理藏品',materialRule='primary: first explicit match in ordered MATERIAL_RULES; materialAll uses stricter boundaries and may include several categories',motifRule='title + Metadata only; AAT and description excluded; English terms use boundaries to avoid dragonfly/thunderbird',rulesVersion='0.4')
+    countUnit='官方元数据记录；并非去重后的物理藏品',materialRule='primary: first explicit match in ordered MATERIAL_RULES; materialAll uses stricter boundaries and may include several categories',rulesVersion='0.4')
+audit.update(stats(items))
 (ROOT/'data/normalized-audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2),encoding='utf-8')
 print(json.dumps(audit,ensure_ascii=True))

@@ -1,5 +1,6 @@
 // Specific subjects precede the general flower label. Each record occupies one tile.
-export const ATLAS_MOTIFS=['葡萄','莲花','龙凤','鸟禽','人物','海浪','几何','花卉'];
+import {TAGS} from './viz-lib.js';
+export const ATLAS_MOTIFS=[...new Set(['葡萄','莲花','龙凤','鸟禽','人物','海浪','几何',...TAGS])];
 export const ATLAS_COLORS=['红','橙','黄','绿','青','蓝','紫','玫红','素色','色彩待计算'];
 export const primaryMotif=item=>ATLAS_MOTIFS.find(m=>item.motifs?.includes(m))||'未识别纹样';
 export function colorGroup(color){
@@ -37,7 +38,7 @@ export function fitAtlas(layout,width,height,padding=12){
 }
 export function atlasMatches(item,{query='',motif='',material='',museum=''}={}){
   const q=query.trim().toLowerCase();
-  return (!q||[item.title,item.originalTitle,item.id,item.mainId,item.accession,item.museum].join(' ').toLowerCase().includes(q))&&(!motif||(motif==='未识别纹样'?!item.motifs?.length:item.motifs?.includes(motif)))&&(!material||item.material===material)&&(!museum||item.museum===museum);
+  return (!q||[item.title,item.originalTitle,item.id,item.mainId,item.accession,item.museum,item.motifs].join(' ').toLowerCase().includes(q))&&(!motif||(motif==='未识别纹样'?!item.motifs?.length:item.motifs?.includes(motif)))&&(!material||item.material===material)&&(!museum||item.museum===museum);
 }
 export function findAtlas(items,query){
   const q=query.trim().toLowerCase();if(!q)return [];

@@ -1,5 +1,23 @@
 import {test,expect} from '@playwright/test';
 
+test('总览的陶瓷名录含多重母题，逐类核对藏品',async({page})=>{
+  await page.goto('/overview.html');
+  await page.locator('[data-color="motif"]').click();
+  const select=page.locator('.cy-ceramic-index');
+  await expect(select).toBeVisible();
+  const rows=await (await page.request.get('/data/official-collection.json')).json();
+  const ceramics=rows.filter(row=>row.material==='陶瓷');
+  const tags=new Set(ceramics.flatMap(row=>row.motifs));
+  expect(tags.size).toBe(15);
+  for(const tag of [...tags,'未识别']){
+    const count=ceramics.filter(row=>tag==='未识别'?!row.motifs.length:row.motifs.includes(tag)).length;
+    await select.selectOption(tag);
+    await expect(page.locator('#cy-results-title')).toHaveText('器物名录 · '+count+' 条');
+    await page.locator('#cy-results-close').click();
+  }
+  await select.selectOption('虫蝶');
+  await expect(page.locator('#cy-results-list [data-cy-result="cv-175"]')).toHaveCount(1);
+});
 for(const width of [1440,390]){
  test('陶瓷形谱 · 跨专题与数据联动 '+width,async({page})=>{
   test.setTimeout(90000);
@@ -22,10 +40,13 @@ for(const width of [1440,390]){
     await expect(page.locator('.rv-strip button')).toHaveCount(count);
     await expect(page.locator('.rv-wheel [data-k]')).toHaveCount(parts*3);
     await expect(page.locator('[data-part-band]')).toHaveCount(parts);
+    const links=await page.locator('[data-link="overview"]').evaluateAll(nodes=>nodes.map(g=>[Number(g.dataset.tip.match(/(\d+) 件/)[1]),g.lastElementChild.getAttribute('opacity')]));
+    expect(links.length).toBeGreaterThan(0);
+    for(const [n,opacity] of links) expect(opacity).toBe(n>=15?'.88':'.42');
     const item=page.locator('.rv-strip [data-id="'+id+'"]');
     await item.hover();
     await expect(page.locator('.tracing [data-k].traced')).toHaveCount(known);
-    await expect(page.locator('.tracing [data-pair].traced')).toHaveCount(known===2?0:known-1);
+    await expect(page.locator('.tracing [data-pair].traced')).toHaveCount(known*(known-1)/2);
     await item.click();
     await expect(page.locator('.rv-icons button')).toHaveCount(parts);
     await expect(page.locator('.rv-missing')).toHaveCount(parts-known);
@@ -39,11 +60,18 @@ for(const width of [1440,390]){
     await check('vessel '+type);
   }
   await rv('vessel:0');
-  const totals=await page.locator('.rv-wheel [data-k] text').allTextContents();
+  await page.locator('.rv-wheel [data-k="4"]').press('Enter');
+  await page.locator('.rv-wheel [data-k="13"]').press('Enter');
+  await expect(page.locator('[data-pair="4,13"]')).toHaveAttribute('data-link','selected');
+  await expect(page.locator('.rv-strip button')).toHaveCount(5);
+  await rv('clear');
+  await expect(page.locator('.rv-wheel [data-link="overview"] path[opacity=".42"]').first()).toBeVisible();
   await page.locator('[data-k="5"]').press('Enter');
   await expect(page.locator('.rv-strip button')).toHaveCount(24);
   await page.locator('.rv-wheel [data-k="6"]').press('Enter');
-  expect(await page.locator('.rv-wheel [data-k] text').allTextContents()).toEqual(totals);
+  await expect(page.locator('[data-pair="5,6"]')).toHaveAttribute('data-link','selected');
+  await expect(page.locator('[data-k="5"] .rv-count')).toHaveText('5 / 24');
+  await expect(page.locator('[data-link="extra"]').first()).toBeVisible();
   await expect(page.locator('.rv-strip button')).toHaveCount(5);
   await page.locator('.rv-strip button[data-id="7424"]').hover();
   await expect(page.locator('.tracing .traced[data-k]')).toHaveCount(5);
@@ -61,20 +89,46 @@ for(const width of [1440,390]){
   await page.keyboard.press('Escape');
   await check('shape');
   await click('tab:2');
-  await expect(page.locator('.rv-strip button')).toHaveCount(377);
+  await expect(page.locator('.rv-strip button')).toHaveCount(737);
   await check('wheel');
+  const pickTag=i=>page.locator('[data-k="'+i+'"]').press('Enter');
+  const countOf=i=>page.locator('[data-k="'+i+'"] .rv-count');
+  await pickTag(1);
+  await expect(page.locator('[data-link="extra"]')).toHaveCount(14);
+  await pickTag(2);
+  await expect(page.locator('[data-link="selected"]')).toHaveCount(1);
+  await expect(countOf(1)).toHaveText('35 / 281');
+  await pickTag(9);
+  await expect(page.locator('[data-link="selected"]')).toHaveCount(3);
+  await expect(page.locator('[data-link="extra"]')).toHaveCount(8);
+  await expect(countOf(0)).toHaveText('7 / 94');
+  await expect(countOf(11)).toHaveText('0 / 21');
+  await page.locator('[data-link="extra"][data-pair$=",0"]').press('Enter');
+  await expect(page.locator('.rv-strip button')).toHaveCount(7);
+  await expect(page.locator('[data-link="selected"]')).toHaveCount(6);
+  await pickTag(0);
+  await expect(page.locator('.rv-strip button')).toHaveCount(12);
+  await pickTag(11);
+  await expect(page.locator('[data-pair]')).toHaveCount(0);
+  await rv('clear');
+  await expect(page.locator('.rv-wheel [data-k]')).toHaveCount(15);
+  await expect(page.locator('.rv-wheel')).not.toContainText('undefined');
+  await page.locator('[data-k="11"]').press('Enter');
+  await expect(page.locator('.rv-strip button')).toHaveCount(21);
+  await expect(page.locator('.rv-strip [data-id="175"]')).toHaveCount(1);
+  await rv('clear');
   const figureDots=page.locator('[data-k="4"] [data-mark]');
-  await expect(figureDots).toHaveCount(127);
+  await expect(figureDots).toHaveCount(263);
   await rv('era:4');
-  await expect(figureDots).toHaveCount(99);
+  await expect(figureDots).toHaveCount(129);
   await expect(figureDots.first()).toHaveAttribute('data-tip',/人物 · 清/);
   await rv('clear');
   const jar=page.locator('.rv-strip button[data-id="28501"]');
   await jar.hover();
-  await expect(page.locator('.tracing [data-k].traced')).toHaveCount(4);
-  await expect(page.locator('.tracing [data-pair].traced')).toHaveCount(6);
-  await expect(page.locator('.tracing [data-cell].traced')).toHaveCount(4);
-  await expect(page.locator('.tracing [data-mark].traced')).toHaveCount(4);
+  await expect(page.locator('.tracing [data-k].traced')).toHaveCount(6);
+  await expect(page.locator('.tracing [data-pair].traced')).toHaveCount(15);
+  await expect(page.locator('.tracing [data-cell].traced')).toHaveCount(6);
+  await expect(page.locator('.tracing [data-mark].traced')).toHaveCount(6);
   await page.mouse.move(1,1);
   await expect(page.locator('.rv-wheel .traced')).toHaveCount(0);
   for(const sel of ['[data-k="7"]','[data-cell="0,1"]','[data-pair="0,1"]']){
@@ -82,13 +136,13 @@ for(const width of [1440,390]){
     await expect(page.locator(sel)).toHaveCSS('outline-style','none');
   }
   await page.locator('[data-pair="0,1"]').press('Enter');
-  await expect(page.locator('.rv-strip button')).toHaveCount(35);
+  await expect(page.locator('.rv-strip button')).toHaveCount(69);
   await rv('clear');
   await page.locator('[data-cell="0,1"]').click();
-  await expect(page.locator('.rv-strip button')).toHaveCount(14);
-  await expect(page.locator('.rv-cats button')).toHaveText(['瓶 12','碗 14','盘碟 6','壶罐 20','其余 11']);
+  await expect(page.locator('.rv-strip button')).toHaveCount(17);
+  await expect(page.locator('.rv-cats button')).toHaveText(['瓶 23','碗 17','盘碟 11','壶罐 27','其余 16']);
   await rv('facet:craft');
-  await expect(page.locator('.rv-strip button')).toHaveCount(63);
+  await expect(page.locator('.rv-strip button')).toHaveCount(94);
   await expect(page.locator('.rv-cats')).toContainText('烧造施釉');
   await expect(page.locator('[data-f^="view:"]')).toHaveCount(0);
   await page.locator('.guide-open').click();
@@ -97,7 +151,7 @@ for(const width of [1440,390]){
   await click('tab:1');
   await expect(page.locator('.rv-strip button')).toHaveCount(5);
   await click('tab:2');
-  await expect(page.locator('.rv-strip button')).toHaveCount(63);
+  await expect(page.locator('.rv-strip button')).toHaveCount(94);
   await click('tab:3');
   await expect(page.locator('.craft-tool')).toHaveCount(4);
   await page.locator('[data-craft-act="craft:inlay"]').first().click();
